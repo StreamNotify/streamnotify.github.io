@@ -461,7 +461,7 @@ function render() {
   document.getElementById("bulkDeleteConfirm").classList.toggle("hidden", !deleteSelectionMode || selectedDeleteIds.size === 0);
   document.getElementById("bulkDeleteConfirm").textContent = "Удалить выбранные (" + selectedDeleteIds.size + ")";
   document.getElementById("bulkDeleteConfirm").disabled = selectedDeleteIds.size === 0;
-  document.getElementById("bulkDeleteCancel").classList.toggle("hidden", !deleteSelectionMode);
+  document.getElementById("bulkDeleteHint").classList.toggle("hidden", !deleteSelectionMode);
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
   updateStreamDurations();
@@ -790,7 +790,6 @@ document.getElementById("bulkDeleteToggle").addEventListener("click", () => {
   }
 });
 document.getElementById("bulkDeleteConfirm").addEventListener("click", deleteSelectedChannels);
-document.getElementById("bulkDeleteCancel").addEventListener("click", exitDeleteSelectionMode);
 document.getElementById("emptyAddButton").addEventListener("click", openDialog);
 document.getElementById("closeDialog").addEventListener("click", closeDialog);
 document.getElementById("cancelDialog").addEventListener("click", closeDialog);
