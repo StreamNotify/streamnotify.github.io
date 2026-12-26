@@ -780,7 +780,7 @@ function renderClipsResults() {
     empty.classList.remove("hidden");
   }
   document.getElementById("clipsMeta").textContent = clipsLoading
-    ? "Ищем клипы на Twitch…"
+    ? "Ищем клипы на Twitch и Kick…"
     : clipsErrorMessage
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
