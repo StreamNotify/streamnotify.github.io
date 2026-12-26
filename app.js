@@ -678,6 +678,10 @@ function renderClipsResults() {
   const minViews = Math.max(0, Number(document.getElementById("clipsMinViews").value) || 0);
   const sort = document.getElementById("clipsSort").value;
   const period = document.getElementById("clipsPeriod").value;
+  for (const id of ["clipsPeriod", "clipsSort", "clipsQuery", "clipsMinViews"]) {
+    const filter = document.getElementById(id);
+    if (filter) filter.disabled = clipsLoading;
+  }
   const now = Date.now();
   const periodMs = period === "last_day" ? 24 * 60 * 60 * 1000
     : period === "last_week" ? 7 * 24 * 60 * 60 * 1000
@@ -863,7 +867,7 @@ function renderClipsResults() {
         ? "Найдено клипов: " + clipsData.length + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "Выбери стримеров и нажми «Найти клипы». ";
   const moreButton = document.getElementById("clipsLoadMore");
-  if (moreButton) moreButton.classList.toggle("hidden", visible.length <= displayed.length);
+  if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
@@ -897,13 +901,14 @@ async function searchStreamerClips() {
     const seenClipKeys = new Set();
     let pageNumber = 0;
     let successfulSorts = 0;
+    const maxClips = 1000;
     for (const sort of sortModes) {
       let cursor = "";
       const seenCursors = new Set();
       while (true) {
-        if (requestId !== clipsRequestId) return;
+        if (requestId !== clipsRequestId || clipsData.length >= maxClips) break;
         clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " +
-          clipsData.length.toLocaleString("ru-RU") + " найдено · " + sort + " · страница " + (pageNumber + 1);
+          clipsData.length.toLocaleString("ru-RU") + " из " + maxClips.toLocaleString("ru-RU") + " · " + sort + " · страница " + (pageNumber + 1);
         button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
         renderClipsResults();
         const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
@@ -938,7 +943,7 @@ async function searchStreamerClips() {
         const pageClips = Array.isArray(result.clips) ? result.clips : [];
         for (const clip of pageClips) {
           const key = clip.platform + ":" + clip.id;
-          if (!seenClipKeys.has(key)) {
+          if (!seenClipKeys.has(key) && clipsData.length < maxClips) {
             seenClipKeys.add(key);
             clipsData.push(clip);
           }
@@ -946,7 +951,7 @@ async function searchStreamerClips() {
         pageNumber++;
         renderClipsResults();
         const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-        if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
+        if (clipsData.length >= maxClips || result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
         seenCursors.add(nextCursor);
         cursor = nextCursor;
         await new Promise(resolve => setTimeout(resolve, 450));
@@ -957,6 +962,9 @@ async function searchStreamerClips() {
       throw new Error(clipsErrorMessage || "Twitch не вернул клипы ни в одном режиме сортировки.");
     }
     clipsProgressMessage = "";
+    if (clipsData.length >= maxClips) {
+      clipsProgressMessage = "Достигнут лимит выгрузки: 1 000 клипов. Фильтры разблокированы.";
+    }
     renderClipsResults();
   } catch (error) {
     if (requestId === clipsRequestId) {
@@ -985,6 +993,7 @@ document.getElementById("clipsClearAll").addEventListener("click", () => {
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
 document.getElementById("clipsMinViews").addEventListener("input", renderClipsResults);
 document.getElementById("clipsSort").addEventListener("change", renderClipsResults);
+document.getElementById("clipsPeriod").addEventListener("change", renderClipsResults);
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
   clipsDisplayLimit += 100;
   renderClipsResults();
