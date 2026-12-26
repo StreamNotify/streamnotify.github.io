@@ -5,17 +5,20 @@ const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const edge = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
 const migration = await readFile(new URL("../supabase/migrations/20261226203000_streamhub_multistream_preferences.sql", import.meta.url), "utf8");
 
-test("browser storage is limited to temporary authentication state", () => {
-  assert.doesNotMatch(app, /indexedDB|localStorage/i);
-  assert.match(app, /sessionStorage\.getItem\(KICK_SESSION_KEY\)/);
-  assert.match(app, /sessionStorage\.setItem\(KICK_SESSION_KEY/);
+test("Kick login persists across browser tabs and restarts", () => {
+  assert.match(app, /localStorage\.getItem\(KICK_SESSION_KEY\)/);
+  assert.match(app, /localStorage\.setItem\(KICK_SESSION_KEY/);
+  assert.match(app, /localStorage\.removeItem\(KICK_SESSION_KEY/);
+  assert.doesNotMatch(app, /sessionStorage\.(?:getItem|setItem|removeItem)\(KICK_SESSION_KEY/);
+  assert.match(app, /sessionStorage\.setItem\("streamhub\.kick\.verifier"/);
+  assert.match(app, /sessionStorage\.setItem\("streamhub\.kick\.state"/);
   assert.doesNotMatch(app, /migrateLegacy|LEGACY_MULTI_STREAM_KEY/);
 });
 
 test("multistream settings are loaded and saved only through Supabase", () => {
   assert.match(app, /kickApi\("multi_stream_get"\)/);
   assert.match(app, /kickApi\("multi_stream_save"/);
-  assert.doesNotMatch(app, /localStorage|LEGACY_MULTI_STREAM_KEY|migrateLegacy/);
+  assert.doesNotMatch(app, /MULTI_STREAM_KEY|streamhub\.multistream\.v1/);
   assert.match(edge, /action === "multi_stream_get"/);
   assert.match(edge, /action === "multi_stream_save"/);
 });
