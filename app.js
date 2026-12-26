@@ -766,7 +766,7 @@ function renderClipsResults() {
     grid.append(card);
   }
   empty.classList.toggle("hidden", visible.length > 0 || clipsLoading || clipsData.length > 0);
-  if (clipsErrorMessage && !clipsLoading) {
+  if (clipsErrorMessage && !clipsLoading && !clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
     document.getElementById("clipsEmptyDescription").textContent = clipsErrorMessage;
     empty.classList.remove("hidden");
@@ -784,7 +784,7 @@ function renderClipsResults() {
     : clipsErrorMessage
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
-        ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount : "")
+        ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "Выбери стримеров и нажми «Найти клипы». ";
 }
 async function searchStreamerClips() {
@@ -834,8 +834,9 @@ async function searchStreamerClips() {
     if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
     if (requestId !== clipsRequestId) return;
     clipsData = Array.isArray(result.clips) ? result.clips : [];
-    clipsErrorCount = Array.isArray(result.errors) ? result.errors.length : 0;
-    clipsErrorMessage = "";
+    const searchErrors = Array.isArray(result.errors) ? result.errors : [];
+    clipsErrorCount = searchErrors.length;
+    clipsErrorMessage = searchErrors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
     renderClipsResults();
   } catch (error) {
     if (requestId === clipsRequestId) {
