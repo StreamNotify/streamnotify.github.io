@@ -87,4 +87,4 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .platform-icon{width:14px;height:14px;flex:0 0 14px;display:block}
 .platform-icon path{fill:currentColor}
 .platform-icon-twitch{color:#9146ff}
-.platform-icon-kick{color:#53fc18}
+.platform-icon-kick{color:#53fc18;background:#111;border-radius:3px;padding:2px}
