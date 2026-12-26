@@ -181,6 +181,32 @@ async function fetchKickClips(slug: string, period: string, limit: number) {
     .sort((a: any, b: any) => b.viewCount - a.viewCount)
     .slice(0, limit);
 }
+async function resolveKickClipPlayback(clipId: string) {
+  if (!/^clip_[a-zA-Z0-9_-]+$/.test(clipId)) throw new Error("Некорректный ID клипа Kick.");
+  const response = await fetch("https://kick.com/api/v2/clips/" + encodeURIComponent(clipId), {
+    headers: {
+      "Accept": "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Origin": "https://kick.com",
+      "Referer": "https://kick.com/",
+      "User-Agent": "Mozilla/5.0",
+    },
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error("Kick не отдал видео клипа (HTTP " + response.status + ").");
+  let payload: any;
+  try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул некорректные данные клипа."); }
+  const clip = payload?.clip || payload?.data?.clip || payload?.data || payload;
+  const playbackUrl = clip?.playback_url || clip?.clip_url || clip?.video_url;
+  if (typeof playbackUrl !== "string" || !/^https:\/\//i.test(playbackUrl)) {
+    throw new Error("Kick не предоставил ссылку на воспроизведение.");
+  }
+  const parsed = new URL(playbackUrl);
+  if (!["clips.kick.com", "kick.com", "www.kick.com"].includes(parsed.hostname.toLowerCase())) {
+    throw new Error("Kick вернул неизвестный видеохост.");
+  }
+  return playbackUrl;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -191,6 +217,10 @@ Deno.serve(async (req: Request) => {
     if (!token || token.length > 4096) return json({ error: "Kick authorization required" }, 401);
     const ownerId = await kickUser(token);
     const body = await req.json().catch(() => ({}));
+    if (body.action === "resolve_kick_clip") {
+      const clipId = String(body.clip_id || "");
+      return json({ playbackUrl: await resolveKickClipPlayback(clipId) });
+    }
     if (body.action !== "search_clips") return json({ error: "Unknown action" }, 400);
     if (!Array.isArray(body.channel_ids) || body.channel_ids.length < 1 || body.channel_ids.length > 20 ||
         body.channel_ids.some((id: unknown) => typeof id !== "string" ||
