@@ -24,13 +24,7 @@ async function db(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error("DB " + r.status + ": " + t);
   return t ? JSON.parse(t) : null;
 }
-function getStreamHistoryUpdate(
-  previousStatus: string | undefined,
-  currentStatus: string,
-  previousStartedAt: string | null,
-  previousEndedAt: string | null,
-  now: string,
-) {
+function getStreamHistoryUpdate(previousStatus, currentStatus, previousStartedAt, previousEndedAt, now) {
   const liveStarted = previousStatus === "offline" && currentStatus === "online";
   const liveEnded = previousStatus === "online" && currentStatus === "offline";
   return {
