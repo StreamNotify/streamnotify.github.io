@@ -695,8 +695,37 @@ function renderClipsResults() {
       if (parsed.protocol === "https:" && ["clips.twitch.tv", "www.twitch.tv", "twitch.tv"].includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
     } catch {}
     link.href = clipUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "Воспроизвести клип");
+    const playClip = event => {
+      event.preventDefault();
+      if (card.querySelector(".clip-player")) return;
+      let slug = String(clip.slug || "").trim();
+      if (!slug) {
+        try {
+          const parsed = new URL(clipUrl);
+          slug = parsed.pathname.split("/").filter(Boolean).pop() || "";
+        } catch {}
+      }
+      if (!/^[a-zA-Z0-9_-]+$/.test(slug)) return;
+      const player = document.createElement("div");
+      player.className = "clip-player";
+      const frame = document.createElement("iframe");
+      const embedUrl = new URL("https://clips.twitch.tv/embed");
+      embedUrl.searchParams.set("clip", slug);
+      embedUrl.searchParams.set("parent", location.hostname);
+      embedUrl.searchParams.set("autoplay", "true");
+      embedUrl.searchParams.set("muted", "false");
+      frame.src = embedUrl.href;
+      frame.title = "Клип Twitch: " + (clip.title || slug);
+      frame.allow = "autoplay; fullscreen; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.loading = "eager";
+      player.append(frame);
+      link.replaceWith(player);
+      card.classList.add("clip-card-playing");
+    };
+    link.addEventListener("click", playClip);
     const image = document.createElement("img");
     image.loading = "lazy";
     image.alt = "";
@@ -710,9 +739,8 @@ function renderClipsResults() {
     const title = document.createElement("a");
     title.className = "clip-title";
     title.href = clipUrl;
-    title.target = "_blank";
-    title.rel = "noopener noreferrer";
     title.textContent = clip.title || "Без названия";
+    title.addEventListener("click", playClip);
     const channel = document.createElement("div");
     channel.className = "clip-channel";
     channel.textContent = clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "";
