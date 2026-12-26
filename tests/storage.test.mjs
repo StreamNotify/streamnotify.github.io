@@ -13,7 +13,9 @@ test("multistream settings use Supabase", () => {
   assert.match(app, /kickApi\("multi_stream_save"/);
   assert.doesNotMatch(app, /MULTI_STREAM_KEY|streamhub\.multistream\.v1/);
   assert.match(edge, /action === "multi_stream_get"/);
+  assert.match(edge, /has_preferences: Array\\.isArray\\(rows\\) && rows\\.length > 0/);
   assert.match(edge, /action === "multi_stream_save"/);
+  assert.match(app, /ownedIds\\.has\\(id\\)/);
 });
 test("server validates channel ownership", () => {
   assert.match(edge, /чужой или удалённый канал/);
