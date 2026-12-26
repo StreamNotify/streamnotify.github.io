@@ -651,6 +651,7 @@ function renderClipsPanel() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = clipsSelectedChannelIds.has(String(channel.id));
+    checkbox.disabled = clipsLoading;
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) clipsSelectedChannelIds = new Set([String(channel.id)]);
       else clipsSelectedChannelIds.delete(String(channel.id));
