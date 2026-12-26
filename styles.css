@@ -103,3 +103,7 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .streamer-card.delete-selected{border-color:#bd4653;background:#fff5f5;box-shadow:0 0 0 2px #bd465326}
 .streamer-card.delete-selected::after{content:"✓";position:absolute;top:8px;left:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#bd4653;color:#fff;font-size:12px;font-weight:800;z-index:2;pointer-events:none}
 @media(max-width:600px){.section-heading{align-items:center;gap:8px}.directory-actions{gap:5px}.directory-actions .button{padding:9px 10px;font-size:10px}.bulk-delete-toggle{width:36px;height:36px;flex:0 0 36px}}
+
+/* Подсказка при выборе карточек для удаления. */
+.bulk-delete-hint{color:#bd4653;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.bulk-delete-hint{font-size:10px;white-space:normal;max-width:118px;line-height:1.25}}
