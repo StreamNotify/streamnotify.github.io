@@ -797,7 +797,7 @@ function renderClipsResults() {
       link.replaceWith(player);
       card.classList.add("clip-card-playing");
     };
-    if (clip.platform !== "Kick") link.addEventListener("click", playClip);
+    link.addEventListener("click", playClip);
     const image = document.createElement("img");
     image.loading = "lazy";
     image.alt = "";
