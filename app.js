@@ -202,7 +202,7 @@ async function loadPublicStats() {
 
 function parseStreamUptime(value) {
   const units = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
-  const matches = [...String(value || "").matchAll(/(\\d+)\\s*(days?|hours?|minutes?|seconds?)\\b/gi)];
+  const matches = [...String(value || "").matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
   if (!matches.length) return null;
   return matches.reduce((total, match) => total + Number(match[1]) * units[match[2].toLowerCase()], 0);
 }
