@@ -4,6 +4,8 @@ const platforms = ["Twitch", "Kick"];
 let channels = [];
 const notificationPreferences = new Map();
 let activePlatform = "all";
+let deleteSelectionMode = false;
+const selectedDeleteIds = new Set();
 let remoteReady = false;
 const lastConfirmedStatuses = new Map();
 const channelOfflineTimes = new Map();
@@ -363,13 +365,20 @@ function render() {
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"></path></svg>';
     link.title = "Открыть канал " + channel.name;
     link.setAttribute("aria-label", "Открыть канал " + channel.name);
-    const remove = document.createElement("button");
-    remove.className = "icon-button delete-channel";
-    remove.type = "button";
-    remove.textContent = "×";
-    remove.title = "Удалить канал";
-    remove.setAttribute("aria-label", "Удалить канал " + channel.name);
-    remove.addEventListener("click", () => deleteChannel(channel));
+    card.classList.toggle("delete-selection-mode", deleteSelectionMode);
+    card.classList.toggle("delete-selected", selectedDeleteIds.has(String(channel.id)));
+    card.setAttribute("aria-selected", selectedDeleteIds.has(String(channel.id)) ? "true" : "false");
+    card.tabIndex = deleteSelectionMode ? 0 : -1;
+    card.addEventListener("click", event => {
+      if (!deleteSelectionMode || event.target.closest(".streamer-actions")) return;
+      toggleDeleteSelection(channel);
+    });
+    card.addEventListener("keydown", event => {
+      if (deleteSelectionMode && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        toggleDeleteSelection(channel);
+      }
+    });
     if (["Twitch", "Kick"].includes(channel.platform)) {
       const multiAdd = document.createElement("button");
       multiAdd.className = "icon-button multi-add";
@@ -412,12 +421,12 @@ function render() {
           settings.append(setting);
         });
         notificationMenu.append(trigger, settings);
-        actions.append(link, multiAdd, notificationMenu, remove);
+        actions.append(link, multiAdd, notificationMenu);
       } else {
-        actions.append(link, multiAdd, remove);
+        actions.append(link, multiAdd);
       }
     } else {
-      actions.append(link, remove);
+      actions.append(link);
     }
     card.append(avatar, info, statusWrap, actions);
     grid.append(card);
@@ -445,6 +454,14 @@ function render() {
   document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
   const loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
+  document.getElementById("bulkDeleteToggle").classList.toggle("hidden", !loggedIn);
+  document.getElementById("bulkDeleteToggle").classList.toggle("active", deleteSelectionMode);
+  document.getElementById("bulkDeleteToggle").title = deleteSelectionMode ? "Режим выбора включён" : "Выбрать стримеров для удаления";
+  document.getElementById("bulkDeleteToggle").setAttribute("aria-label", deleteSelectionMode ? "Выключить режим выбора" : "Выбрать стримеров для удаления");
+  document.getElementById("bulkDeleteConfirm").classList.toggle("hidden", !deleteSelectionMode || selectedDeleteIds.size === 0);
+  document.getElementById("bulkDeleteConfirm").textContent = "Удалить выбранные (" + selectedDeleteIds.size + ")";
+  document.getElementById("bulkDeleteConfirm").disabled = selectedDeleteIds.size === 0;
+  document.getElementById("bulkDeleteCancel").classList.toggle("hidden", !deleteSelectionMode);
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
   updateStreamDurations();
@@ -719,12 +736,61 @@ async function checkStreamDetails() {
   }
 }
 
+function toggleDeleteSelection(channel) {
+  const id = String(channel.id);
+  if (selectedDeleteIds.has(id)) selectedDeleteIds.delete(id);
+  else selectedDeleteIds.add(id);
+  render();
+}
+function exitDeleteSelectionMode() {
+  deleteSelectionMode = false;
+  selectedDeleteIds.clear();
+  render();
+}
+async function deleteSelectedChannels() {
+  const targets = channels.filter(channel => selectedDeleteIds.has(String(channel.id)));
+  if (!targets.length) return;
+  const names = targets.map(channel => channel.name).join("», «");
+  if (!confirm("Удалить выбранные каналы («" + names + "»)?")) return;
+  const results = await Promise.allSettled(targets.map(channel => kickApi("channels_delete", { id: String(channel.id) })));
+  const deletedIds = new Set();
+  const failed = [];
+  results.forEach((result, index) => {
+    const channel = targets[index];
+    if (result.status === "fulfilled") deletedIds.add(String(channel.id));
+    else failed.push(channel.name);
+  });
+  if (deletedIds.size) {
+    channels = channels.filter(channel => !deletedIds.has(String(channel.id)));
+    multiStreamIds = multiStreamIds.filter(id => !deletedIds.has(id));
+    deletedIds.forEach(id => {
+      channelStatuses.delete(id);
+      channelOfflineTimes.delete(id);
+      selectedDeleteIds.delete(id);
+    });
+    await saveMultiStream();
+  }
+  deleteSelectionMode = false;
+  selectedDeleteIds.clear();
+  render();
+  if (failed.length) alert("Не удалось удалить: " + failed.join(", "));
+}
 function openDialog() {
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
 }
 function closeDialog() { dialog.close(); }
 document.getElementById("addButton").addEventListener("click", openDialog);
+document.getElementById("bulkDeleteToggle").addEventListener("click", () => {
+  if (deleteSelectionMode) exitDeleteSelectionMode();
+  else {
+    deleteSelectionMode = true;
+    selectedDeleteIds.clear();
+    render();
+  }
+});
+document.getElementById("bulkDeleteConfirm").addEventListener("click", deleteSelectedChannels);
+document.getElementById("bulkDeleteCancel").addEventListener("click", exitDeleteSelectionMode);
 document.getElementById("emptyAddButton").addEventListener("click", openDialog);
 document.getElementById("closeDialog").addEventListener("click", closeDialog);
 document.getElementById("cancelDialog").addEventListener("click", closeDialog);
