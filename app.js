@@ -453,38 +453,12 @@ function render() {
 }
 let multiStreamIds = [];
 let multiStreamSaveQueue = Promise.resolve();
-const LEGACY_MULTI_STREAM_KEY = "streamhub.multistream.v1";
 async function loadMultiStreamPreferences() {
   try {
     const result = await kickApi("multi_stream_get");
-    if (result.has_preferences) {
-      multiStreamIds = Array.isArray(result.channel_ids) ? result.channel_ids.map(String) : [];
-    } else {
-      let legacyIds = [];
-      const legacyRaw = localStorage.getItem(LEGACY_MULTI_STREAM_KEY);
-      if (legacyRaw !== null) {
-        try {
-          const parsed = JSON.parse(legacyRaw);
-          const ownedIds = new Set(channels.map(channel => String(channel.id)));
-          if (Array.isArray(parsed)) {
-            legacyIds = [...new Set(parsed.filter(id => typeof id === "string" && ownedIds.has(id)))];
-          }
-        } catch {}
-        if (legacyIds.length) {
-          const saved = await kickApi("multi_stream_save", { channel_ids: legacyIds });
-          multiStreamIds = Array.isArray(saved.channel_ids) ? saved.channel_ids.map(String) : [];
-        } else {
-          multiStreamIds = [];
-        }
-      } else {
-        multiStreamIds = [];
-      }
-      // Remove the old browser copy only after Supabase has confirmed the account has no saved row
-      // and, when needed, accepted the one-time migration.
-      localStorage.removeItem(LEGACY_MULTI_STREAM_KEY);
-    }
-    // A server-side preference row is authoritative; discard any stale legacy browser copy.
-    if (result.has_preferences) localStorage.removeItem(LEGACY_MULTI_STREAM_KEY);
+    multiStreamIds = result.has_preferences && Array.isArray(result.channel_ids)
+      ? result.channel_ids.map(String)
+      : [];
   } catch (error) {
     console.error("Multi-stream preferences load failed:", error);
     multiStreamIds = [];
@@ -962,21 +936,7 @@ const KICK_CLIENT_ID = "01MAQ75M64GPGBTX4G2XVPT0FC";
 const KICK_REDIRECT_URI = "https://widbifs.github.io/streamhub/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
-const KICK_PROFILE_KEY = "streamhub.kick.profile.v1";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
-function migrateLegacyKickBrowserState() {
-  try {
-    const legacySession = localStorage.getItem(KICK_SESSION_KEY);
-    if (!sessionStorage.getItem(KICK_SESSION_KEY) && legacySession) {
-      sessionStorage.setItem(KICK_SESSION_KEY, legacySession);
-    }
-    localStorage.removeItem(KICK_SESSION_KEY);
-    localStorage.removeItem(KICK_PROFILE_KEY);
-  } catch (error) {
-    console.warn("Legacy Kick browser-session migration could not complete:", error);
-  }
-}
-migrateLegacyKickBrowserState();
 let kickProfileData = null;
 loadPublicStats();
 setInterval(loadPublicStats, 60000);
