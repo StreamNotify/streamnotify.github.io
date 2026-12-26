@@ -139,7 +139,7 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
-    clipsSelectedChannelIds = new Set(channels.map(channel => String(channel.id)));
+    clipsSelectedChannelIds = new Set();
     remoteReady = true;
     await loadNotificationPreferences();
     await loadMultiStreamPreferences();
@@ -922,7 +922,7 @@ async function searchStreamerClips() {
       if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
       seenCursors.add(nextCursor);
       cursor = nextCursor;
-      await new Promise(resolve => setTimeout(resolve, 120));
+      await new Promise(resolve => setTimeout(resolve, 450));
     }
     const unique = new Map();
     for (const clip of clipsData) unique.set(clip.platform + ":" + clip.id, clip);
