@@ -7,6 +7,7 @@ let clipsData = [];
 let clipsLoading = false;
 let clipsErrorMessage = "";
 let clipsErrorCount = 0;
+let clipsProgressMessage = "";
 let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -843,7 +844,7 @@ function renderClipsResults() {
     empty.classList.remove("hidden");
   }
   document.getElementById("clipsMeta").textContent = clipsLoading
-    ? "Ищем клипы на Twitch и Kick…"
+    ? (clipsProgressMessage || "Ищем клипы на Twitch и Kick…")
     : clipsErrorMessage
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
@@ -868,6 +869,7 @@ async function searchStreamerClips() {
   clipsLoading = true;
   clipsErrorMessage = "";
   clipsErrorCount = 0;
+  clipsProgressMessage = "";
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
@@ -877,38 +879,70 @@ async function searchStreamerClips() {
   try {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-    const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
-      body: JSON.stringify({
-        action: "search_clips",
-        channel_ids: selected.map(channel => String(channel.id)),
-        period: document.getElementById("clipsPeriod").value,
-        limit: 100
-      })
-    });
-    let response = await send(session?.access_token);
-    if (response.status === 401) {
-      await kickApi("profile_get");
-      try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-      response = await send(session?.access_token);
+    const period = document.getElementById("clipsPeriod").value;
+    const allErrors = [];
+    const seenByChannel = new Map();
+    for (let channelIndex = 0; channelIndex < selected.length; channelIndex++) {
+      const channel = selected[channelIndex];
+      let cursor = "";
+      let pageNumber = 0;
+      const seenCursors = new Set();
+      while (true) {
+        if (requestId !== clipsRequestId) return;
+        clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " + clipsData.length.toLocaleString("ru-RU") + " найдено · страница " + (pageNumber + 1);
+        button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
+        renderClipsResults();
+        const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
+          body: JSON.stringify({
+            action: "search_clips",
+            channel_ids: [String(channel.id)],
+            period,
+            cursor
+          })
+        });
+        let response = await send(session?.access_token);
+        if (response.status === 401) {
+          await kickApi("profile_get");
+          try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+          response = await send(session?.access_token);
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
+        if (requestId !== clipsRequestId) return;
+        const pageClips = Array.isArray(result.clips) ? result.clips : [];
+        clipsData.push(...pageClips);
+        const searchErrors = Array.isArray(result.errors) ? result.errors : [];
+        if (searchErrors.length) {
+          allErrors.push(...searchErrors);
+          break;
+        }
+        pageNumber++;
+        renderClipsResults();
+        const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
+        if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
+        seenCursors.add(nextCursor);
+        cursor = nextCursor;
+        await new Promise(resolve => setTimeout(resolve, 120));
+      }
     }
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
-    if (requestId !== clipsRequestId) return;
-    clipsData = Array.isArray(result.clips) ? result.clips : [];
-    const searchErrors = Array.isArray(result.errors) ? result.errors : [];
-    clipsErrorCount = searchErrors.length;
-    clipsErrorMessage = searchErrors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
+    const unique = new Map();
+    for (const clip of clipsData) unique.set(clip.platform + ":" + clip.id, clip);
+    clipsData = [...unique.values()];
+    clipsErrorCount = allErrors.length;
+    clipsErrorMessage = allErrors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
+    clipsProgressMessage = "";
     renderClipsResults();
   } catch (error) {
     if (requestId === clipsRequestId) {
       clipsErrorMessage = error.message;
-      clipsData = [];
+      clipsProgressMessage = "";
     }
   } finally {
     if (requestId === clipsRequestId) {
       clipsLoading = false;
+      clipsProgressMessage = "";
       button.disabled = false;
       button.textContent = "Найти клипы";
       renderClipsResults();
