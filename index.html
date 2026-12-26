@@ -102,13 +102,14 @@
           </aside>
           <div class="clips-main">
             <div class="clips-filters">
-              <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod"><option value="last_day">За 24 часа</option><option value="last_week" selected>За неделю</option><option value="last_month">За месяц</option><option value="all_time">За всё время</option></select></label>
+              <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod"><option value="last_day">За 24 часа</option><option value="last_week">За неделю</option><option value="last_month">За месяц</option><option value="all_time" selected>За всё время</option></select></label>
               <label class="clips-filter-field"><span>Сортировка</span><select id="clipsSort"><option value="views">По просмотрам</option><option value="date_desc">Сначала новые</option><option value="date_asc">Сначала старые</option></select></label>
               <label class="clips-filter-field clips-title-filter"><span>Поиск по названию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off"></label>
               <label class="clips-filter-field clips-min-filter"><span>Мин. просмотров</span><input id="clipsMinViews" type="number" min="0" step="100" placeholder="0"></label>
             </div>
             <div class="clips-meta" id="clipsMeta">Выбери стримеров и нажми «Найти клипы».</div>
             <div class="clips-grid" id="clipsGrid"></div>
+            <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
             <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени фильтры или выбери других стримеров.</p></div>
           </div>
         </div>
