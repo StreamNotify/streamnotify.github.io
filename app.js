@@ -137,7 +137,7 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
-    clipsSelectedChannelIds = new Set(channels.filter(channel => channel.platform === "Twitch").map(channel => String(channel.id)));
+    clipsSelectedChannelIds = new Set(channels.map(channel => String(channel.id)));
     remoteReady = true;
     await loadNotificationPreferences();
     await loadMultiStreamPreferences();
@@ -634,16 +634,16 @@ function formatClipDuration(value) {
 function renderClipsPanel() {
   const list = document.getElementById("clipsChannelList");
   if (!list) return;
-  const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
+  const clipChannels = channels;
   list.replaceChildren();
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     document.getElementById("clipsSidebarNote").textContent = "Войди через Kick, чтобы открыть свой список стримеров.";
-  } else if (!twitchChannels.length) {
-    document.getElementById("clipsSidebarNote").textContent = "В твоём списке пока нет Twitch-каналов. Добавь Twitch-стримеров во вкладке «Стримеры».";
+  } else if (!clipChannels.length) {
+    document.getElementById("clipsSidebarNote").textContent = "В твоём списке пока нет каналов. Добавь стримеров во вкладке «Стримеры».";
   } else {
-    document.getElementById("clipsSidebarNote").textContent = "Список берётся из добавленных тобой Twitch-каналов.";
+    document.getElementById("clipsSidebarNote").textContent = "Список берётся из добавленных тобой каналов с Twitch и Kick.";
   }
-  for (const channel of twitchChannels) {
+  for (const channel of clipChannels) {
     const label = document.createElement("label");
     label.className = "clips-channel-option";
     const checkbox = document.createElement("input");
@@ -725,7 +725,7 @@ function renderClipsResults() {
       link.replaceWith(player);
       card.classList.add("clip-card-playing");
     };
-    link.addEventListener("click", playClip);
+    if (clip.platform !== "Kick") link.addEventListener("click", playClip);
     const image = document.createElement("img");
     image.loading = "lazy";
     image.alt = "";
@@ -740,10 +740,10 @@ function renderClipsResults() {
     title.className = "clip-title";
     title.href = clipUrl;
     title.textContent = clip.title || "Без названия";
-    title.addEventListener("click", playClip);
+    if (clip.platform !== "Kick") title.addEventListener("click", playClip);
     const channel = document.createElement("div");
     channel.className = "clip-channel";
-    channel.textContent = clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "";
+    channel.textContent = (clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "") + (clip.platform === "Kick" ? " · Kick" : " · Twitch");
     const meta = document.createElement("div");
     meta.className = "clip-meta";
     const views = document.createElement("span");
@@ -766,7 +766,7 @@ function renderClipsResults() {
     empty.classList.remove("hidden");
   } else if (!clipsData.length && !clipsLoading) {
     document.getElementById("clipsEmptyTitle").textContent = "Клипы пока не загружены";
-    document.getElementById("clipsEmptyDescription").textContent = "Выбери Twitch-стримеров и нажми «Найти клипы».";
+    document.getElementById("clipsEmptyDescription").textContent = "Выбери стримеров и нажми «Найти клипы».";
     empty.classList.remove("hidden");
   }
   document.getElementById("clipsMeta").textContent = clipsLoading
@@ -777,15 +777,15 @@ function renderClipsResults() {
         ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount : "")
         : "Выбери Twitch-стримеров и нажми «Найти клипы».";
 }
-async function searchTwitchClips() {
+async function searchStreamerClips() {
   if (clipsLoading) return;
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     alert("Сначала войди через Kick.");
     return;
   }
-  const selected = channels.filter(channel => channel.platform === "Twitch" && clipsSelectedChannelIds.has(String(channel.id)));
+  const selected = channels.filter(channel => clipsSelectedChannelIds.has(String(channel.id)));
   if (!selected.length) {
-    alert("Выбери хотя бы одного Twitch-стримера.");
+    alert("Выбери хотя бы одного стримера.");
     return;
   }
   if (selected.length > 20) {
@@ -841,9 +841,9 @@ async function searchTwitchClips() {
     }
   }
 }
-document.getElementById("clipsSearchButton").addEventListener("click", searchTwitchClips);
+document.getElementById("clipsSearchButton").addEventListener("click", searchStreamerClips);
 document.getElementById("clipsSelectAll").addEventListener("click", () => {
-  clipsSelectedChannelIds = new Set(channels.filter(channel => channel.platform === "Twitch").map(channel => String(channel.id)));
+  clipsSelectedChannelIds = new Set(channels.map(channel => String(channel.id)));
   renderClipsPanel();
 });
 document.getElementById("clipsClearAll").addEventListener("click", () => {
