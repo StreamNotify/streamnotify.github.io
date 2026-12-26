@@ -89,3 +89,17 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .platform-link-twitch:hover{background:#ece3fa;border-color:#cdb9ed;box-shadow:0 3px 10px #7650bd20}
 .platform-link-kick{color:#159b45;background:#eaf8ee;border-color:#ccebd5}
 .platform-link-kick:hover{background:#dcf4e4;border-color:#a9dfba;box-shadow:0 3px 10px #20a85220}
+
+/* Bulk streamer deletion controls and card selection state. */
+.directory-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
+.bulk-delete-toggle{width:40px;height:40px;color:#bd4653;background:#fff5f5;border-color:#f0d7da}
+.bulk-delete-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bulk-delete-toggle:hover,.bulk-delete-toggle.active{color:#fff;background:#bd4653;border-color:#bd4653}
+.button-danger{background:#bd4653;color:#fff}
+.button-danger:hover{background:#a93644}
+.button-danger:disabled{opacity:.45;cursor:not-allowed}
+.streamer-card.delete-selection-mode{position:relative;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.streamer-card.delete-selection-mode:hover{border-color:#e4a5ab;background:#fffafa;box-shadow:0 4px 16px #bd465318}
+.streamer-card.delete-selected{border-color:#bd4653;background:#fff5f5;box-shadow:0 0 0 2px #bd465326}
+.streamer-card.delete-selected::after{content:"✓";position:absolute;top:8px;left:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#bd4653;color:#fff;font-size:12px;font-weight:800;z-index:2;pointer-events:none}
+@media(max-width:600px){.section-heading{align-items:center;gap:8px}.directory-actions{gap:5px}.directory-actions .button{padding:9px 10px;font-size:10px}.bulk-delete-toggle{width:36px;height:36px;flex:0 0 36px}}
