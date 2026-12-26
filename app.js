@@ -699,15 +699,80 @@ function renderClipsResults() {
         : ["clips.twitch.tv", "www.twitch.tv", "twitch.tv"];
       if (parsed.protocol === "https:" && allowedHosts.includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
     } catch {}
-    if (clip.platform === "Kick") {
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+    if (clip.platform !== "Kick") {
+      link.href = clipUrl;
     }
-    link.href = clipUrl;
     link.setAttribute("aria-label", clip.platform === "Kick" ? "Открыть клип Kick" : "Воспроизвести клип");
     const playClip = event => {
       event.preventDefault();
       if (card.querySelector(".clip-player")) return;
+      const player = document.createElement("div");
+      player.className = "clip-player";
+      if (clip.platform === "Kick") {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.title = "Клип Kick: " + (clip.title || "");
+        video.setAttribute("controlsList", "nodownload");
+        player.append(video);
+        link.replaceWith(player);
+        card.classList.add("clip-card-playing");
+        (async () => {
+          try {
+            let playbackUrl = typeof clip.playbackUrl === "string" ? clip.playbackUrl : "";
+            if (!playbackUrl) {
+              const response = await fetch(TWITCH_CLIPS_FUNCTION_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + (JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "{}").access_token || "") },
+                body: JSON.stringify({ action: "resolve_kick_clip", clip_id: String(clip.id || "") })
+              });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error || "Не удалось получить видео клипа.");
+              playbackUrl = result.playbackUrl || "";
+            }
+            if (!/^https:\/\//i.test(playbackUrl)) throw new Error("Kick не предоставил ссылку на видео.");
+            if (/\.m3u8(?:$|\?)/i.test(playbackUrl)) {
+              if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                video.src = playbackUrl;
+              } else {
+                if (!window.Hls) {
+                  await new Promise((resolve, reject) => {
+                    const script = document.createElement("script");
+                    script.src = "https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js";
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error("Не удалось загрузить видеоплеер."));
+                    document.head.append(script);
+                  });
+                }
+                if (!window.Hls.isSupported()) throw new Error("Браузер не поддерживает воспроизведение этого клипа.");
+                const hls = new window.Hls();
+                hls.loadSource(playbackUrl);
+                hls.attachMedia(video);
+                hls.on(window.Hls.Events.ERROR, (_event, data) => {
+                  if (data.fatal) video.insertAdjacentText("afterend", " Не удалось воспроизвести клип. Попробуй открыть его на Kick.");
+                });
+              }
+            } else {
+              video.src = playbackUrl;
+            }
+            await video.play().catch(() => {});
+          } catch (error) {
+            const message = document.createElement("div");
+            message.className = "clip-player-error";
+            message.textContent = (error.message || "Не удалось воспроизвести клип.") + " ";
+            const fallback = document.createElement("a");
+            fallback.href = clipUrl;
+            fallback.target = "_blank";
+            fallback.rel = "noopener noreferrer";
+            fallback.textContent = "Открыть на Kick";
+            message.append(fallback);
+            player.append(message);
+          }
+        })();
+        return;
+      }
       let slug = String(clip.slug || "").trim();
       if (!slug) {
         try {
@@ -716,8 +781,6 @@ function renderClipsResults() {
         } catch {}
       }
       if (!/^[a-zA-Z0-9_-]+$/.test(slug)) return;
-      const player = document.createElement("div");
-      player.className = "clip-player";
       const frame = document.createElement("iframe");
       const embedUrl = new URL("https://clips.twitch.tv/embed");
       embedUrl.searchParams.set("clip", slug);
@@ -748,9 +811,9 @@ function renderClipsResults() {
     const title = document.createElement("a");
     title.className = "clip-title";
     title.href = clipUrl;
-    if (clip.platform === "Kick") { title.target = "_blank"; title.rel = "noopener noreferrer"; }
+    title.href = clipUrl;
     title.textContent = clip.title || "Без названия";
-    if (clip.platform !== "Kick") title.addEventListener("click", playClip);
+    title.addEventListener("click", playClip);
     const channel = document.createElement("div");
     channel.className = "clip-channel";
     channel.textContent = (clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "") + (clip.platform === "Kick" ? " · Kick" : " · Twitch");
