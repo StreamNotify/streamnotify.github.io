@@ -24,6 +24,21 @@ async function db(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error("DB " + r.status + ": " + t);
   return t ? JSON.parse(t) : null;
 }
+function getStreamHistoryUpdate(
+  previousStatus: string | undefined,
+  currentStatus: string,
+  previousStartedAt: string | null,
+  previousEndedAt: string | null,
+  now: string,
+) {
+  const liveStarted = previousStatus === "offline" && currentStatus === "online";
+  const liveEnded = previousStatus === "online" && currentStatus === "offline";
+  return {
+    last_stream_started_at: liveStarted ? now : previousStartedAt,
+    last_stream_ended_at: liveStarted ? null : liveEnded ? now : previousEndedAt,
+  };
+}
+
 async function ownerFromKick(req: Request) {
   const auth = req.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
@@ -188,9 +203,16 @@ async function poll() {
   for (const channel of channels) {
     const current = await statusOf(channel, kickToken);
     if (current === "error") { errors++; continue; }
-    const previousRows = await db("streamhub_channel_states?select=status,category&channel_id=eq." + encodeURIComponent(channel.id));
+    const previousRows = await db("streamhub_channel_states?select=status,category,last_stream_started_at,last_stream_ended_at&channel_id=eq." + encodeURIComponent(channel.id));
     const previous = previousRows?.[0]?.status;
     const previousCategory = typeof previousRows?.[0]?.category === "string" ? previousRows[0].category : null;
+    const history = getStreamHistoryUpdate(
+      previous,
+      current,
+      previousRows?.[0]?.last_stream_started_at ?? null,
+      previousRows?.[0]?.last_stream_ended_at ?? null,
+      new Date().toISOString(),
+    );
     const notifyLive = channel.notify_live !== false;
     const notifyCategory = channel.notify_category === true;
     const liveStarted = previous === "offline" && current === "online";
@@ -205,6 +227,7 @@ async function poll() {
         owner_kick_id: channel.owner_kick_id,
         status: current,
         category: current === "online" ? (currentCategory || previousCategory) : null,
+        ...history,
         updated_at: new Date().toISOString()
       }),
     });
@@ -244,6 +267,10 @@ Deno.serve(async (req: Request) => {
     }
     const owner = await ownerFromKick(req);
     if (!owner) return json({ error: "Kick authorization required" }, 401);
+    if (body.action === "channel_states") {
+      const states = await db("streamhub_channel_states?select=channel_id,last_stream_ended_at&owner_kick_id=eq." + encodeURIComponent(owner));
+      return json({ states: states || [] });
+    }
     if (body.action === "preferences_get") {
       const rows = await db("channels?select=id,notify_live,notify_category&owner_kick_id=eq." + encodeURIComponent(owner));
       return json({ preferences: (rows || []).map((row: any) => ({
