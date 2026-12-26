@@ -67,11 +67,14 @@ function getKickSlug(url: string) {
     return parts.length === 1 && /^[a-zA-Z0-9_.-]{1,60}$/.test(parts[0]) ? parts[0].toLowerCase() : null;
   } catch { return null; }
 }
-async function fetchTwitchClips(login: string, period: string, limit: number) {
+async function fetchTwitchClips(login: string, period: string, limit: number, cursor: string) {
+  const after = cursor ? `, after: "${cursor.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"` : "";
   const query = `query {
     user(login: "${login}") {
-      clips(first: ${limit}, criteria: { period: ${period}, sort: VIEWS_DESC }) {
+      clips(first: ${limit}${after}, criteria: { period: ${period}, sort: VIEWS_DESC }) {
+        pageInfo { hasNextPage }
         edges {
+          cursor
           node {
             id slug title createdAt viewCount durationSeconds url
             thumbnailURL(width: 480, height: 272)
@@ -96,9 +99,9 @@ async function fetchTwitchClips(login: string, period: string, limit: number) {
   if (!response.ok || Array.isArray(data.errors)) {
     throw new Error(data.errors?.map((item: any) => item.message).join("; ") || "Twitch GraphQL request failed (" + response.status + ")");
   }
-  const edges = data?.data?.user?.clips?.edges;
-  if (!Array.isArray(edges)) return null;
-  return edges.map((edge: any) => {
+  const connection = data?.data?.user?.clips;
+  if (!connection || !Array.isArray(connection.edges)) return null;
+  const clips = connection.edges.map((edge: any) => {
     const clip = edge?.node || {};
     return {
       id: String(clip.id || clip.slug || ""),
@@ -114,8 +117,14 @@ async function fetchTwitchClips(login: string, period: string, limit: number) {
       platform: "Twitch",
     };
   }).filter((clip: any) => clip.slug);
+  return {
+    clips,
+    nextCursor: connection.pageInfo?.hasNextPage && connection.edges.length
+      ? String(connection.edges[connection.edges.length - 1].cursor || "")
+      : "",
+  };
 }
-async function fetchKickClips(slug: string, period: string, limit: number) {
+async function fetchKickClips(slug: string, period: string, limit: number, cursor: string) {
   const kickTime: Record<string, string> = {
     last_day: "day",
     last_week: "week",
@@ -125,6 +134,7 @@ async function fetchKickClips(slug: string, period: string, limit: number) {
   const url = new URL("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips");
   url.searchParams.set("sort", "view");
   url.searchParams.set("time", kickTime[period] || "all");
+  if (cursor) url.searchParams.set("cursor", cursor);
   const response = await fetch(url.href, {
     headers: {
       "Accept": "application/json, text/plain, */*",
@@ -152,16 +162,16 @@ async function fetchKickClips(slug: string, period: string, limit: number) {
     : Array.isArray(payload?.data) ? payload.data
     : [];
   const cutoff = PERIOD_MS[period] ? Date.now() - PERIOD_MS[period] : 0;
-  return rows.map((clip: any) => {
+  const clips = rows.map((clip: any) => {
     const id = String(clip.id || clip.clip_id || clip.slug || "");
     const createdAt = clip.created_at || clip.createdAt || clip.created || null;
     const channelSlug = String(clip.channel?.slug || clip.channel?.username || slug);
     const clipPath = clip.slug || id;
     const rawUrl = clip.url || clip.clip_url || clip.share_url;
-    let url = "https://kick.com/" + encodeURIComponent(channelSlug) + "/clips/" + encodeURIComponent(clipPath);
+    let clipUrl = "https://kick.com/" + encodeURIComponent(channelSlug) + "/clips/" + encodeURIComponent(clipPath);
     try {
-      const parsed = new URL(rawUrl || url);
-      if (parsed.protocol === "https:" && ["kick.com", "www.kick.com"].includes(parsed.hostname.toLowerCase())) url = parsed.href;
+      const parsed = new URL(rawUrl || clipUrl);
+      if (parsed.protocol === "https:" && ["kick.com", "www.kick.com"].includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
     } catch {}
     return {
       id,
@@ -170,16 +180,16 @@ async function fetchKickClips(slug: string, period: string, limit: number) {
       createdAt,
       viewCount: Number(clip.view_count ?? clip.views ?? clip.viewCount) || 0,
       durationSeconds: Number(clip.duration ?? clip.duration_seconds ?? clip.durationSeconds) || 0,
-      url,
+      url: clipUrl,
       thumbnailUrl: clip.thumbnail_url || clip.thumbnail || clip.thumbnailUrl || null,
       videoUrl: clip.video_url || clip.clip_url || null,
       game: clip.category?.name || clip.category_name || null,
       broadcaster: { displayName: String(clip.channel?.user?.username || clip.channel?.username || slug), login: slug },
       platform: "Kick",
     };
-  }).filter((clip: any) => clip.id && (!cutoff || !clip.createdAt || new Date(clip.createdAt).getTime() >= cutoff))
-    .sort((a: any, b: any) => b.viewCount - a.viewCount)
-    .slice(0, limit);
+  }).filter((clip: any) => clip.id && (!cutoff || !clip.createdAt || new Date(clip.createdAt).getTime() >= cutoff));
+  const nextCursor = String(payload?.nextCursor || payload?.next_cursor || payload?.pagination?.next_cursor || payload?.pagination?.cursor || payload?.data?.nextCursor || payload?.data?.next_cursor || payload?.data?.pagination?.next_cursor || "");
+  return { clips: clips.slice(0, limit), nextCursor };
 }
 async function resolveKickClipPlayback(clipId: string) {
   if (!/^clip_[a-zA-Z0-9_-]+$/.test(clipId)) throw new Error("Некорректный ID клипа Kick.");
@@ -231,7 +241,8 @@ Deno.serve(async (req: Request) => {
     const periodKey = String(body.period || "last_week");
     const twitchPeriod = PERIODS[periodKey];
     if (!twitchPeriod) return json({ error: "Некорректный период поиска." }, 400);
-    const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? body.limit : 50));
+    const limit = 100;
+    const cursor = typeof body.cursor === "string" ? body.cursor.slice(0, 2048) : "";
     const owned = await db("channels?select=id,name,url,platform&id=in.(" +
       ids.map(encodeURIComponent).join(",") + ")&owner_kick_id=eq." + encodeURIComponent(ownerId));
     if (!Array.isArray(owned) || owned.length !== ids.length ||
@@ -245,11 +256,14 @@ Deno.serve(async (req: Request) => {
     for (let index = 0; index < owned.length; index++) {
       const channel = owned[index];
       try {
-        const channelClips = channel.platform === "Twitch"
-          ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit)
-          : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit);
-        if (channelClips === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
-        else clips.push(...channelClips.map((clip: any) => ({ ...clip, channelName: channel.name })));
+        const page = channel.platform === "Twitch"
+          ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit, cursor)
+          : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit, cursor);
+        if (page === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
+        else {
+          clips.push(...page.clips.map((clip: any) => ({ ...clip, channelName: channel.name })));
+          return json({ clips, errors, channelsChecked: owned.length, nextCursor: page.nextCursor, hasMore: Boolean(page.nextCursor) });
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : "Ошибка запроса клипов.";
         console.error("Clip search failed:", channel.platform, channel.name, message);
@@ -259,7 +273,7 @@ Deno.serve(async (req: Request) => {
     }
     const unique = new Map<string, any>();
     for (const clip of clips) unique.set(clip.platform + ":" + clip.id, clip);
-    return json({ clips: [...unique.values()], errors, channelsChecked: owned.length });
+    return json({ clips: [...unique.values()], errors, channelsChecked: owned.length, nextCursor: "", hasMore: false });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected error";
     console.error("Streamer clips search failed:", message);
