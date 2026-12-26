@@ -884,7 +884,7 @@ async function searchStreamerClips() {
         action: "search_clips",
         channel_ids: selected.map(channel => String(channel.id)),
         period: document.getElementById("clipsPeriod").value,
-        limit: 50
+        limit: 100
       })
     });
     let response = await send(session?.access_token);
