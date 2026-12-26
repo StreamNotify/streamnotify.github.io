@@ -15,3 +15,8 @@ assert.equal(context.parse("STREAMHUB_OFFLINE"), null);
 assert.equal(context.format(93784), "26:03:04");
 assert.equal(context.format(0), "00:00:00");
 console.log("Stream duration helper tests passed.");
+
+const edgeSource = fs.readFileSync("supabase/functions/kick-auth/index.ts", "utf8");
+assert.match(edgeSource, /channel\.stream\?\.start_time/);
+assert.doesNotMatch(edgeSource, /channel\.stream\?\.start\b/);
+console.log("Kick start_time field test passed.");

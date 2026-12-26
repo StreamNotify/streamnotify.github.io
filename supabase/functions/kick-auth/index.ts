@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
                 viewers: channel.stream?.is_live === true && Number.isFinite(channel.stream?.viewer_count) ? channel.stream.viewer_count : null,
                 category: channel.stream?.is_live === true ? (channel.category?.name || null) : null,
                 title: channel.stream?.is_live === true ? (channel.stream_title || channel.stream?.title || null) : null,
-                startedAt: channel.stream?.is_live === true && typeof channel.stream?.start === "string" ? channel.stream.start : null
+                startedAt: channel.stream?.is_live === true && typeof channel.stream?.start_time === "string" ? channel.stream.start_time : null
               };
             }
             // Resolve the public display name (including its original capitalization) via Kick Users API.
