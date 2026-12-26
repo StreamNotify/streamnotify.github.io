@@ -349,6 +349,8 @@ Deno.serve(async (req) => {
     try { user = await kickUser(accessToken); } catch { return json({ error: "Сессия Kick истекла. Войди снова." }, 401); }
     const ownerId = user.user_id;
 
+    if (action === "profile_get") return json({ user });
+
     if (action === "channels_list") {
       const channels = await db("channels?select=id,name,url,platform,created_at&owner_kick_id=eq." + encodeURIComponent(ownerId) + "&order=created_at.desc");
       return json({ channels });
@@ -395,6 +397,15 @@ Deno.serve(async (req) => {
       await db("channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId), {
         method: "DELETE",
         headers: { Prefer: "return=minimal" },
+      });
+      const preferences = await db("streamhub_multistream_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
+      const channelIds = Array.isArray(preferences?.[0]?.channel_ids)
+        ? preferences[0].channel_ids.filter((id: string) => id !== body.id)
+        : [];
+      await db("streamhub_multistream_preferences?on_conflict=owner_kick_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ owner_kick_id: ownerId, channel_ids: channelIds, updated_at: new Date().toISOString() }),
       });
       return json({ success: true });
     }
