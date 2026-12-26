@@ -81,10 +81,9 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 @media(max-width:470px){.streamer-status-wrap{display:flex;align-items:flex-start;max-width:84px}.streamer-duration{font-size:9px}}
 
 
-/* Platform identity icon beside each streamer nickname. */
-.streamer-name{display:flex;align-items:center;gap:6px;min-width:0;overflow:visible}
-.streamer-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.platform-icon{width:14px;height:14px;flex:0 0 14px;display:block}
-.platform-icon path{fill:currentColor}
-.platform-icon-twitch{color:#9146ff}
-.platform-icon-kick{color:#53fc18;background:#111;border-radius:3px;padding:2px}
+/* Subtle platform brand watermark inside streamer cards. */
+.streamer-card{position:relative;isolation:isolate}
+.streamer-card::before{content:"";position:absolute;z-index:-1;right:58px;top:50%;width:92px;height:92px;transform:translateY(-50%);background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.055;pointer-events:none}
+.streamer-card.platform-twitch::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236446a8' d='M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z'/%3E%3C/svg%3E")}
+.streamer-card.platform-kick::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2320a852' d='M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z'/%3E%3C/svg%3E")}
+.streamer-card>*{position:relative}

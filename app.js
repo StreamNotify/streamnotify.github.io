@@ -256,6 +256,7 @@ function render() {
   visible.forEach(channel => {
     const card = document.createElement("article");
     card.className = "streamer-card";
+    card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
     const avatar = document.createElement("div");
     avatar.className = "avatar";
     const avatarImage = document.createElement("img");
@@ -289,18 +290,7 @@ function render() {
     const nameLabel = document.createElement("span");
     nameLabel.className = "streamer-name-text";
     nameLabel.textContent = details?.displayName || channel.name;
-    const platformIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const platformPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    platformIcon.setAttribute("viewBox", "0 0 24 24");
-    platformIcon.setAttribute("class", "platform-icon " + (channel.platform === "Kick" ? "platform-icon-kick" : "platform-icon-twitch"));
-    platformIcon.setAttribute("role", "img");
-    platformIcon.setAttribute("aria-label", channel.platform);
-    platformIcon.setAttribute("focusable", "false");
-    platformPath.setAttribute("d", channel.platform === "Kick"
-      ? "M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z"
-      : "M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z");
-    platformIcon.append(platformPath);
-    name.append(nameLabel, platformIcon);
+    name.append(nameLabel);
     info.append(name);
     const liveDetails = document.createElement("div");
     liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " hidden");
