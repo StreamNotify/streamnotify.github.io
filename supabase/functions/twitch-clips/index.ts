@@ -116,22 +116,40 @@ async function fetchTwitchClips(login: string, period: string, limit: number) {
   }).filter((clip: any) => clip.slug);
 }
 async function fetchKickClips(slug: string, period: string, limit: number) {
-  const response = await fetch("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips", {
+  const kickTime: Record<string, string> = {
+    last_day: "day",
+    last_week: "week",
+    last_month: "month",
+    all_time: "all",
+  };
+  const url = new URL("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips");
+  url.searchParams.set("sort", "view");
+  url.searchParams.set("time", kickTime[period] || "all");
+  const response = await fetch(url.href, {
     headers: {
-      "Accept": "application/json",
-      "Referer": "https://kick.com/" + encodeURIComponent(slug),
+      "Accept": "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Origin": "https://kick.com",
+      "Referer": "https://kick.com/" + encodeURIComponent(slug) + "/clips",
       "User-Agent": "Mozilla/5.0",
     },
   });
   const body = await response.text();
+  if (!response.ok) {
+    if (response.status === 403 || response.status === 429) {
+      throw new Error("Kick временно ограничил запрос клипов (HTTP " + response.status + ").");
+    }
+    throw new Error("Kick clips request failed (HTTP " + response.status + ").");
+  }
   let payload: any;
-  try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул некорректный ответ."); }
-  if (!response.ok) throw new Error("Kick clips request failed (" + response.status + ")");
+  try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул не JSON (возможно, защитную страницу)."); }
   const rows = Array.isArray(payload) ? payload
     : Array.isArray(payload?.clips) ? payload.clips
-    : Array.isArray(payload?.data) ? payload.data
     : Array.isArray(payload?.data?.clips) ? payload.data.clips
     : Array.isArray(payload?.data?.data) ? payload.data.data
+    : Array.isArray(payload?.data?.items) ? payload.data.items
+    : Array.isArray(payload?.items) ? payload.items
+    : Array.isArray(payload?.data) ? payload.data
     : [];
   const cutoff = PERIOD_MS[period] ? Date.now() - PERIOD_MS[period] : 0;
   return rows.map((clip: any) => {
@@ -203,7 +221,9 @@ Deno.serve(async (req: Request) => {
         if (channelClips === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
         else clips.push(...channelClips.map((clip: any) => ({ ...clip, channelName: channel.name })));
       } catch (error) {
-        errors.push({ channel: channel.name, platform: channel.platform, error: error instanceof Error ? error.message : "Ошибка запроса клипов." });
+        const message = error instanceof Error ? error.message : "Ошибка запроса клипов.";
+        console.error("Clip search failed:", channel.platform, channel.name, message);
+        errors.push({ channel: channel.name, platform: channel.platform, error: message });
       }
       if (index < owned.length - 1) await new Promise(resolve => setTimeout(resolve, 180));
     }
