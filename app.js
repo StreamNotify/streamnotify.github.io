@@ -6,12 +6,12 @@ const notificationPreferences = new Map();
 let activePlatform = "all";
 let remoteReady = false;
 const lastConfirmedStatuses = new Map();
+const channelOfflineTimes = new Map();
 const channelStatuses = new Proxy(new Map(), {
   get(target, property) {
     if (property === "set") return (id, status) => {
       const key = String(id);
       if (status === "online" || status === "offline") {
-        const previous = lastConfirmedStatuses.get(key);
         lastConfirmedStatuses.set(key, status);
       }
       target.set(key, status);
@@ -26,6 +26,7 @@ const channelDetails = new Map();
 let detailsCheckTimer = null;
 let detailsCheckRunning = false;
 let streamDurationTimer = null;
+let channelStatesTimer = null;
 let twitchCheckTimer = null;
 let kickCheckTimer = null;
 
@@ -103,6 +104,11 @@ async function loadRemoteChannels() {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
     channels = [];
+    channelOfflineTimes.clear();
+    if (channelStatesTimer) {
+      clearInterval(channelStatesTimer);
+      channelStatesTimer = null;
+    }
     remoteReady = false;
     render();
     return;
@@ -125,6 +131,8 @@ async function loadRemoteChannels() {
     remoteReady = false;
   }
   render();
+  await loadChannelStates();
+  if (!channelStatesTimer) channelStatesTimer = setInterval(loadChannelStates, 60000);
   loadChannelAvatars();
   checkTwitchStatuses();
   checkKickStatuses();
@@ -136,6 +144,7 @@ async function deleteChannel(channel) {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
     channelStatuses.delete(String(channel.id));
+    channelOfflineTimes.delete(String(channel.id));
     render();
   } catch (error) {
     console.error("Channel delete failed:", error);
@@ -219,6 +228,11 @@ function updateStreamDurations() {
     const startedAt = Number(element.dataset.startedAt);
     if (!Number.isFinite(startedAt)) return;
     element.textContent = formatStreamDuration((now - startedAt) / 1000);
+  });
+  document.querySelectorAll(".streamer-offline-duration[data-offline-since]").forEach(element => {
+    const offlineStartedAt = Number(element.dataset.offlineSince);
+    if (!Number.isFinite(offlineStartedAt)) return;
+    element.textContent = formatStreamDuration((now - offlineStartedAt) / 1000);
   });
 }
 
@@ -324,6 +338,15 @@ function render() {
       status.title = tooltip;
       duration.title = tooltip;
       statusWrap.append(duration);
+    } else if (displayedStatus === "offline") {
+      const offlineStartedAt = channelOfflineTimes.get(String(channel.id));
+      if (Number.isFinite(offlineStartedAt)) {
+        const duration = document.createElement("span");
+        duration.className = "streamer-duration streamer-offline-duration";
+        duration.dataset.offlineSince = String(offlineStartedAt);
+        duration.title = "Время с момента окончания эфира";
+        statusWrap.append(duration);
+      }
     }
     const actions = document.createElement("div");
     actions.className = "streamer-actions";
@@ -773,6 +796,26 @@ async function pushAccountAction(action, payload = {}) {
   if (!response.ok) throw new Error(result.error || "Ошибка настроек уведомлений");
   return result;
 }
+async function loadChannelStates() {
+  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    channelOfflineTimes.clear();
+    render();
+    return;
+  }
+  try {
+    const result = await pushAccountAction("channel_states");
+    channelOfflineTimes.clear();
+    for (const state of result.states || []) {
+      const endedAt = Date.parse(state.last_stream_ended_at || "");
+      if (state.channel_id && Number.isFinite(endedAt)) {
+        channelOfflineTimes.set(String(state.channel_id), endedAt);
+      }
+    }
+    render();
+  } catch (error) {
+    console.error("Channel stream history load failed:", error);
+  }
+}
 async function loadNotificationPreferences() {
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     notificationPreferences.clear();
@@ -976,6 +1019,11 @@ kickLogoutButton.addEventListener("click", () => {
   localStorage.removeItem(KICK_PROFILE_KEY);
   localStorage.removeItem(KICK_SESSION_KEY);
   channels = [];
+  channelOfflineTimes.clear();
+  if (channelStatesTimer) {
+    clearInterval(channelStatesTimer);
+    channelStatesTimer = null;
+  }
   remoteReady = false;
   channelStatuses.clear();
   renderKickProfile();
