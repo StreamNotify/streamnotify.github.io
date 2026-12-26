@@ -883,56 +883,82 @@ async function searchStreamerClips() {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
     const period = document.getElementById("clipsPeriod").value;
-    let cursor = "";
+    // Twitch's internal clips connection can stop yielding new pages for one sort.
+    // Run independent sort orders and merge their overlapping results by clip ID.
+    const sortModes = channel.platform === "Twitch"
+      ? ["VIEWS_DESC", "TRENDING", "CREATED_AT_DESC", "CREATED_AT_ASC"]
+      : ["VIEWS_DESC"];
+    const seenClipKeys = new Set();
     let pageNumber = 0;
-    const seenCursors = new Set();
-    while (true) {
-      if (requestId !== clipsRequestId) return;
-      clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " + clipsData.length.toLocaleString("ru-RU") + " найдено · страница " + (pageNumber + 1);
-      button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
-      renderClipsResults();
-      const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
-        body: JSON.stringify({
-          action: "search_clips",
-          channel_ids: [String(channel.id)],
-          period,
-          cursor
-        })
-      });
-      let response = await send(session?.access_token);
-      if (response.status === 401) {
-        await kickApi("profile_get");
-        try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-        response = await send(session?.access_token);
+    let successfulSorts = 0;
+    for (const sort of sortModes) {
+      let cursor = "";
+      const seenCursors = new Set();
+      while (true) {
+        if (requestId !== clipsRequestId) return;
+        clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " +
+          clipsData.length.toLocaleString("ru-RU") + " найдено · " + sort + " · страница " + (pageNumber + 1);
+        button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
+        renderClipsResults();
+        const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
+          body: JSON.stringify({
+            action: "search_clips",
+            channel_ids: [String(channel.id)],
+            period,
+            cursor,
+            sort
+          })
+        });
+        let response = await send(session?.access_token);
+        if (response.status === 401) {
+          await kickApi("profile_get");
+          try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+          response = await send(session?.access_token);
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
+        if (requestId !== clipsRequestId) return;
+        if (result.errors?.length) {
+          clipsErrorCount += result.errors.length;
+          const messages = result.errors.map(item =>
+            (item.channel || item.platform || "Канал") + " (" + sort + "): " + (item.error || "ошибка поиска")
+          );
+          clipsErrorMessage = [clipsErrorMessage, ...messages].filter(Boolean).join(" · ").slice(0, 500);
+          break;
+        }
+        successfulSorts++;
+        const pageClips = Array.isArray(result.clips) ? result.clips : [];
+        for (const clip of pageClips) {
+          const key = clip.platform + ":" + clip.id;
+          if (!seenClipKeys.has(key)) {
+            seenClipKeys.add(key);
+            clipsData.push(clip);
+          }
+        }
+        pageNumber++;
+        renderClipsResults();
+        const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
+        if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
+        seenCursors.add(nextCursor);
+        cursor = nextCursor;
+        await new Promise(resolve => setTimeout(resolve, 450));
       }
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
       if (requestId !== clipsRequestId) return;
-      const pageClips = Array.isArray(result.clips) ? result.clips : [];
-      clipsData.push(...pageClips);
-      pageNumber++;
-      renderClipsResults();
-      const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-      if (result.errors?.length) {
-        clipsErrorCount += result.errors.length;
-        clipsErrorMessage = result.errors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
-        break;
+      if (channel.platform === "Twitch" && sort !== sortModes[sortModes.length - 1]) {
+        clipsProgressMessage = "Проверяем дополнительную выдачу Twitch (" + sort + ")…";
+        await new Promise(resolve => setTimeout(resolve, 650));
       }
-      if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
-      seenCursors.add(nextCursor);
-      cursor = nextCursor;
-      await new Promise(resolve => setTimeout(resolve, 450));
     }
-    const unique = new Map();
-    for (const clip of clipsData) unique.set(clip.platform + ":" + clip.id, clip);
-    clipsData = [...unique.values()];
+    if (!successfulSorts && clipsErrorCount) {
+      throw new Error(clipsErrorMessage || "Twitch не вернул клипы ни в одном режиме сортировки.");
+    }
     clipsProgressMessage = "";
     renderClipsResults();
   } catch (error) {
     if (requestId === clipsRequestId) {
-      clipsErrorMessage = error.message;
+      clipsErrorMessage = [clipsErrorMessage, error.message].filter(Boolean).join(" · ").slice(0, 500);
       clipsProgressMessage = "";
     }
   } finally {
