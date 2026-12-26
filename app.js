@@ -2,6 +2,10 @@ const SUPABASE_URL = "https://srzyvxhmdrobxaeesgna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f8kiErzZozUhnKy1Ml_emw_BGKeE5uf";
 const platforms = ["Twitch", "Kick"];
 let channels = [];
+let clipsSelectedChannelIds = new Set();
+let clipsData = [];
+let clipsLoading = false;
+let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
 let deleteSelectionMode = false;
@@ -107,6 +111,8 @@ async function loadRemoteChannels() {
   if (!session?.access_token) {
     channels = [];
     multiStreamIds = [];
+    clipsSelectedChannelIds.clear();
+    clipsData = [];
     channelOfflineTimes.clear();
     if (channelStatesTimer) {
       clearInterval(channelStatesTimer);
@@ -129,6 +135,7 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
+    clipsSelectedChannelIds = new Set(channels.filter(channel => channel.platform === "Twitch").map(channel => String(channel.id)));
     remoteReady = true;
     await loadNotificationPreferences();
     await loadMultiStreamPreferences();
@@ -138,6 +145,7 @@ async function loadRemoteChannels() {
     remoteReady = false;
   }
   render();
+  renderClipsPanel();
   await loadChannelStates();
   if (!channelStatesTimer) channelStatesTimer = setInterval(loadChannelStates, 60000);
   loadChannelAvatars();
@@ -150,11 +158,13 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
+    clipsSelectedChannelIds.delete(String(channel.id));
     multiStreamIds = multiStreamIds.filter(id => id !== String(channel.id));
     await saveMultiStream();
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
     render();
+    renderClipsPanel();
   } catch (error) {
     console.error("Channel delete failed:", error);
     alert("Не удалось удалить канал: " + error.message);
@@ -609,13 +619,216 @@ function renderMultiStream() {
   document.getElementById("multiStreamEmpty").classList.toggle("hidden", selected.length > 0);
   root.classList.toggle("hidden", selected.length === 0);
 }
+
+function formatClipDate(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Дата неизвестна";
+  return date.toLocaleString("ru-RU", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function formatClipDuration(value) {
+  const seconds = Math.max(0, Math.floor(Number(value) || 0));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+function renderClipsPanel() {
+  const list = document.getElementById("clipsChannelList");
+  if (!list) return;
+  const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
+  list.replaceChildren();
+  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    document.getElementById("clipsSidebarNote").textContent = "Войди через Kick, чтобы открыть свой список стримеров.";
+  } else if (!twitchChannels.length) {
+    document.getElementById("clipsSidebarNote").textContent = "В твоём списке пока нет Twitch-каналов. Добавь Twitch-стримеров во вкладке «Стримеры».";
+  } else {
+    document.getElementById("clipsSidebarNote").textContent = "Список берётся из добавленных тобой Twitch-каналов.";
+  }
+  for (const channel of twitchChannels) {
+    const label = document.createElement("label");
+    label.className = "clips-channel-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = clipsSelectedChannelIds.has(String(channel.id));
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) clipsSelectedChannelIds.add(String(channel.id));
+      else clipsSelectedChannelIds.delete(String(channel.id));
+      updateClipsSelectedCount();
+    });
+    const name = document.createElement("span");
+    name.textContent = channel.name;
+    label.append(checkbox, name);
+    list.append(label);
+  }
+  updateClipsSelectedCount();
+  renderClipsResults();
+}
+function updateClipsSelectedCount() {
+  const count = clipsSelectedChannelIds.size;
+  const node = document.getElementById("clipsSelectedCount");
+  if (node) node.textContent = count + " выбрано";
+}
+function renderClipsResults() {
+  const grid = document.getElementById("clipsGrid");
+  const empty = document.getElementById("clipsEmpty");
+  if (!grid || !empty) return;
+  const query = document.getElementById("clipsQuery").value.trim().toLocaleLowerCase("ru");
+  const minViews = Math.max(0, Number(document.getElementById("clipsMinViews").value) || 0);
+  const sort = document.getElementById("clipsSort").value;
+  const visible = clipsData.filter(clip =>
+    (Number(clip.viewCount) || 0) >= minViews &&
+    (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
+  );
+  visible.sort((a, b) => sort === "date"
+    ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    : (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0));
+  grid.replaceChildren();
+  for (const clip of visible) {
+    const card = document.createElement("article");
+    card.className = "clip-card";
+    const link = document.createElement("a");
+    link.className = "clip-thumbnail";
+    let clipUrl = "https://clips.twitch.tv/" + encodeURIComponent(clip.slug || "");
+    try {
+      const parsed = new URL(clip.url || clipUrl);
+      if (parsed.protocol === "https:" && ["clips.twitch.tv", "www.twitch.tv", "twitch.tv"].includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
+    } catch {}
+    link.href = clipUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.alt = "";
+    if (typeof clip.thumbnailUrl === "string" && clip.thumbnailUrl.startsWith("https://")) image.src = clip.thumbnailUrl;
+    const duration = document.createElement("span");
+    duration.className = "clip-duration";
+    duration.textContent = formatClipDuration(clip.durationSeconds);
+    link.append(image, duration);
+    const info = document.createElement("div");
+    info.className = "clip-card-info";
+    const title = document.createElement("a");
+    title.className = "clip-title";
+    title.href = clipUrl;
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
+    title.textContent = clip.title || "Без названия";
+    const channel = document.createElement("div");
+    channel.className = "clip-channel";
+    channel.textContent = clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "";
+    const meta = document.createElement("div");
+    meta.className = "clip-meta";
+    const views = document.createElement("span");
+    views.textContent = (Number(clip.viewCount) || 0).toLocaleString("ru-RU") + " просмотров";
+    const date = document.createElement("span");
+    date.textContent = formatClipDate(clip.createdAt);
+    meta.append(views, date);
+    info.append(title, channel, meta);
+    card.append(link, info);
+    grid.append(card);
+  }
+  empty.classList.toggle("hidden", visible.length > 0 || clipsLoading || clipsData.length > 0);
+  if (!visible.length && clipsData.length) {
+    document.getElementById("clipsEmptyTitle").textContent = "По этим фильтрам ничего нет";
+    document.getElementById("clipsEmptyDescription").textContent = "Попробуй изменить поиск или минимальное количество просмотров.";
+    empty.classList.remove("hidden");
+  } else if (!clipsData.length && !clipsLoading) {
+    document.getElementById("clipsEmptyTitle").textContent = "Клипы пока не загружены";
+    document.getElementById("clipsEmptyDescription").textContent = "Выбери Twitch-стримеров и нажми «Найти клипы».";
+    empty.classList.remove("hidden");
+  }
+  document.getElementById("clipsMeta").textContent = clipsLoading
+    ? "Ищем клипы на Twitch…"
+    : clipsData.length
+      ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length
+      : "Выбери Twitch-стримеров и нажми «Найти клипы».";
+}
+async function searchTwitchClips() {
+  if (clipsLoading) return;
+  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    alert("Сначала войди через Kick.");
+    return;
+  }
+  const selected = channels.filter(channel => channel.platform === "Twitch" && clipsSelectedChannelIds.has(String(channel.id)));
+  if (!selected.length) {
+    alert("Выбери хотя бы одного Twitch-стримера.");
+    return;
+  }
+  if (selected.length > 20) {
+    alert("За один поиск можно выбрать не больше 20 стримеров.");
+    return;
+  }
+  clipsLoading = true;
+  clipsData = [];
+  const requestId = ++clipsRequestId;
+  const button = document.getElementById("clipsSearchButton");
+  button.disabled = true;
+  button.textContent = "Ищем…";
+  renderClipsResults();
+  try {
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+    const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
+      body: JSON.stringify({
+        action: "search_clips",
+        channel_ids: selected.map(channel => String(channel.id)),
+        period: document.getElementById("clipsPeriod").value,
+        limit: 50
+      })
+    });
+    let response = await send(session?.access_token);
+    if (response.status === 401) {
+      await kickApi("profile_get");
+      try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+      response = await send(session?.access_token);
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
+    if (requestId !== clipsRequestId) return;
+    clipsData = Array.isArray(result.clips) ? result.clips : [];
+    const errors = Array.isArray(result.errors) ? result.errors : [];
+    document.getElementById("clipsMeta").textContent = errors.length
+      ? "Найдено клипов: " + clipsData.length + ". Не удалось проверить каналов: " + errors.length + "."
+      : "Найдено клипов: " + clipsData.length;
+    renderClipsResults();
+  } catch (error) {
+    if (requestId === clipsRequestId) {
+      document.getElementById("clipsMeta").textContent = "Ошибка поиска: " + error.message;
+      document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
+      document.getElementById("clipsEmptyDescription").textContent = error.message;
+      document.getElementById("clipsEmpty").classList.remove("hidden");
+    }
+  } finally {
+    if (requestId === clipsRequestId) {
+      clipsLoading = false;
+      button.disabled = false;
+      button.textContent = "Найти клипы";
+      renderClipsResults();
+    }
+  }
+}
+document.getElementById("clipsSearchButton").addEventListener("click", searchTwitchClips);
+document.getElementById("clipsSelectAll").addEventListener("click", () => {
+  clipsSelectedChannelIds = new Set(channels.filter(channel => channel.platform === "Twitch").map(channel => String(channel.id)));
+  renderClipsPanel();
+});
+document.getElementById("clipsClearAll").addEventListener("click", () => {
+  clipsSelectedChannelIds.clear();
+  renderClipsPanel();
+});
+document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
+document.getElementById("clipsMinViews").addEventListener("input", renderClipsResults);
+document.getElementById("clipsSort").addEventListener("change", renderClipsResults);
+
 function setActiveView(view) {
   const multi = view === "multi";
+  const clips = view === "clips";
   document.body.classList.toggle("multi-view", multi);
-  document.getElementById("directory").classList.toggle("hidden", multi);
+  document.body.classList.toggle("clips-view", clips);
+  document.getElementById("directory").classList.toggle("hidden", multi || clips);
   document.getElementById("multiStreamSection").classList.toggle("hidden", !multi);
+  document.getElementById("clipsSection").classList.toggle("hidden", !clips);
   document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
   if (multi) renderMultiStream();
+  if (clips) renderClipsPanel();
 }
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => setActiveView(button.dataset.view)));
 
@@ -1000,6 +1213,7 @@ const KICK_CLIENT_ID = "01MAQ75M64GPGBTX4G2XVPT0FC";
 const KICK_REDIRECT_URI = "https://widbifs.github.io/streamhub/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
+const TWITCH_CLIPS_FUNCTION_URL = SUPABASE_URL + "/functions/v1/twitch-clips";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
 let kickProfileData = null;
 loadPublicStats();
@@ -1108,6 +1322,9 @@ kickLogoutButton.addEventListener("click", () => {
   kickProfileData = null;
   channels = [];
   multiStreamIds = [];
+  clipsSelectedChannelIds.clear();
+  clipsData = [];
+  clipsRequestId++;
   channelOfflineTimes.clear();
   if (channelStatesTimer) {
     clearInterval(channelStatesTimer);
@@ -1117,6 +1334,7 @@ kickLogoutButton.addEventListener("click", () => {
   channelStatuses.clear();
   renderKickProfile();
   render();
+  renderClipsPanel();
 });
 renderKickProfile();
 
