@@ -318,7 +318,7 @@ function render() {
       : channelStatus;
     if (["Twitch", "Kick"].includes(channel.platform)) {
       status.textContent = displayedStatus === "online" ? "В эфире"
-        : displayedStatus === "offline" ? "Не в эфире"
+        : displayedStatus === "offline" ? "Последний эфир"
         : displayedStatus === "error" ? "Ошибка проверки"
         : "Не проверяется";
       status.dataset.status = displayedStatus || "unsupported";
@@ -343,14 +343,11 @@ function render() {
     } else if (displayedStatus === "offline") {
       const offlineStartedAt = channelOfflineTimes.get(String(channel.id));
       if (Number.isFinite(offlineStartedAt)) {
-        const endedAt = document.createElement("span");
-        endedAt.className = "streamer-last-ended";
         const endedLabel = new Intl.DateTimeFormat("ru-RU", {
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(new Date(offlineStartedAt)).replace(", ", " в ");
-        endedAt.textContent = "Последний эфир закончился " + endedLabel;
-        statusWrap.append(endedAt);
+        status.textContent = "Последний эфир закончился " + endedLabel;
       }
     }
     const actions = document.createElement("div");
