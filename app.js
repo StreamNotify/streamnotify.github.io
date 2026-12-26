@@ -655,7 +655,7 @@ function renderClipsPanel() {
       updateClipsSelectedCount();
     });
     const name = document.createElement("span");
-    name.textContent = channel.name;
+    name.textContent = channel.name + (channel.platform === "Kick" ? " · Kick" : " · Twitch");
     label.append(checkbox, name);
     list.append(label);
   }
@@ -689,13 +689,22 @@ function renderClipsResults() {
     card.className = "clip-card";
     const link = document.createElement("a");
     link.className = "clip-thumbnail";
-    let clipUrl = "https://clips.twitch.tv/" + encodeURIComponent(clip.slug || "");
+    let clipUrl = clip.platform === "Kick"
+      ? "https://kick.com/" + encodeURIComponent(clip.broadcaster?.login || "") + "/clips/" + encodeURIComponent(clip.slug || clip.id || "")
+      : "https://clips.twitch.tv/" + encodeURIComponent(clip.slug || "");
     try {
       const parsed = new URL(clip.url || clipUrl);
-      if (parsed.protocol === "https:" && ["clips.twitch.tv", "www.twitch.tv", "twitch.tv"].includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
+      const allowedHosts = clip.platform === "Kick"
+        ? ["kick.com", "www.kick.com"]
+        : ["clips.twitch.tv", "www.twitch.tv", "twitch.tv"];
+      if (parsed.protocol === "https:" && allowedHosts.includes(parsed.hostname.toLowerCase())) clipUrl = parsed.href;
     } catch {}
+    if (clip.platform === "Kick") {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
     link.href = clipUrl;
-    link.setAttribute("aria-label", "Воспроизвести клип");
+    link.setAttribute("aria-label", clip.platform === "Kick" ? "Открыть клип Kick" : "Воспроизвести клип");
     const playClip = event => {
       event.preventDefault();
       if (card.querySelector(".clip-player")) return;
@@ -739,6 +748,7 @@ function renderClipsResults() {
     const title = document.createElement("a");
     title.className = "clip-title";
     title.href = clipUrl;
+    if (clip.platform === "Kick") { title.target = "_blank"; title.rel = "noopener noreferrer"; }
     title.textContent = clip.title || "Без названия";
     if (clip.platform !== "Kick") title.addEventListener("click", playClip);
     const channel = document.createElement("div");
@@ -775,7 +785,7 @@ function renderClipsResults() {
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
         ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount : "")
-        : "Выбери Twitch-стримеров и нажми «Найти клипы».";
+        : "Выбери стримеров и нажми «Найти клипы». ";
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
