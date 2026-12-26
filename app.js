@@ -8,6 +8,7 @@ let clipsLoading = false;
 let clipsErrorMessage = "";
 let clipsErrorCount = 0;
 let clipsProgressMessage = "";
+let clipsDisplayLimit = 100;
 let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -684,8 +685,9 @@ function renderClipsResults() {
     if (sort === "date_asc") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     return (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0);
   });
+  const displayed = visible.slice(0, clipsDisplayLimit);
   grid.replaceChildren();
-  for (const clip of visible) {
+  for (const clip of displayed) {
     const card = document.createElement("article");
     card.className = "clip-card";
     const link = document.createElement("a");
@@ -848,8 +850,10 @@ function renderClipsResults() {
     : clipsErrorMessage
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
-        ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
+        ? "Найдено клипов: " + clipsData.length + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "Выбери стримеров и нажми «Найти клипы». ";
+  const moreButton = document.getElementById("clipsLoadMore");
+  if (moreButton) moreButton.classList.toggle("hidden", visible.length <= displayed.length);
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
@@ -870,6 +874,7 @@ async function searchStreamerClips() {
   clipsErrorMessage = "";
   clipsErrorCount = 0;
   clipsProgressMessage = "";
+  clipsDisplayLimit = 100;
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
@@ -881,7 +886,6 @@ async function searchStreamerClips() {
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
     const period = document.getElementById("clipsPeriod").value;
     const allErrors = [];
-    const seenByChannel = new Map();
     for (let channelIndex = 0; channelIndex < selected.length; channelIndex++) {
       const channel = selected[channelIndex];
       let cursor = "";
@@ -961,6 +965,10 @@ document.getElementById("clipsClearAll").addEventListener("click", () => {
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
 document.getElementById("clipsMinViews").addEventListener("input", renderClipsResults);
 document.getElementById("clipsSort").addEventListener("change", renderClipsResults);
+document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
+  clipsDisplayLimit += 100;
+  renderClipsResults();
+});
 
 function setActiveView(view) {
   const multi = view === "multi";
