@@ -357,7 +357,10 @@ Deno.serve(async (req) => {
     }
     if (action === "multi_stream_get") {
       const rows = await db("streamhub_multistream_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
-      return json({ channel_ids: Array.isArray(rows?.[0]?.channel_ids) ? rows[0].channel_ids : [] });
+      return json({
+        has_preferences: Array.isArray(rows) && rows.length > 0,
+        channel_ids: Array.isArray(rows?.[0]?.channel_ids) ? rows[0].channel_ids : []
+      });
     }
     if (action === "multi_stream_save") {
       if (!Array.isArray(body.channel_ids) || body.channel_ids.length > 32 ||
