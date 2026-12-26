@@ -22,7 +22,7 @@ assert.doesNotMatch(edgeSource, /channel\.stream\?\.start\b/);
 console.log("Kick start_time field test passed.");
 
 const pushSource = fs.readFileSync("supabase/functions/streamhub-push/index.ts", "utf8");
-const historyMatch = pushSource.match(/function getStreamHistoryUpdate\([\\s\\S]*?\\n\\}/);
+const historyMatch = pushSource.match(/function getStreamHistoryUpdate\([\s\S]*?\n\}/);
 assert.ok(historyMatch, "getStreamHistoryUpdate must exist");
 const historyContext = {};
 vm.runInNewContext(historyMatch[0] + String.fromCharCode(10) + "this.update = getStreamHistoryUpdate;", historyContext);
