@@ -236,11 +236,6 @@ function updateStreamDurations() {
     if (!Number.isFinite(startedAt)) return;
     element.textContent = formatStreamDuration((now - startedAt) / 1000);
   });
-  document.querySelectorAll(".streamer-offline-duration[data-offline-since]").forEach(element => {
-    const offlineStartedAt = Number(element.dataset.offlineSince);
-    if (!Number.isFinite(offlineStartedAt)) return;
-    element.textContent = formatStreamDuration((now - offlineStartedAt) / 1000);
-  });
 }
 
 function render() {
