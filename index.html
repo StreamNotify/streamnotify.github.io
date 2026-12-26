@@ -46,7 +46,7 @@
         <div class="stat"><span class="stat-value" id="userCount">0</span><span class="stat-label">ОБЩИЙ ОНЛАЙН</span></div>
       </section>
 
-      <nav class="view-tabs" aria-label="Режим просмотра"><button class="view-tab active" data-view="list" type="button">Стримеры</button><button class="view-tab" data-view="multi" type="button">Мультистрим</button></nav>
+      <nav class="view-tabs" aria-label="Режим просмотра"><button class="view-tab active" data-view="list" type="button">Стримеры</button><button class="view-tab" data-view="multi" type="button">Мультистрим</button><button class="view-tab" data-view="clips" type="button">Клипы</button></nav>
       <section class="directory" id="directory">
         <div class="section-heading">
           <label class="searchbox">
@@ -87,6 +87,31 @@
         <div class="section-heading"><div><div class="eyebrow">СМОТРИ НЕСКОЛЬКО ЭФИРОВ</div></div></div>
         <div class="multi-stream-grid" id="multiStreamGrid"></div>
         <div class="empty-state" id="multiStreamEmpty"><div class="empty-icon">+</div><h3>Мультистрим пока пуст</h3><p>Нажми «+» на карточках стримеров, чтобы добавить их сюда.</p><button class="button button-secondary" type="button" id="goToStreamers">Выбрать стримеров</button></div>
+      </section>
+      <section class="clips-section hidden" id="clipsSection">
+        <div class="section-heading clips-heading">
+          <div><div class="eyebrow">TWITCH CLIPS</div><h2>Поиск клипов</h2></div>
+          <button class="button button-primary" id="clipsSearchButton" type="button">Найти клипы</button>
+        </div>
+        <div class="clips-layout">
+          <aside class="clips-sidebar">
+            <div class="clips-sidebar-heading"><strong>Твои Twitch-стримеры</strong><span id="clipsSelectedCount">0 выбрано</span></div>
+            <div class="clips-channel-actions"><button type="button" id="clipsSelectAll">Выбрать всех</button><button type="button" id="clipsClearAll">Снять выбор</button></div>
+            <div class="clips-channel-list" id="clipsChannelList"></div>
+            <p class="clips-sidebar-note" id="clipsSidebarNote">Список берётся из добавленных тобой Twitch-каналов.</p>
+          </aside>
+          <div class="clips-main">
+            <div class="clips-filters">
+              <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod"><option value="last_day">За 24 часа</option><option value="last_week" selected>За неделю</option><option value="last_month">За месяц</option><option value="all_time">За всё время</option></select></label>
+              <label class="clips-filter-field"><span>Сортировка</span><select id="clipsSort"><option value="views">По просмотрам</option><option value="date">Сначала новые</option></select></label>
+              <label class="clips-filter-field clips-title-filter"><span>Поиск по названию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off"></label>
+              <label class="clips-filter-field clips-min-filter"><span>Мин. просмотров</span><input id="clipsMinViews" type="number" min="0" step="100" placeholder="0"></label>
+            </div>
+            <div class="clips-meta" id="clipsMeta">Выбери Twitch-стримеров и нажми «Найти клипы».</div>
+            <div class="clips-grid" id="clipsGrid"></div>
+            <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени фильтры или выбери других стримеров.</p></div>
+          </div>
+        </div>
       </section>
     </main>
 
