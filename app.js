@@ -678,9 +678,11 @@ function renderClipsResults() {
     (Number(clip.viewCount) || 0) >= minViews &&
     (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
   );
-  visible.sort((a, b) => sort === "date"
-    ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    : (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0));
+  visible.sort((a, b) => {
+    if (sort === "date_desc") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (sort === "date_asc") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0);
+  });
   grid.replaceChildren();
   for (const clip of visible) {
     const card = document.createElement("article");
