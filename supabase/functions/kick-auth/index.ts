@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
             startedAt: null
           };
           if (!offline) {
-            const uptimeMatches = [...values[3].matchAll(/(\\d+)\\s*(days?|hours?|minutes?|seconds?)\\b/gi)];
+            const uptimeMatches = [...values[3].matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
             const unitSeconds: Record<string, number> = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
             if (uptimeMatches.length) {
               const uptimeSeconds = uptimeMatches.reduce((total, match) => total + Number(match[1]) * unitSeconds[match[2].toLowerCase()], 0);
