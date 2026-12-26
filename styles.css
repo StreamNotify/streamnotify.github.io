@@ -79,3 +79,12 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .streamer-duration{font-size:10px;line-height:1.2;color:#168642;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
 .streamer-status[title],.streamer-duration[title]{cursor:default}
 @media(max-width:470px){.streamer-status-wrap{display:flex;align-items:flex-start;max-width:84px}.streamer-duration{font-size:9px}}
+
+
+/* Platform identity icon beside each streamer nickname. */
+.streamer-name{display:flex;align-items:center;gap:6px;min-width:0;overflow:visible}
+.streamer-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.platform-icon{width:14px;height:14px;flex:0 0 14px;display:block}
+.platform-icon path{fill:currentColor}
+.platform-icon-twitch{color:#9146ff}
+.platform-icon-kick{color:#53fc18}
