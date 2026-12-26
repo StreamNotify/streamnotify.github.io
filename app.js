@@ -320,7 +320,7 @@ function render() {
       status.textContent = displayedStatus === "online" ? "В эфире"
         : displayedStatus === "offline" ? "Не в эфире"
         : displayedStatus === "error" ? "Ошибка проверки"
-        : "Не проверяется";
+        : "Загружается...";
       status.dataset.status = displayedStatus || "unsupported";
     } else {
       status.textContent = "Не проверяется";
