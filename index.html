@@ -90,15 +90,15 @@
       </section>
       <section class="clips-section hidden" id="clipsSection">
         <div class="section-heading clips-heading">
-          <div><div class="eyebrow">TWITCH CLIPS</div><h2>Поиск клипов</h2></div>
+          <div><div class="eyebrow">TWITCH + KICK CLIPS</div><h2>Поиск клипов</h2></div>
           <button class="button button-primary" id="clipsSearchButton" type="button">Найти клипы</button>
         </div>
         <div class="clips-layout">
           <aside class="clips-sidebar">
-            <div class="clips-sidebar-heading"><strong>Твои Twitch-стримеры</strong><span id="clipsSelectedCount">0 выбрано</span></div>
+            <div class="clips-sidebar-heading"><strong>Твои стримеры</strong><span id="clipsSelectedCount">0 выбрано</span></div>
             <div class="clips-channel-actions"><button type="button" id="clipsSelectAll">Выбрать всех</button><button type="button" id="clipsClearAll">Снять выбор</button></div>
             <div class="clips-channel-list" id="clipsChannelList"></div>
-            <p class="clips-sidebar-note" id="clipsSidebarNote">Список берётся из добавленных тобой Twitch-каналов.</p>
+            <p class="clips-sidebar-note" id="clipsSidebarNote">Список берётся из добавленных тобой каналов с Twitch и Kick.</p>
           </aside>
           <div class="clips-main">
             <div class="clips-filters">
@@ -107,7 +107,7 @@
               <label class="clips-filter-field clips-title-filter"><span>Поиск по названию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off"></label>
               <label class="clips-filter-field clips-min-filter"><span>Мин. просмотров</span><input id="clipsMinViews" type="number" min="0" step="100" placeholder="0"></label>
             </div>
-            <div class="clips-meta" id="clipsMeta">Выбери Twitch-стримеров и нажми «Найти клипы».</div>
+            <div class="clips-meta" id="clipsMeta">Выбери стримеров и нажми «Найти клипы».</div>
             <div class="clips-grid" id="clipsGrid"></div>
             <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени фильтры или выбери других стримеров.</p></div>
           </div>
