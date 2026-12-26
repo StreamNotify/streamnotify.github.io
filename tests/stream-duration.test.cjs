@@ -20,3 +20,24 @@ const edgeSource = fs.readFileSync("supabase/functions/kick-auth/index.ts", "utf
 assert.match(edgeSource, /channel\.stream\?\.start_time/);
 assert.doesNotMatch(edgeSource, /channel\.stream\?\.start\b/);
 console.log("Kick start_time field test passed.");
+
+const pushSource = fs.readFileSync("supabase/functions/streamhub-push/index.ts", "utf8");
+const historyMatch = pushSource.match(/function getStreamHistoryUpdate\([\\s\\S]*?\\n\\}/);
+assert.ok(historyMatch, "getStreamHistoryUpdate must exist");
+const historyContext = {};
+vm.runInNewContext(historyMatch[0] + String.fromCharCode(10) + "this.update = getStreamHistoryUpdate;", historyContext);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(historyContext.update("offline", "online", null, "2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z"))),
+  { last_stream_started_at: "2026-01-02T00:00:00.000Z", last_stream_ended_at: null }
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(historyContext.update("online", "offline", "2026-01-01T00:00:00.000Z", null, "2026-01-02T00:00:00.000Z"))),
+  { last_stream_started_at: "2026-01-01T00:00:00.000Z", last_stream_ended_at: "2026-01-02T00:00:00.000Z" }
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(historyContext.update("offline", "offline", null, "2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z"))),
+  { last_stream_started_at: null, last_stream_ended_at: "2026-01-01T00:00:00.000Z" }
+);
+assert.match(pushSource, /last_stream_ended_at/);
+assert.match(pushSource, /body\.action === "channel_states"/);
+console.log("Last stream transition tests passed.");
