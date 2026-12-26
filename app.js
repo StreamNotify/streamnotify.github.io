@@ -5,6 +5,8 @@ let channels = [];
 let clipsSelectedChannelIds = new Set();
 let clipsData = [];
 let clipsLoading = false;
+let clipsErrorMessage = "";
+let clipsErrorCount = 0;
 let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -724,7 +726,11 @@ function renderClipsResults() {
     grid.append(card);
   }
   empty.classList.toggle("hidden", visible.length > 0 || clipsLoading || clipsData.length > 0);
-  if (!visible.length && clipsData.length) {
+  if (clipsErrorMessage && !clipsLoading) {
+    document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
+    document.getElementById("clipsEmptyDescription").textContent = clipsErrorMessage;
+    empty.classList.remove("hidden");
+  } else if (!visible.length && clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "По этим фильтрам ничего нет";
     document.getElementById("clipsEmptyDescription").textContent = "Попробуй изменить поиск или минимальное количество просмотров.";
     empty.classList.remove("hidden");
@@ -735,9 +741,11 @@ function renderClipsResults() {
   }
   document.getElementById("clipsMeta").textContent = clipsLoading
     ? "Ищем клипы на Twitch…"
-    : clipsData.length
-      ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length
-      : "Выбери Twitch-стримеров и нажми «Найти клипы».";
+    : clipsErrorMessage
+      ? "Ошибка поиска: " + clipsErrorMessage
+      : clipsData.length
+        ? "Найдено клипов: " + clipsData.length + " · показано: " + visible.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount : "")
+        : "Выбери Twitch-стримеров и нажми «Найти клипы».";
 }
 async function searchTwitchClips() {
   if (clipsLoading) return;
@@ -755,6 +763,8 @@ async function searchTwitchClips() {
     return;
   }
   clipsLoading = true;
+  clipsErrorMessage = "";
+  clipsErrorCount = 0;
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
@@ -784,17 +794,13 @@ async function searchTwitchClips() {
     if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
     if (requestId !== clipsRequestId) return;
     clipsData = Array.isArray(result.clips) ? result.clips : [];
-    const errors = Array.isArray(result.errors) ? result.errors : [];
-    document.getElementById("clipsMeta").textContent = errors.length
-      ? "Найдено клипов: " + clipsData.length + ". Не удалось проверить каналов: " + errors.length + "."
-      : "Найдено клипов: " + clipsData.length;
+    clipsErrorCount = Array.isArray(result.errors) ? result.errors.length : 0;
+    clipsErrorMessage = "";
     renderClipsResults();
   } catch (error) {
     if (requestId === clipsRequestId) {
-      document.getElementById("clipsMeta").textContent = "Ошибка поиска: " + error.message;
-      document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
-      document.getElementById("clipsEmptyDescription").textContent = error.message;
-      document.getElementById("clipsEmpty").classList.remove("hidden");
+      clipsErrorMessage = error.message;
+      clipsData = [];
     }
   } finally {
     if (requestId === clipsRequestId) {
