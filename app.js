@@ -652,9 +652,9 @@ function renderClipsPanel() {
     checkbox.type = "checkbox";
     checkbox.checked = clipsSelectedChannelIds.has(String(channel.id));
     checkbox.addEventListener("change", () => {
-      if (checkbox.checked) clipsSelectedChannelIds.add(String(channel.id));
+      if (checkbox.checked) clipsSelectedChannelIds = new Set([String(channel.id)]);
       else clipsSelectedChannelIds.delete(String(channel.id));
-      updateClipsSelectedCount();
+      renderClipsPanel();
     });
     const name = document.createElement("span");
     name.textContent = channel.name + (channel.platform === "Kick" ? " · Kick" : " · Twitch");
@@ -862,14 +862,11 @@ async function searchStreamerClips() {
     return;
   }
   const selected = channels.filter(channel => clipsSelectedChannelIds.has(String(channel.id)));
-  if (!selected.length) {
-    alert("Выбери хотя бы одного стримера.");
+  if (selected.length !== 1) {
+    alert("Выбери ровно одного стримера.");
     return;
   }
-  if (selected.length > 20) {
-    alert("За один поиск можно выбрать не больше 20 стримеров.");
-    return;
-  }
+  const channel = selected[0];
   clipsLoading = true;
   clipsErrorMessage = "";
   clipsErrorCount = 0;
@@ -885,57 +882,51 @@ async function searchStreamerClips() {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
     const period = document.getElementById("clipsPeriod").value;
-    const allErrors = [];
-    for (let channelIndex = 0; channelIndex < selected.length; channelIndex++) {
-      const channel = selected[channelIndex];
-      let cursor = "";
-      let pageNumber = 0;
-      const seenCursors = new Set();
-      while (true) {
-        if (requestId !== clipsRequestId) return;
-        clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " + clipsData.length.toLocaleString("ru-RU") + " найдено · страница " + (pageNumber + 1);
-        button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
-        renderClipsResults();
-        const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
-          body: JSON.stringify({
-            action: "search_clips",
-            channel_ids: [String(channel.id)],
-            period,
-            cursor
-          })
-        });
-        let response = await send(session?.access_token);
-        if (response.status === 401) {
-          await kickApi("profile_get");
-          try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-          response = await send(session?.access_token);
-        }
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
-        if (requestId !== clipsRequestId) return;
-        const pageClips = Array.isArray(result.clips) ? result.clips : [];
-        clipsData.push(...pageClips);
-        const searchErrors = Array.isArray(result.errors) ? result.errors : [];
-        if (searchErrors.length) {
-          allErrors.push(...searchErrors);
-          break;
-        }
-        pageNumber++;
-        renderClipsResults();
-        const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-        if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
-        seenCursors.add(nextCursor);
-        cursor = nextCursor;
-        await new Promise(resolve => setTimeout(resolve, 120));
+    let cursor = "";
+    let pageNumber = 0;
+    const seenCursors = new Set();
+    while (true) {
+      if (requestId !== clipsRequestId) return;
+      clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " + clipsData.length.toLocaleString("ru-RU") + " найдено · страница " + (pageNumber + 1);
+      button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
+      renderClipsResults();
+      const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
+        body: JSON.stringify({
+          action: "search_clips",
+          channel_ids: [String(channel.id)],
+          period,
+          cursor
+        })
+      });
+      let response = await send(session?.access_token);
+      if (response.status === 401) {
+        await kickApi("profile_get");
+        try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+        response = await send(session?.access_token);
       }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
+      if (requestId !== clipsRequestId) return;
+      const pageClips = Array.isArray(result.clips) ? result.clips : [];
+      clipsData.push(...pageClips);
+      pageNumber++;
+      renderClipsResults();
+      const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
+      if (result.errors?.length) {
+        clipsErrorCount += result.errors.length;
+        clipsErrorMessage = result.errors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
+        break;
+      }
+      if (result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
+      seenCursors.add(nextCursor);
+      cursor = nextCursor;
+      await new Promise(resolve => setTimeout(resolve, 120));
     }
     const unique = new Map();
     for (const clip of clipsData) unique.set(clip.platform + ":" + clip.id, clip);
     clipsData = [...unique.values()];
-    clipsErrorCount = allErrors.length;
-    clipsErrorMessage = allErrors.map(item => (item.channel || item.platform || "Канал") + ": " + (item.error || "ошибка поиска")).join(" · ").slice(0, 300);
     clipsProgressMessage = "";
     renderClipsResults();
   } catch (error) {
@@ -955,7 +946,7 @@ async function searchStreamerClips() {
 }
 document.getElementById("clipsSearchButton").addEventListener("click", searchStreamerClips);
 document.getElementById("clipsSelectAll").addEventListener("click", () => {
-  clipsSelectedChannelIds = new Set(channels.map(channel => String(channel.id)));
+  clipsSelectedChannelIds.clear();
   renderClipsPanel();
 });
 document.getElementById("clipsClearAll").addEventListener("click", () => {
