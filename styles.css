@@ -98,7 +98,7 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .button-danger{background:#bd4653;color:#fff}
 .button-danger:hover{background:#a93644}
 .button-danger:disabled{opacity:.45;cursor:not-allowed}
-.streamer-card.delete-selection-mode{cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.streamer-card.delete-selection-mode{position:relative;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .streamer-card.delete-selection-mode:hover{border-color:#e4a5ab;background:#fffafa;box-shadow:0 4px 16px #bd465318}
 .streamer-card.delete-selected{border-color:#bd4653;background:#fff5f5;box-shadow:0 0 0 2px #bd465326}
 .streamer-card.delete-selected::after{content:"✓";position:absolute;top:8px;left:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#bd4653;color:#fff;font-size:12px;font-weight:800;z-index:2;pointer-events:none}
