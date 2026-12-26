@@ -318,7 +318,7 @@ function render() {
       : channelStatus;
     if (["Twitch", "Kick"].includes(channel.platform)) {
       status.textContent = displayedStatus === "online" ? "В эфире"
-        : displayedStatus === "offline" ? "Последний эфир"
+        : displayedStatus === "offline" ? "Не в эфире"
         : displayedStatus === "error" ? "Ошибка проверки"
         : "Не проверяется";
       status.dataset.status = displayedStatus || "unsupported";
