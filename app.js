@@ -687,7 +687,7 @@ function renderClipsResults() {
     : period === "last_week" ? 7 * 24 * 60 * 60 * 1000
     : period === "last_month" ? 30 * 24 * 60 * 60 * 1000
     : 0;
-  const visible = clipsData.filter(clip => {
+  const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip => {
     const createdAt = Date.parse(clip.createdAt || "");
     const inPeriod = !periodMs || (Number.isFinite(createdAt) && createdAt >= now - periodMs);
     return inPeriod &&
@@ -864,7 +864,7 @@ function renderClipsResults() {
     : clipsErrorMessage
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
-        ? "Найдено клипов: " + clipsData.length + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
+        ? "Загрузка завершена: " + clipsData.length.toLocaleString("ru-RU") + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "Выбери стримеров и нажми «Найти клипы». ";
   const moreButton = document.getElementById("clipsLoadMore");
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
