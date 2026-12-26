@@ -14,6 +14,12 @@ const PERIODS: Record<string, string> = {
   last_month: "LAST_MONTH",
   all_time: "ALL_TIME",
 };
+const PERIOD_MS: Record<string, number> = {
+  last_day: 86400000,
+  last_week: 7 * 86400000,
+  last_month: 30 * 86400000,
+  all_time: 0,
+};
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -45,7 +51,7 @@ async function kickUser(accessToken: string) {
   }
   return String(data.data[0].user_id);
 }
-function getLogin(url: string) {
+function getTwitchLogin(url: string) {
   try {
     const parsed = new URL(url);
     if (!["twitch.tv", "www.twitch.tv"].includes(parsed.hostname.toLowerCase())) return null;
@@ -53,19 +59,21 @@ function getLogin(url: string) {
     return parts.length === 1 && /^[a-zA-Z0-9_.-]{1,60}$/.test(parts[0]) ? parts[0].toLowerCase() : null;
   } catch { return null; }
 }
-async function fetchChannelClips(login: string, period: string, limit: number) {
+function getKickSlug(url: string) {
+  try {
+    const parsed = new URL(url);
+    if (!["kick.com", "www.kick.com"].includes(parsed.hostname.toLowerCase())) return null;
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    return parts.length === 1 && /^[a-zA-Z0-9_.-]{1,60}$/.test(parts[0]) ? parts[0].toLowerCase() : null;
+  } catch { return null; }
+}
+async function fetchTwitchClips(login: string, period: string, limit: number) {
   const query = `query {
     user(login: "${login}") {
       clips(first: ${limit}, criteria: { period: ${period}, sort: VIEWS_DESC }) {
         edges {
           node {
-            id
-            slug
-            title
-            createdAt
-            viewCount
-            durationSeconds
-            url
+            id slug title createdAt viewCount durationSeconds url
             thumbnailURL(width: 480, height: 272)
             game { name }
             broadcaster { displayName login }
@@ -103,8 +111,57 @@ async function fetchChannelClips(login: string, period: string, limit: number) {
       thumbnailUrl: typeof clip.thumbnailURL === "string" ? clip.thumbnailURL : null,
       game: clip.game?.name || null,
       broadcaster: clip.broadcaster || null,
+      platform: "Twitch",
     };
   }).filter((clip: any) => clip.slug);
+}
+async function fetchKickClips(slug: string, period: string, limit: number) {
+  const response = await fetch("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips", {
+    headers: {
+      "Accept": "application/json",
+      "Referer": "https://kick.com/" + encodeURIComponent(slug),
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+    },
+  });
+  const body = await response.text();
+  let payload: any;
+  try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул некорректный ответ."); }
+  if (!response.ok) throw new Error("Kick clips request failed (" + response.status + ")");
+  const rows = Array.isArray(payload) ? payload
+    : Array.isArray(payload?.clips) ? payload.clips
+    : Array.isArray(payload?.data) ? payload.data
+    : Array.isArray(payload?.data?.clips) ? payload.data.clips
+    : Array.isArray(payload?.data?.data) ? payload.data.data
+    : [];
+  const cutoff = PERIOD_MS[period] ? Date.now() - PERIOD_MS[period] : 0;
+  return rows.map((clip: any) => {
+    const id = String(clip.id || clip.clip_id || clip.slug || "");
+    const createdAt = clip.created_at || clip.createdAt || clip.created || null;
+    const channelSlug = String(clip.channel?.slug || clip.channel?.username || slug);
+    const clipPath = clip.slug || id;
+    const rawUrl = clip.url || clip.clip_url || clip.share_url;
+    let url = "https://kick.com/" + encodeURIComponent(channelSlug) + "/clips/" + encodeURIComponent(clipPath);
+    try {
+      const parsed = new URL(rawUrl || url);
+      if (parsed.protocol === "https:" && ["kick.com", "www.kick.com"].includes(parsed.hostname.toLowerCase())) url = parsed.href;
+    } catch {}
+    return {
+      id,
+      slug: clipPath,
+      title: String(clip.title || clip.name || ""),
+      createdAt,
+      viewCount: Number(clip.view_count ?? clip.views ?? clip.viewCount) || 0,
+      durationSeconds: Number(clip.duration ?? clip.duration_seconds ?? clip.durationSeconds) || 0,
+      url,
+      thumbnailUrl: clip.thumbnail_url || clip.thumbnail || clip.thumbnailUrl || null,
+      videoUrl: clip.video_url || clip.clip_url || null,
+      game: clip.category?.name || clip.category_name || null,
+      broadcaster: { displayName: String(clip.channel?.user?.username || clip.channel?.username || slug), login: slug },
+      platform: "Kick",
+    };
+  }).filter((clip: any) => clip.id && (!cutoff || !clip.createdAt || new Date(clip.createdAt).getTime() >= cutoff))
+    .sort((a: any, b: any) => b.viewCount - a.viewCount)
+    .slice(0, limit);
 }
 
 Deno.serve(async (req: Request) => {
@@ -120,42 +177,42 @@ Deno.serve(async (req: Request) => {
     if (!Array.isArray(body.channel_ids) || body.channel_ids.length < 1 || body.channel_ids.length > 20 ||
         body.channel_ids.some((id: unknown) => typeof id !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
-      return json({ error: "Выбери от 1 до 20 Twitch-стримеров." }, 400);
+      return json({ error: "Выбери от 1 до 20 стримеров." }, 400);
     }
     const ids = [...new Set(body.channel_ids as string[])];
-    const period = PERIODS[String(body.period || "last_week")];
-    if (!period) return json({ error: "Некорректный период поиска." }, 400);
+    const periodKey = String(body.period || "last_week");
+    const twitchPeriod = PERIODS[periodKey];
+    if (!twitchPeriod) return json({ error: "Некорректный период поиска." }, 400);
     const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? body.limit : 50));
     const owned = await db("channels?select=id,name,url,platform&id=in.(" +
       ids.map(encodeURIComponent).join(",") + ")&owner_kick_id=eq." + encodeURIComponent(ownerId));
     if (!Array.isArray(owned) || owned.length !== ids.length ||
-        owned.some((channel: any) => channel.platform !== "Twitch" || !getLogin(channel.url))) {
-      return json({ error: "В списке есть чужой, удалённый или не Twitch-канал." }, 403);
+        owned.some((channel: any) =>
+          !["Twitch", "Kick"].includes(channel.platform) ||
+          (channel.platform === "Twitch" ? !getTwitchLogin(channel.url) : !getKickSlug(channel.url)))) {
+      return json({ error: "В списке есть чужой, удалённый или некорректный канал." }, 403);
     }
     const clips: any[] = [];
     const errors: any[] = [];
     for (let index = 0; index < owned.length; index++) {
       const channel = owned[index];
-      const login = getLogin(channel.url);
-      if (!login) {
-        errors.push({ channel: channel.name, error: "Некорректная ссылка на Twitch-канал." });
-        continue;
-      }
       try {
-        const channelClips = await fetchChannelClips(login, period, limit);
-        if (channelClips === null) errors.push({ channel: channel.name, error: "Канал не найден на Twitch." });
+        const channelClips = channel.platform === "Twitch"
+          ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit)
+          : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit);
+        if (channelClips === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
         else clips.push(...channelClips.map((clip: any) => ({ ...clip, channelName: channel.name })));
       } catch (error) {
-        errors.push({ channel: channel.name, error: error instanceof Error ? error.message : "Ошибка запроса Twitch." });
+        errors.push({ channel: channel.name, platform: channel.platform, error: error instanceof Error ? error.message : "Ошибка запроса клипов." });
       }
       if (index < owned.length - 1) await new Promise(resolve => setTimeout(resolve, 180));
     }
     const unique = new Map<string, any>();
-    for (const clip of clips) unique.set(clip.slug, clip);
+    for (const clip of clips) unique.set(clip.platform + ":" + clip.id, clip);
     return json({ clips: [...unique.values()], errors, channelsChecked: owned.length });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected error";
-    console.error("Twitch clips search failed:", message);
+    console.error("Streamer clips search failed:", message);
     return json({ error: message }, 500);
   }
 });
