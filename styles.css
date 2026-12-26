@@ -77,5 +77,5 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 /* Время текущего эфира под статусом «В эфире». */
 .streamer-status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
 .streamer-duration{font-size:10px;line-height:1.2;color:#168642;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
-.streamer-status[title],.streamer-duration[title]{cursor:help}
+.streamer-status[title],.streamer-duration[title]{cursor:default}
 @media(max-width:470px){.streamer-status-wrap{display:flex;align-items:flex-start;max-width:84px}.streamer-duration{font-size:9px}}
