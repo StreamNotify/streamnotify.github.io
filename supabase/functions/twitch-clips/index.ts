@@ -232,10 +232,10 @@ Deno.serve(async (req: Request) => {
       return json({ playbackUrl: await resolveKickClipPlayback(clipId) });
     }
     if (body.action !== "search_clips") return json({ error: "Unknown action" }, 400);
-    if (!Array.isArray(body.channel_ids) || body.channel_ids.length < 1 || body.channel_ids.length > 20 ||
+    if (!Array.isArray(body.channel_ids) || body.channel_ids.length < 1 || body.channel_ids.length > 1 ||
         body.channel_ids.some((id: unknown) => typeof id !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
-      return json({ error: "Выбери от 1 до 20 стримеров." }, 400);
+      return json({ error: "Выбери ровно одного стримера." }, 400);
     }
     const ids = [...new Set(body.channel_ids as string[])];
     const periodKey = String(body.period || "last_week");
