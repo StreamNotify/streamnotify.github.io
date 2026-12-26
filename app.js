@@ -6,6 +6,15 @@ const notificationPreferences = new Map();
 let activePlatform = "all";
 let remoteReady = false;
 const lastConfirmedStatuses = new Map();
+const OFFLINE_SINCE_KEY = "streamhub.offlineSince.v1";
+let offlineSince = new Map();
+try {
+  const savedOfflineSince = JSON.parse(localStorage.getItem(OFFLINE_SINCE_KEY) || "{}");
+  offlineSince = new Map(Object.entries(savedOfflineSince).filter(([, value]) => Number.isFinite(value)));
+} catch {}
+function saveOfflineSince() {
+  localStorage.setItem(OFFLINE_SINCE_KEY, JSON.stringify(Object.fromEntries(offlineSince)));
+}
 const channelStatuses = new Proxy(new Map(), {
   get(target, property) {
     if (property === "set") return (id, status) => {
@@ -13,6 +22,13 @@ const channelStatuses = new Proxy(new Map(), {
       if (status === "online" || status === "offline") {
         const previous = lastConfirmedStatuses.get(key);
         lastConfirmedStatuses.set(key, status);
+        if (status === "online") {
+          offlineSince.delete(key);
+          saveOfflineSince();
+        } else if (status === "offline" && !offlineSince.has(key)) {
+          offlineSince.set(key, Date.now());
+          saveOfflineSince();
+        }
       }
       target.set(key, status);
       return channelStatuses;
@@ -136,6 +152,8 @@ async function deleteChannel(channel) {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
     channelStatuses.delete(String(channel.id));
+    offlineSince.delete(String(channel.id));
+    saveOfflineSince();
     render();
   } catch (error) {
     console.error("Channel delete failed:", error);
@@ -219,6 +237,11 @@ function updateStreamDurations() {
     const startedAt = Number(element.dataset.startedAt);
     if (!Number.isFinite(startedAt)) return;
     element.textContent = formatStreamDuration((now - startedAt) / 1000);
+  });
+  document.querySelectorAll(".streamer-offline-duration[data-offline-since]").forEach(element => {
+    const offlineStartedAt = Number(element.dataset.offlineSince);
+    if (!Number.isFinite(offlineStartedAt)) return;
+    element.textContent = formatStreamDuration((now - offlineStartedAt) / 1000);
   });
 }
 
@@ -324,6 +347,15 @@ function render() {
       status.title = tooltip;
       duration.title = tooltip;
       statusWrap.append(duration);
+    } else if (displayedStatus === "offline") {
+      const offlineStartedAt = offlineSince.get(String(channel.id));
+      if (Number.isFinite(offlineStartedAt)) {
+        const duration = document.createElement("span");
+        duration.className = "streamer-duration streamer-offline-duration";
+        duration.dataset.offlineSince = String(offlineStartedAt);
+        duration.title = "Время с момента окончания эфира";
+        statusWrap.append(duration);
+      }
     }
     const actions = document.createElement("div");
     actions.className = "streamer-actions";
