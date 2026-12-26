@@ -137,6 +137,10 @@ Deno.serve(async (req: Request) => {
     for (let index = 0; index < owned.length; index++) {
       const channel = owned[index];
       const login = getLogin(channel.url);
+      if (!login) {
+        errors.push({ channel: channel.name, error: "Некорректная ссылка на Twitch-канал." });
+        continue;
+      }
       try {
         const channelClips = await fetchChannelClips(login, period, limit);
         if (channelClips === null) errors.push({ channel: channel.name, error: "Канал не найден на Twitch." });
