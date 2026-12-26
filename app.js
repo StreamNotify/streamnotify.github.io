@@ -454,14 +454,14 @@ function render() {
   document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
   const loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
-  document.getElementById("bulkDeleteToggle").classList.toggle("hidden", !loggedIn);
+  document.getElementById("bulkDeleteGroup").classList.toggle("hidden", !loggedIn);
   document.getElementById("bulkDeleteToggle").classList.toggle("active", deleteSelectionMode);
   document.getElementById("bulkDeleteToggle").title = deleteSelectionMode ? "Режим выбора включён" : "Выбрать стримеров для удаления";
   document.getElementById("bulkDeleteToggle").setAttribute("aria-label", deleteSelectionMode ? "Выключить режим выбора" : "Выбрать стримеров для удаления");
+  document.getElementById("bulkDeleteHint").classList.toggle("hidden", !deleteSelectionMode || selectedDeleteIds.size > 0);
   document.getElementById("bulkDeleteConfirm").classList.toggle("hidden", !deleteSelectionMode || selectedDeleteIds.size === 0);
   document.getElementById("bulkDeleteConfirm").textContent = "Удалить выбранные (" + selectedDeleteIds.size + ")";
   document.getElementById("bulkDeleteConfirm").disabled = selectedDeleteIds.size === 0;
-  document.getElementById("bulkDeleteHint").classList.toggle("hidden", !deleteSelectionMode);
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
   updateStreamDurations();

@@ -107,3 +107,17 @@ body.multi-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 /* Подсказка при выборе карточек для удаления. */
 .bulk-delete-hint{color:#bd4653;font-size:12px;font-weight:700;white-space:nowrap}
 @media(max-width:600px){.bulk-delete-hint{font-size:10px;white-space:normal;max-width:118px;line-height:1.25}}
+
+/* Единый блок выбора и удаления справа от кнопки добавления. */
+.bulk-delete-group{display:inline-flex;align-items:center;min-height:40px;overflow:hidden;border:1px solid #f0d7da;border-radius:12px;background:#fff5f5;color:#bd4653}
+.bulk-delete-group .bulk-delete-toggle{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:0;background:transparent;color:inherit}
+.bulk-delete-group .bulk-delete-toggle:hover,.bulk-delete-group .bulk-delete-toggle.active{background:#bd4653;color:#fff}
+.bulk-delete-hint{padding:0 12px 0 2px;color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.bulk-delete-confirm{height:40px;padding:0 12px;border:0;border-left:1px solid #f0d7da;border-radius:0;background:transparent;color:#bd4653;font:inherit;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
+.bulk-delete-confirm:hover{background:#bd4653;color:#fff}
+@media(max-width:600px){
+ .bulk-delete-group{min-height:36px;border-radius:10px}
+ .bulk-delete-group .bulk-delete-toggle{width:36px;height:36px;flex-basis:36px}
+ .bulk-delete-hint{padding:0 8px 0 0;font-size:10px;white-space:normal;max-width:118px;line-height:1.2}
+ .bulk-delete-confirm{height:36px;padding:0 8px;font-size:10px}
+}
