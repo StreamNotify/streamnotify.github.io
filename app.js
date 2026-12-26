@@ -38,7 +38,7 @@ const form = document.getElementById("addForm");
 
 async function kickApi(action, payload = {}) {
   let session = null;
-  try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
+  try { session = JSON.parse(sessionStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
   if (!session?.access_token) throw new Error("Войди через Kick, чтобы работать со своим списком.");
   const send = token => fetch(KICK_FUNCTION_URL, {
     method: "POST",
@@ -54,8 +54,8 @@ async function kickApi(action, payload = {}) {
     });
     const refreshed = await refreshResponse.json();
     if (!refreshResponse.ok) {
-      localStorage.removeItem(KICK_SESSION_KEY);
-      localStorage.removeItem(KICK_PROFILE_KEY);
+      sessionStorage.removeItem(KICK_SESSION_KEY);
+      kickProfileData = null;
       channels = [];
       remoteReady = false;
       renderKickProfile();
@@ -63,14 +63,14 @@ async function kickApi(action, payload = {}) {
       throw new Error("Сессия Kick истекла. Войди снова.");
     }
     session = { access_token: refreshed.access_token, refresh_token: refreshed.refresh_token, expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000 };
-    localStorage.setItem(KICK_SESSION_KEY, JSON.stringify(session));
-    localStorage.setItem(KICK_PROFILE_KEY, JSON.stringify(refreshed.user));
+    sessionStorage.setItem(KICK_SESSION_KEY, JSON.stringify(session));
+    kickProfileData = refreshed.user;
     renderKickProfile();
     response = await send(session.access_token);
   }
   if (response.status === 401) {
-    localStorage.removeItem(KICK_SESSION_KEY);
-    localStorage.removeItem(KICK_PROFILE_KEY);
+    sessionStorage.removeItem(KICK_SESSION_KEY);
+    kickProfileData = null;
     channels = [];
     remoteReady = false;
     renderKickProfile();
@@ -101,9 +101,10 @@ async function loadChannelAvatars() {
 }
 
 async function loadRemoteChannels() {
-  const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
+  const session = (() => { try { return JSON.parse(sessionStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
     channels = [];
+    multiStreamIds = [];
     channelOfflineTimes.clear();
     if (channelStatesTimer) {
       clearInterval(channelStatesTimer);
@@ -114,6 +115,9 @@ async function loadRemoteChannels() {
     return;
   }
   try {
+    const profileResult = await kickApi("profile_get");
+    kickProfileData = profileResult.user;
+    renderKickProfile();
     const result = await kickApi("channels_list");
     channels = Array.isArray(result.channels)
       ? result.channels.filter(channel =>
@@ -125,6 +129,7 @@ async function loadRemoteChannels() {
       : [];
     remoteReady = true;
     await loadNotificationPreferences();
+    await loadMultiStreamPreferences();
   } catch (error) {
     console.error(error);
     channels = [];
@@ -143,6 +148,8 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
+    multiStreamIds = multiStreamIds.filter(id => id !== String(channel.id));
+    await saveMultiStream();
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
     render();
@@ -184,7 +191,7 @@ async function loadPublicStats() {
     const result = await response.json();
     const userCount = document.getElementById("userCount");
     if (userCount) {
-      if (localStorage.getItem(KICK_SESSION_KEY)) {
+      if (sessionStorage.getItem(KICK_SESSION_KEY)) {
         const ownViewers = channels.reduce((sum, channel) => {
           const details = channelDetails.get(channel.url);
           return sum + (details?.isLive && Number.isFinite(details.viewers) ? Math.max(0, Number(details.viewers)) : 0);
@@ -194,7 +201,7 @@ async function loadPublicStats() {
         userCount.textContent = Number.isFinite(result.viewers) ? Number(result.viewers).toLocaleString("ru-RU") : "—";
       }
     }
-    if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    if (!sessionStorage.getItem(KICK_SESSION_KEY)) {
       document.getElementById("totalCount").textContent = Number.isFinite(result.streamers) ? result.streamers : "—";
       document.getElementById("onlineCount").textContent = Number.isFinite(result.online) ? result.online : "—";
     }
@@ -202,7 +209,7 @@ async function loadPublicStats() {
     console.error("Public streamer stats failed:", error);
     const userCount = document.getElementById("userCount");
     if (userCount) userCount.textContent = "—";
-    if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    if (!sessionStorage.getItem(KICK_SESSION_KEY)) {
       document.getElementById("totalCount").textContent = "—";
       document.getElementById("onlineCount").textContent = "—";
     }
@@ -373,7 +380,7 @@ function render() {
       multiAdd.setAttribute("aria-label", multiAdd.title + ": " + channel.name);
       multiAdd.addEventListener("click", () => toggleMultiStream(channel));
 
-      if (localStorage.getItem(KICK_SESSION_KEY)) {
+      if (sessionStorage.getItem(KICK_SESSION_KEY)) {
         const notificationMenu = document.createElement("details");
         notificationMenu.className = "notification-menu";
         const trigger = document.createElement("summary");
@@ -416,7 +423,7 @@ function render() {
     card.append(avatar, info, statusWrap, actions);
     grid.append(card);
   });
-  const loggedInForStats = !!localStorage.getItem(KICK_SESSION_KEY);
+  const loggedInForStats = !!sessionStorage.getItem(KICK_SESSION_KEY);
   if (loggedInForStats) {
     document.getElementById("totalCount").textContent = channels.length;
     document.getElementById("onlineCount").textContent = channels.filter(channel => {
@@ -437,18 +444,36 @@ function render() {
   renderMultiStream();
   document.getElementById("emptyTitle").textContent = channels.length && !visible.length ? "Ничего не найдено" : "Здесь пока пусто";
   document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
-  const loggedIn = !!localStorage.getItem("streamhub.kick.session.v1");
+  const loggedIn = !!sessionStorage.getItem(KICK_SESSION_KEY);
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
   updateStreamDurations();
   if (!streamDurationTimer) streamDurationTimer = setInterval(updateStreamDurations, 1000);
 }
-const MULTI_STREAM_KEY = "streamhub.multistream.v1";
 let multiStreamIds = [];
-try { multiStreamIds = JSON.parse(localStorage.getItem(MULTI_STREAM_KEY) || "[]"); } catch {}
+let multiStreamSaveQueue = Promise.resolve();
+async function loadMultiStreamPreferences() {
+  try {
+    const result = await kickApi("multi_stream_get");
+    multiStreamIds = Array.isArray(result.channel_ids) ? result.channel_ids.map(String) : [];
+  } catch (error) {
+    console.error("Multi-stream preferences load failed:", error);
+    multiStreamIds = [];
+  }
+  render();
+  renderMultiStream();
+}
 function saveMultiStream() {
-  localStorage.setItem(MULTI_STREAM_KEY, JSON.stringify(multiStreamIds));
+  const snapshot = [...multiStreamIds];
+  multiStreamSaveQueue = multiStreamSaveQueue.then(async () => {
+    await kickApi("multi_stream_save", { channel_ids: snapshot });
+  }).catch(async error => {
+    console.error("Multi-stream preferences save failed:", error);
+    alert("Не удалось сохранить мультистрим в Supabase: " + error.message);
+    await loadMultiStreamPreferences();
+  });
+  return multiStreamSaveQueue;
 }
 function toggleMultiStream(channel) {
   const id = String(channel.id);
@@ -740,7 +765,7 @@ form.addEventListener("submit", async event => {
     return;
   }
   urlInput.setCustomValidity("");
-  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+  if (!sessionStorage.getItem(KICK_SESSION_KEY)) {
     alert("Сначала войди через Kick.");
     return;
   }
@@ -785,7 +810,7 @@ async function updateNotificationsLabel() {
 }
 const PUSH_FUNCTION_URL = SUPABASE_URL + "/functions/v1/streamhub-push";
 async function pushAccountAction(action, payload = {}) {
-  const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
+  const session = (() => { try { return JSON.parse(sessionStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) throw new Error("Войди через Kick.");
   const response = await fetch(PUSH_FUNCTION_URL, {
     method: "POST",
@@ -797,7 +822,7 @@ async function pushAccountAction(action, payload = {}) {
   return result;
 }
 async function loadChannelStates() {
-  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+  if (!sessionStorage.getItem(KICK_SESSION_KEY)) {
     channelOfflineTimes.clear();
     render();
     return;
@@ -817,7 +842,7 @@ async function loadChannelStates() {
   }
 }
 async function loadNotificationPreferences() {
-  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+  if (!sessionStorage.getItem(KICK_SESSION_KEY)) {
     notificationPreferences.clear();
     return;
   }
@@ -865,7 +890,7 @@ async function enablePushNotifications() {
     label.textContent = "Разреши уведомления в браузере";
     return;
   }
-  const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
+  const session = (() => { try { return JSON.parse(sessionStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
     label.textContent = "Сначала войди через Kick";
     return;
@@ -909,8 +934,8 @@ const KICK_CLIENT_ID = "01MAQ75M64GPGBTX4G2XVPT0FC";
 const KICK_REDIRECT_URI = "https://widbifs.github.io/streamhub/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
-const KICK_PROFILE_KEY = "streamhub.kick.profile.v1";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
+let kickProfileData = null;
 loadPublicStats();
 setInterval(loadPublicStats, 60000);
 const kickLoginButton = document.getElementById("kickLoginButton");
@@ -931,11 +956,7 @@ async function sha256Base64Url(value) {
   return base64Url(new Uint8Array(digest));
 }
 function renderKickProfile() {
-  let profile = null;
-  let session = null;
-  try { profile = JSON.parse(localStorage.getItem(KICK_PROFILE_KEY) || "null"); } catch {}
-  try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-  if (!session?.access_token) profile = null;
+  const profile = sessionStorage.getItem(KICK_SESSION_KEY) ? kickProfileData : null;
   kickLoginButton.classList.toggle("hidden", !!profile);
   kickLogoutButton.classList.toggle("hidden", !profile);
   kickProfile.classList.toggle("hidden", !profile);
@@ -998,8 +1019,8 @@ async function finishKickLogin() {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Ошибка авторизации");
-    localStorage.setItem(KICK_PROFILE_KEY, JSON.stringify(result.user));
-    localStorage.setItem(KICK_SESSION_KEY, JSON.stringify({
+    kickProfileData = result.user;
+    sessionStorage.setItem(KICK_SESSION_KEY, JSON.stringify({
       access_token: result.access_token,
       refresh_token: result.refresh_token,
       expires_at: Date.now() + (result.expires_in || 3600) * 1000
@@ -1016,9 +1037,11 @@ async function finishKickLogin() {
 }
 kickLoginButton.addEventListener("click", () => startKickLogin().catch(error => alert("Не удалось начать вход: " + error.message)));
 kickLogoutButton.addEventListener("click", () => {
-  localStorage.removeItem(KICK_PROFILE_KEY);
-  localStorage.removeItem(KICK_SESSION_KEY);
+  kickProfileData = null;
+  sessionStorage.removeItem(KICK_SESSION_KEY);
+  kickProfileData = null;
   channels = [];
+  multiStreamIds = [];
   channelOfflineTimes.clear();
   if (channelStatesTimer) {
     clearInterval(channelStatesTimer);
