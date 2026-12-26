@@ -168,3 +168,6 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .clip-player video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
 .clip-player-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:16px;color:#fff;text-align:center;background:#111}
 .clip-player-error a{color:#8bd5ff;text-decoration:underline}
+
+.clips-more-wrap{display:flex;justify-content:center;padding:18px 0 4px}
+#clipsLoadMore{min-width:190px}
