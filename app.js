@@ -886,7 +886,7 @@ async function searchStreamerClips() {
     // Twitch's internal clips connection can stop yielding new pages for one sort.
     // Run independent sort orders and merge their overlapping results by clip ID.
     const sortModes = channel.platform === "Twitch"
-      ? ["VIEWS_DESC", "TRENDING", "CREATED_AT_DESC", "CREATED_AT_ASC"]
+      ? ["VIEWS_DESC", "TRENDING"]
       : ["VIEWS_DESC"];
     const seenClipKeys = new Set();
     let pageNumber = 0;
