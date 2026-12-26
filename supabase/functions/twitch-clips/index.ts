@@ -120,7 +120,7 @@ async function fetchKickClips(slug: string, period: string, limit: number) {
     headers: {
       "Accept": "application/json",
       "Referer": "https://kick.com/" + encodeURIComponent(slug),
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      "User-Agent": "Mozilla/5.0",
     },
   });
   const body = await response.text();
