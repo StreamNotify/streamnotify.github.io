@@ -25,6 +25,7 @@ const channelAvatars = new Map();
 const channelDetails = new Map();
 let detailsCheckTimer = null;
 let detailsCheckRunning = false;
+let streamDurationTimer = null;
 let twitchCheckTimer = null;
 let kickCheckTimer = null;
 
@@ -199,6 +200,28 @@ async function loadPublicStats() {
   }
 }
 
+function parseStreamUptime(value) {
+  const units = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
+  const matches = [...String(value || "").matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
+  if (!matches.length) return null;
+  return matches.reduce((total, match) => total + Number(match[1]) * units[match[2].toLowerCase()], 0);
+}
+function formatStreamDuration(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
+}
+function updateStreamDurations() {
+  const now = Date.now();
+  document.querySelectorAll(".streamer-duration[data-started-at]").forEach(element => {
+    const startedAt = Number(element.dataset.startedAt);
+    if (!Number.isFinite(startedAt)) return;
+    element.textContent = formatStreamDuration((now - startedAt) / 1000);
+  });
+}
+
 function render() {
   const query = searchInput.value.trim().toLocaleLowerCase("ru");
   const visible = channels.filter(channel =>
@@ -269,6 +292,8 @@ function render() {
     streamTitle.title = details?.title || "";
     liveDetails.append(detailMeta, streamTitle);
     info.append(liveDetails);
+    const statusWrap = document.createElement("div");
+    statusWrap.className = "streamer-status-wrap";
     const status = document.createElement("span");
     status.className = "streamer-status";
     const channelStatus = channelStatuses.get(String(channel.id));
@@ -284,6 +309,21 @@ function render() {
     } else {
       status.textContent = "Не проверяется";
       status.dataset.status = "unsupported";
+    }
+    statusWrap.append(status);
+    const startedAtMs = details?.isLive && typeof details.startedAt === "string" ? Date.parse(details.startedAt) : NaN;
+    if (Number.isFinite(startedAtMs)) {
+      const duration = document.createElement("span");
+      duration.className = "streamer-duration";
+      duration.dataset.startedAt = String(startedAtMs);
+      const startedLabel = new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+      }).format(new Date(startedAtMs)).replace(", ", " в ");
+      const tooltip = "Эфир начался " + startedLabel;
+      status.title = tooltip;
+      duration.title = tooltip;
+      statusWrap.append(duration);
     }
     const actions = document.createElement("div");
     actions.className = "streamer-actions";
@@ -350,7 +390,7 @@ function render() {
     } else {
       actions.append(link, remove);
     }
-    card.append(avatar, info, status, actions);
+    card.append(avatar, info, statusWrap, actions);
     grid.append(card);
   });
   const loggedInForStats = !!localStorage.getItem(KICK_SESSION_KEY);
@@ -378,6 +418,8 @@ function render() {
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
+  updateStreamDurations();
+  if (!streamDurationTimer) streamDurationTimer = setInterval(updateStreamDurations, 1000);
 }
 const MULTI_STREAM_KEY = "streamhub.multistream.v1";
 let multiStreamIds = [];

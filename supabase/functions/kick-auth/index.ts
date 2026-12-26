@@ -104,7 +104,8 @@ Deno.serve(async (req) => {
                 isLive: channel.stream?.is_live === true,
                 viewers: channel.stream?.is_live === true && Number.isFinite(channel.stream?.viewer_count) ? channel.stream.viewer_count : null,
                 category: channel.stream?.is_live === true ? (channel.category?.name || null) : null,
-                title: channel.stream?.is_live === true ? (channel.stream_title || channel.stream?.title || null) : null
+                title: channel.stream?.is_live === true ? (channel.stream_title || channel.stream?.title || null) : null,
+                startedAt: channel.stream?.is_live === true && typeof channel.stream?.start === "string" ? channel.stream.start : null
               };
             }
             // Resolve the public display name (including its original capitalization) via Kick Users API.
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
       await Promise.all(twitch.map(async (channel: any) => {
         const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
         try {
-          const endpoints = ["viewercount", "game", "title"];
+          const endpoints = ["viewercount", "game", "title", "uptime"];
           const values = await Promise.all(endpoints.map(async endpoint => {
             const response = await fetch("https://decapi.me/twitch/" + endpoint + "/" + encodeURIComponent(slug), { headers: { "Cache-Control": "no-cache" } });
             if (!response.ok) throw new Error("Twitch metadata request failed");
@@ -149,8 +150,17 @@ Deno.serve(async (req) => {
             isLive: !offline && Number.isFinite(viewers),
             viewers: !offline && Number.isFinite(viewers) ? viewers : null,
             category: offline ? null : clean(values[1]),
-            title: offline ? null : clean(values[2])
+            title: offline ? null : clean(values[2]),
+            startedAt: null
           };
+          if (!offline) {
+            const uptimeMatches = [...values[3].matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
+            const unitSeconds: Record<string, number> = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
+            if (uptimeMatches.length) {
+              const uptimeSeconds = uptimeMatches.reduce((total, match) => total + Number(match[1]) * unitSeconds[match[2].toLowerCase()], 0);
+              detail.startedAt = new Date(Date.now() - uptimeSeconds * 1000).toISOString();
+            }
+          }
 
           // Twitch web GraphQL lookup: public read-only client, no user OAuth token.
           // Keep this optional so a GQL outage never breaks stream status/details.
