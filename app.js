@@ -677,10 +677,19 @@ function renderClipsResults() {
   const query = document.getElementById("clipsQuery").value.trim().toLocaleLowerCase("ru");
   const minViews = Math.max(0, Number(document.getElementById("clipsMinViews").value) || 0);
   const sort = document.getElementById("clipsSort").value;
-  const visible = clipsData.filter(clip =>
-    (Number(clip.viewCount) || 0) >= minViews &&
-    (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
-  );
+  const period = document.getElementById("clipsPeriod").value;
+  const now = Date.now();
+  const periodMs = period === "last_day" ? 24 * 60 * 60 * 1000
+    : period === "last_week" ? 7 * 24 * 60 * 60 * 1000
+    : period === "last_month" ? 30 * 24 * 60 * 60 * 1000
+    : 0;
+  const visible = clipsData.filter(clip => {
+    const createdAt = Date.parse(clip.createdAt || "");
+    const inPeriod = !periodMs || (Number.isFinite(createdAt) && createdAt >= now - periodMs);
+    return inPeriod &&
+      (Number(clip.viewCount) || 0) >= minViews &&
+      (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query));
+  });
   visible.sort((a, b) => {
     if (sort === "date_desc") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     if (sort === "date_asc") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
@@ -882,12 +891,9 @@ async function searchStreamerClips() {
   try {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-    const period = document.getElementById("clipsPeriod").value;
-    // Twitch's internal clips connection can stop yielding new pages for one sort.
-    // Run independent sort orders and merge their overlapping results by clip ID.
-    const sortModes = channel.platform === "Twitch"
-      ? ["VIEWS_DESC", "TRENDING"]
-      : ["VIEWS_DESC"];
+    // Всегда выгружаем полный доступный период и только в порядке убывания просмотров.
+    // Фильтры периода, названия и минимальных просмотров применяются локально к уже загруженным клипам.
+    const sortModes = ["VIEWS_DESC"];
     const seenClipKeys = new Set();
     let pageNumber = 0;
     let successfulSorts = 0;
@@ -906,7 +912,7 @@ async function searchStreamerClips() {
           body: JSON.stringify({
             action: "search_clips",
             channel_ids: [String(channel.id)],
-            period,
+            period: "all_time",
             cursor,
             sort
           })
@@ -946,10 +952,6 @@ async function searchStreamerClips() {
         await new Promise(resolve => setTimeout(resolve, 450));
       }
       if (requestId !== clipsRequestId) return;
-      if (channel.platform === "Twitch" && sort !== sortModes[sortModes.length - 1]) {
-        clipsProgressMessage = "Проверяем дополнительную выдачу Twitch (" + sort + ")…";
-        await new Promise(resolve => setTimeout(resolve, 650));
-      }
     }
     if (!successfulSorts && clipsErrorCount) {
       throw new Error(clipsErrorMessage || "Twitch не вернул клипы ни в одном режиме сортировки.");
