@@ -115,6 +115,9 @@ async function loadRemoteChannels() {
     return;
   }
   try {
+    const profileResult = await kickApi("profile_get");
+    kickProfileData = profileResult.user;
+    renderKickProfile();
     const result = await kickApi("channels_list");
     channels = Array.isArray(result.channels)
       ? result.channels.filter(channel =>
@@ -145,6 +148,8 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
+    multiStreamIds = multiStreamIds.filter(id => id !== String(channel.id));
+    await saveMultiStream();
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
     render();
