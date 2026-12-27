@@ -270,7 +270,7 @@ test("Twitch streamer cards show the saved channel nickname without profile desc
 
 test("cached channel names are URL-validated and cached stream details expire independently", () => {
   assert.match(coreApp, /const STREAM_DETAILS_CACHE_TTL = 30 \* 60 \* 1000/);
-  assert.match(coreApp, /channel\.name\.toLowerCase\(\) === slug/);
+  assert.match(coreApp, /name: new URL\(channel\.url\)\.pathname\.split\("\/"\)\.filter\(Boolean\)\[0\]/);
   assert.match(coreApp, /cached\.detailsUpdatedAt/);
   assert.match(coreApp, /Date\.now\(\) - updatedAt <= STREAM_DETAILS_CACHE_TTL/);
   assert.match(coreApp, /detailsUpdatedAt\[channel\.url\] = detailsTimestamp/);

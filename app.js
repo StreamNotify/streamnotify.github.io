@@ -91,12 +91,14 @@ function restoreStreamDataCache() {
     const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
     if (!cached || !Array.isArray(cached.channels)) return;
     if (!channels.length && Array.isArray(cached.channels)) {
-      channels = cached.channels.filter(channel => {
-        if (!channel || typeof channel.id !== "string" || typeof channel.name !== "string" ||
-            !platforms.includes(channel.platform) || !validatedChannelUrl(channel.url, channel.platform)) return false;
-        const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
-        return slug && channel.name.toLowerCase() === slug;
-      });
+      channels = cached.channels.filter(channel =>
+        channel && typeof channel.id === "string" &&
+        platforms.includes(channel.platform) && validatedChannelUrl(channel.url, channel.platform)
+      ).map(channel => ({
+        ...channel,
+        // The channel URL is authoritative; never restore a stale display name from an old cache.
+        name: new URL(channel.url).pathname.split("/").filter(Boolean)[0]
+      }));
     }
     const validUrls = new Set(channels.map(channel => channel.url));
     const detailsTimestamps = cached.detailsUpdatedAt && typeof cached.detailsUpdatedAt === "object"
