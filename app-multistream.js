@@ -1,23 +1,5 @@
 let multiStreamIds = [];
-const MULTI_STREAM_CACHE_KEY = "streamhub.multi-stream.v1";
-function restoreMultiStreamPreferencesCache() {
-  try {
-    const cached = JSON.parse(localStorage.getItem(MULTI_STREAM_CACHE_KEY) || "null");
-    if (Array.isArray(cached?.channelIds)) {
-      multiStreamIds = [...new Set(cached.channelIds.map(String))];
-    }
-  } catch (error) {
-    console.warn("Multi-stream preferences cache could not be restored:", error);
-  }
-}
-function persistMultiStreamPreferencesCache() {
-  try {
-    localStorage.setItem(MULTI_STREAM_CACHE_KEY, JSON.stringify({ channelIds: multiStreamIds }));
-  } catch (error) {
-    console.warn("Multi-stream preferences cache could not be saved:", error);
-  }
-}
-restoreMultiStreamPreferencesCache();
+try { localStorage.removeItem("streamhub.multi-stream.v1"); } catch {}
 let multiStreamSaveQueue = Promise.resolve();
 async function loadMultiStreamPreferences({ signal, generation = channelPollingGeneration } = {}) {
   try {
@@ -26,11 +8,11 @@ async function loadMultiStreamPreferences({ signal, generation = channelPollingG
     multiStreamIds = result.has_preferences && Array.isArray(result.channel_ids)
       ? result.channel_ids.map(String)
       : [];
-    persistMultiStreamPreferencesCache();
+
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Multi-stream preferences load failed:", error);
-    // Keep the locally restored selection; a temporary network failure must not blank the view.
+    // No browser cache is used; keep only the current in-memory selection until Supabase responds.
   }
   if (generation !== channelPollingGeneration) return;
   render();
@@ -39,7 +21,7 @@ async function loadMultiStreamPreferences({ signal, generation = channelPollingG
 
 function saveMultiStream() {
   const snapshot = [...multiStreamIds];
-  persistMultiStreamPreferencesCache();
+
   multiStreamSaveQueue = multiStreamSaveQueue.then(async () => {
     await kickApi("multi_stream_save", { channel_ids: snapshot });
   }).catch(async error => {
