@@ -26,8 +26,16 @@ const channelStatuses = new Proxy(new Map(), {
   get(target, property) {
     if (property === "set") return (id, status) => {
       const key = String(id);
+      const previousStatus = lastConfirmedStatuses.get(key);
       if (status === "online" || status === "offline") {
         lastConfirmedStatuses.set(key, status);
+        if (status === "online") {
+          channelOfflineTimes.delete(key);
+        } else if (previousStatus === "online" && status === "offline") {
+          // Record the first confirmed offline transition and retain it across reloads.
+          channelOfflineTimes.set(key, Date.now());
+          persistStreamDataCache();
+        }
       }
       target.set(key, status);
       return channelStatuses;
@@ -54,6 +62,11 @@ function restoreStreamDataCache() {
     for (const [url, detail] of Object.entries(cached.details || {})) {
       if (validUrls.has(url) && detail && typeof detail === "object") channelDetails.set(url, detail);
     }
+    for (const [id, timestamp] of Object.entries(cached.offlineTimes || {})) {
+      if (channels.some(channel => String(channel.id) === id) && Number.isFinite(timestamp)) {
+        channelOfflineTimes.set(id, timestamp);
+      }
+    }
     for (const [id, state] of Object.entries(cached.statuses || {})) {
       if (channels.some(channel => String(channel.id) === id) && ["online", "offline"].includes(state)) {
         channelStatuses.set(id, state);
@@ -72,20 +85,25 @@ function persistStreamDataCache() {
   try {
     const details = {};
     const statuses = {};
+    const offlineTimes = {};
     const avatars = {};
     for (const channel of channels) {
       const detail = channelDetails.get(channel.url);
       if (detail) details[channel.url] = detail;
       const avatar = channelAvatars.get(channel.url);
       if (avatar) avatars[channel.url] = avatar;
-      const state = channelStatuses.get(String(channel.id));
-      if (state === "online" || state === "offline") statuses[String(channel.id)] = state;
+      const id = String(channel.id);
+      const state = channelStatuses.get(id);
+      if (state === "online" || state === "offline") statuses[id] = state;
+      const offlineAt = channelOfflineTimes.get(id);
+      if (Number.isFinite(offlineAt)) offlineTimes[id] = offlineAt;
     }
     localStorage.setItem(STREAM_DATA_CACHE_KEY, JSON.stringify({
       savedAt: Date.now(),
       channels: channels.map(({ id, name, url, platform }) => ({ id: String(id), name, url, platform })),
       details,
       statuses,
+      offlineTimes,
       avatars
     }));
   } catch (error) {
