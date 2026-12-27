@@ -48,7 +48,8 @@ let browser;
 try {
   browser = await chromium.launch({ headless: true });
 
-  const guest = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const guestContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const guest = await guestContext.newPage();
   const guestErrors = [];
   guest.on("pageerror", error => guestErrors.push(error.message));
   await guest.goto(origin, { waitUntil: "domcontentloaded" });
@@ -72,7 +73,8 @@ try {
 
   assert.deepEqual(guestErrors, [], "guest page must not throw runtime errors");
 
-  const workspace = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const workspaceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const workspace = await workspaceContext.newPage();
   const workspaceErrors = [];
   workspace.on("pageerror", error => workspaceErrors.push(error.message));
   await workspace.addInitScript(() => {
