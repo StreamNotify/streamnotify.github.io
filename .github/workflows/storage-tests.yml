@@ -24,7 +24,7 @@ jobs:
         run: node --test tests/quality-gates.test.mjs
 
       - name: Install Playwright
-        run: npm install --no-save --no-package-lock playwright
+        run: npm install --no-save --no-package-lock playwright @axe-core/playwright lighthouse chrome-launcher
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests
