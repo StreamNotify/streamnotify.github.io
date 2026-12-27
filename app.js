@@ -668,7 +668,10 @@ function renderClipsPanel() {
   if (!list) return;
   list.replaceChildren();
 
-  for (const channel of channels) {
+  const orderedChannels = [...channels].sort((a, b) =>
+    Number(channelStatuses.get(String(b.id)) === "online") - Number(channelStatuses.get(String(a.id)) === "online")
+  );
+  for (const channel of orderedChannels) {
     const option = document.createElement("button");
     option.type = "button";
     option.className = "clips-channel-option" + (clipsSelectedChannelIds.has(String(channel.id)) ? " clips-channel-selected" : "");
@@ -677,7 +680,17 @@ function renderClipsPanel() {
     const name = document.createElement("span");
     name.className = "clips-channel-name";
     const channelDisplay = channelDetails.get(channel.url);
-    name.textContent = channelDisplay?.displayName || channel.name;
+    if (channelStatuses.get(String(channel.id)) === "online") {
+      const liveDot = document.createElement("span");
+      liveDot.className = "clips-channel-live-dot";
+      liveDot.setAttribute("aria-label", "В эфире");
+      liveDot.title = "В эфире";
+      name.append(liveDot);
+    }
+    const nameText = document.createElement("span");
+    nameText.className = "clips-channel-name-text";
+    nameText.textContent = channelDisplay?.displayName || channel.name;
+    name.append(nameText);
     const platform = document.createElement("span");
     platform.className = "clips-channel-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
     platform.textContent = channel.platform;
@@ -1177,6 +1190,7 @@ async function checkTwitchStatuses() {
   const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
   await Promise.all(twitchChannels.map(checkTwitchChannel));
   render();
+  renderClipsPanel();
   if (!twitchCheckTimer) twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
 }
 
@@ -1226,6 +1240,7 @@ async function checkKickStatuses() {
     }
   }
   render();
+  renderClipsPanel();
   if (!kickCheckTimer) kickCheckTimer = setInterval(checkKickStatuses, 60000);
 }
 
