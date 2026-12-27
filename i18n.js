@@ -1,25 +1,25 @@
 (() => {
   const STORAGE_KEY = "streamhub.language.v1";
   const translations = {
-    "Включить уведомления":"Enable notifications","Войти через Kick":"Log in with Kick","Выйти":"Log out",
+    "Выйти":"Log out",
     "Войди через Kick.":"Log in with Kick first.","стримера":"streamer",
     "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
-    "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform does not provide a compatible embedded player.",
-    "Не удалось получить видео клипа.":"Could not retrieve the clip video.","Kick вернул недопустимую ссылку на видео.":"Kick returned an invalid video URL.",
-    "Не удалось загрузить видеоплеер.":"Could not load the video player.","Браузер не поддерживает воспроизведение этого клипа.":"Your browser does not support playback of this clip.",
-    "Kick не смог передать видео. Попробуй открыть клип на платформе.":"Kick could not deliver the video. Try opening the clip on the platform.",
-    "Twitch не вернул клипы ни в одном режиме сортировки.":"Twitch returned no clips in any sort order.",
-    "Достигнут лимит выгрузки: 1 000 клипов. Фильтры разблокированы.":"Upload limit reached: 1,000 clips. Filters are now available.",
-    "Не удалось определить платформу или логин по этой ссылке.":"Could not identify the platform or username from this link.",
-    "Этот канал уже добавлен.":"This channel has already been added.","Канал":"Channel",
-    "StreamHub — All Your Streamers in One Place":"StreamHub — стримеры в одном месте",
+    
+    
+    
+    
+    
+    
+    
+    "Канал":"Channel",
+    
     "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
     "Режим просмотра":"View mode","Стримеры":"Streamers","Мультистрим":"Multistream","Клипы":"Clips","Статистика":"Statistics",
     "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…",
     "Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
-    "ТВОЯ ЛЕНТА":"YOUR FEED","Фильтр по платформе":"Filter by platform","Все":"All","Здесь пока пусто":"Nothing here yet",
+    "ТВОЯ ЛЕНТА":"YOUR FEED","Фильтр по платформе":"Filter by platform","Все":"All",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
     "Добавить канал":"Add channel","СМОТРИ НЕСКОЛЬКО ЭФИРОВ":"WATCH MULTIPLE STREAMS","Мультистрим пока пуст":"Your multistream is empty",
     "Нажми «+» на карточках стримеров, чтобы добавить их сюда.":"Click “+” on streamer cards to add them here.",
@@ -31,10 +31,10 @@
     "Измени фильтры или выбери другого стримера.":"Change the filters or choose another streamer.",
     "Единая лента стримеров":"One feed for all your streamers","НОВЫЙ КАНАЛ":"NEW CHANNEL",
     "Ссылка на канал":"Channel URL","Отмена":"Cancel","Сохранить канал":"Save channel","Закрыть":"Close",
-    "Войти через Kick":"Log in with Kick","Включить уведомления":"Enable notifications","Push не поддерживается":"Push is not supported",
+    "Push не поддерживается":"Push is not supported",
     "Здесь пока пусто":"Nothing here yet","Клипы пока не загружены":"Clips haven't been loaded yet",
-    "Выбери одного стримера и нажми «Загрузить клипы».":"Select one streamer and click “Load clips”.",
-    "Поиск клипов":"Clip search","За 24 часа":"Last 24 hours","За неделю":"Last week","За месяц":"Last month",
+    
+    "За 24 часа":"Last 24 hours","За неделю":"Last week","За месяц":"Last month",
     "За всё время":"All time","В эфире":"Live","Не в эфире":"Offline","Ошибка проверки":"Status check failed",
     "Загружается...":"Loading...","Не проверяется":"Not monitored","Последний эфир закончился":"Last stream ended",
     "Эфир начался":"Stream started","зрителей":"viewers","Открыть канал":"Open channel",
@@ -48,7 +48,7 @@
     "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
     "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform doesn't provide a compatible embedded player.",
     "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications",
-    "Разреши уведомления в браузере":"Allow notifications in your browser","Уведомления включены":"Notifications enabled",
+    "Уведомления включены":"Notifications enabled",
     "Уведомления выключены":"Notifications disabled","Сначала войди через Kick":"Log in with Kick first",
     "Сначала войди через Kick.":"Log in with Kick first.","Сессия Kick истекла. Войди снова.":"Your Kick session has expired. Please log in again.",
     "Ошибка запроса":"Request failed","Не удалось сохранить Push-подписку":"Couldn't save the push subscription",
@@ -58,7 +58,7 @@
     "Удалить выбранные":"Delete selected","Удалить канал":"Delete channel",
     "Не удалось определить платформу или логин по этой ссылке.":"Couldn't identify the platform or username from this URL.",
     "Этот канал уже добавлен.":"This channel has already been added.",
-    "Не удалось сохранить канал":"Couldn't save channel","Не удалось удалить канал":"Couldn't delete channel",
+    
     "Ошибка настроек уведомлений":"Notification settings error","Ошибка Push":"Push error",
     "Не удалось сохранить настройку уведомлений":"Couldn't save notification settings",
     "Войди через Kick, чтобы работать со своим списком.":"Log in with Kick to manage your list.",
@@ -73,7 +73,7 @@
     "Не удалось воспроизвести клип.":"Couldn't play the clip.",
     "Клипы канала":"Clips from channel","загружаются":"are loading",
     "Поиск клипов":"Clip search","Загрузка завершена":"Loading complete","достигнут лимит 1 000":"1,000 clip limit reached",
-    "показано":"shown","ошибок каналов":"channel errors","Ошибка поиска":"Search error",
+    "показано":"shown","ошибок каналов":"channel errors",
     "Выбери ровно одного стримера.":"Select exactly one streamer.",
     "Не удалось получить клипы":"Couldn't retrieve clips","ошибка поиска":"search error",
     "Twitch не вернул клипы ни в одном режиме сортировки.":"Twitch returned no clips in any sort order.",
@@ -88,7 +88,7 @@
   let language = "en";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    language = saved === "ru" ? "ru" : "en";
+    language = saved === "ru" ? ;
   } catch {}
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
@@ -172,7 +172,7 @@
     if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Переключить на английский"); }
   }
   function setLanguage(next) {
-    language = next === "ru" ? "ru" : "en";
+    language = next === "ru" ? ;
     try { localStorage.setItem(STORAGE_KEY, language); } catch {}
     scan(document);
     document.dispatchEvent(new CustomEvent("streamhub:languagechange", { detail: { language } }));

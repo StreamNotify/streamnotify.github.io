@@ -78,3 +78,21 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 - Are shared colors taken from the six base colors, four green roles, semantic states, or platform identity tokens?
 - Are legacy/technical values retained wherever still referenced?
 - Are typography, spacing, component dimensions, and responsive behavior unchanged?
+
+
+## Automated quality gates
+
+The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The design-system tests ensure that:
+- every CSS custom property referenced by the application is defined exactly once;
+- CSS font families, sizes, and weights use approved design tokens;
+- `styles.css` contains no hardcoded hexadecimal colors;
+- Russian source phrases have unique English translation entries.
+
+Run the checks locally with:
+
+```sh
+node --check app.js
+node tests/stream-duration.test.cjs
+node --test tests/storage.test.mjs
+node --test tests/quality-gates.test.mjs
+```
