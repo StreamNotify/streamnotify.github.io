@@ -124,3 +124,49 @@ test("application feature scripts load in dependency order", () => {
     .filter((path) => path.startsWith("app"));
   assert.deepEqual(actual, expected, "shared classic scripts must retain their dependency order");
 });
+
+
+test("static Russian interface copy has English translations", () => {
+  const translationKeys = new Set([...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
+  const staticText = [...index.matchAll(/>([^<>]+)</g)].map(match => match[1].trim()).filter(Boolean);
+  const missing = [...new Set(staticText.filter(value => /[А-Яа-яЁё]/.test(value) && !translationKeys.has(value)))];
+  assert.deepEqual(missing, [], "every static Russian interface string must have an English translation");
+});
+
+test("dynamic Russian messages have translation patterns", () => {
+  for (const requiredPattern of [
+    String.raw\`[/^Не удалось сохранить мультистрим в Supabase: (.+)$/\`,
+    String.raw\`[/^Удалить канал «(.+)» из твоего списка\\?$/\`,
+    String.raw\`[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/\`,
+    String.raw\`[/^Загрузка завершена: (.+)$/\`
+  ]) assert.ok(translations.includes(requiredPattern), "missing translation pattern: " + requiredPattern);
+});
+
+test("stream duration polling exists only while duration elements are rendered", () => {
+  assert.match(app, /function syncStreamDurationTimer\(\)/);
+  assert.match(app, /document\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
+  assert.match(app, /clearInterval\(streamDurationTimer\)/);
+  assert.match(app, /syncStreamDurationTimer\(\);/);
+});
+
+test("clip search requests can be aborted when the session ends", () => {
+  assert.match(app, /function cancelClipSearch\(\)/);
+  assert.match(app, /clipsAbortController\?\.abort\(\)/);
+  assert.match(app, /signal:\s*requestController\.signal/);
+  assert.match(app, /cancelClipSearch\(\);/);
+});
+
+test("polling responses from an expired session are ignored", () => {
+  assert.match(app, /let channelPollingGeneration = 0/);
+  assert.match(app, /channelPollingGeneration \+= 1/);
+  assert.match(app, /generation !== channelPollingGeneration/);
+});
+
+test("keyboard focus and dynamic status updates are accessible", () => {
+  assert.match(styles, /button:focus-visible/);
+  assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
+  assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
+  assert.match(index, /id="clipsMeta"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(index, /data-view="list"[^>]*aria-pressed="true"/);
+  assert.match(index, /data-platform="all"[^>]*aria-pressed="true"/);
+});
