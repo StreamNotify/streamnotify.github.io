@@ -204,15 +204,9 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .clips-channel-option .streamer-name{font-size:12px}
 .clips-channel-option .streamer-platform{font-size:10px;color:#78837b;margin-top:3px}
 .clips-channel-option .platform-link{margin-left:auto;pointer-events:none}
-.clips-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line);font-size:11px;color:#78837b}
+.clips-picker-footer{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+.clips-picker-footer .button{min-width:190px;min-height:44px}
 .clips-picker-footer .button:disabled{opacity:.45;cursor:not-allowed}
-.clips-picker-panel .clips-sidebar-note{margin-top:12px;text-align:center}
-.clips-progress-panel{max-width:650px;margin:55px auto;padding:24px;background:#fff;border:1px solid #e3e9e3;border-radius:14px}
-.clips-progress-copy{display:flex;justify-content:space-between;gap:12px;font-size:13px}
-.clips-progress-copy span,#clipsProgressStatus{color:#78837b;font-size:11px}
-.clips-progress-track{height:9px;margin:15px 0 10px;border-radius:99px;background:#e8efe9;overflow:hidden}
-.clips-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:#35c96b;transition:width .2s}
-#clipsProgressStatus{margin:0}
 .clips-results-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 18px}
 .clips-results-heading h2{margin-bottom:0}
 .clips-results-panel .clips-filters{margin-bottom:14px}
