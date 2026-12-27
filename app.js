@@ -992,6 +992,8 @@ async function searchStreamerClips() {
     return;
   }
   const channel = selected[0];
+  const clipsQueryInput = document.getElementById("clipsQuery");
+  if (clipsQueryInput) clipsQueryInput.value = "";
   clipsLoading = true;
   clipsHasLoaded = false;
   clipsErrorMessage = "";
