@@ -259,7 +259,7 @@ async function loadRemoteChannels() {
     clipsSelectedChannelIds = new Set(
       [...clipsSelectedChannelIds].filter(id => channels.some(channel => String(channel.id) === id))
     );
-    persistClipWorkspaceCache();
+    // Clip workspace is intentionally not persisted in browser storage.
     remoteReady = true;
   } catch (error) {
     if (!isCurrentSession() || error.name === "AbortError") return;
