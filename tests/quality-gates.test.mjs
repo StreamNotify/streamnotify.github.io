@@ -267,9 +267,14 @@ test("Twitch streamer cards show the saved channel nickname without profile desc
   assert.doesNotMatch(coreApp, /details\?\.description/);
 });
 
-test("Twitch profile-only metadata never forces an unknown stream status to offline", () => {
+test("Twitch profile lookup returns and caches real profile pictures for streamer cards", () => {
   const edge = edgeFunction;
   const status = appAndTranslations[4];
+  assert.match(edge, /user\?\.logo/);
+  assert.match(edge, /profilePicture:\s*twitchProfile\?\.profilePicture/);
+  assert.match(status, /detail\.profilePicture\.startsWith\("https:\/\/"\)/);
+  assert.match(status, /channelAvatars\.set\(channel\.url, detail\.profilePicture\)/);
+  assert.match(status, /persistChannelAvatarCache\(\)/);
   assert.match(edge, /isLive:\s*uptime \? !offline : null/);
   assert.match(status, /if \(typeof detail\.isLive === "boolean"\)/);
 });
