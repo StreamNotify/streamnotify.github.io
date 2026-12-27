@@ -58,6 +58,36 @@ test("clip workspace styles are isolated from the shared stylesheet", () => {
 });
 
 
+test("static form controls have accessible names", () => {
+  const controls = [...index.matchAll(/<(input|select|textarea)\b[^>]*>/gi)];
+  for (const match of controls) {
+    const tag = match[0];
+    const id = tag.match(/\bid=["']([^"']+)["']/i)?.[1];
+    const hasAriaName = /\baria-label=["'][^"']+["']|\baria-labelledby=["'][^"']+["']|\btitle=["'][^"']+["']/i.test(tag);
+    const hasExplicitLabel = id && new RegExp("<label\\b[^>]*\\bfor=[\"']" + id + "[\"']", "i").test(index);
+    const before = index.slice(0, match.index);
+    const nestedLabel = before.lastIndexOf("<label") > before.lastIndexOf("</label>");
+    assert.ok(hasAriaName || hasExplicitLabel || nestedLabel, "form control lacks an accessible name: " + tag);
+  }
+});
+
+test("reduced-motion preference limits decorative motion site-wide", () => {
+  assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?animation-duration:\s*0\.01ms/i);
+  assert.match(styles, /transition-duration:\s*0\.01ms/i);
+});
+
+test("status polling is single-flight and stops when the session ends", () => {
+  assert.match(app, /let twitchCheckRunning = false/);
+  assert.match(app, /let kickCheckRunning = false/);
+  assert.match(app, /if \(twitchCheckRunning\) return/);
+  assert.match(app, /if \(kickCheckRunning\) return/);
+  const stop = app.match(/function stopChannelPolling\(\)\s*\{([\s\S]*?)\n\}/);
+  assert.ok(stop, "polling cleanup helper must exist");
+  for (const timer of ["channelStatesTimer", "twitchCheckTimer", "kickCheckTimer", "detailsCheckTimer"]) {
+    assert.match(stop[1], new RegExp("clearInterval\\(" + timer + "\\)"));
+  }
+});
+
 test("application feature scripts load in dependency order", () => {
   const expected = [
     "app.js",
