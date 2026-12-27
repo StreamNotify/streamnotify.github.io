@@ -115,6 +115,8 @@ function restoreStreamDataCache() {
     }
     // A separate slug-keyed cache survives canonical URL changes returned by the API.
     restoreChannelAvatarCache();
+    // Migrate any avatar URLs from the original stream-data cache on this first load.
+    persistChannelAvatarCache();
   } catch (error) {
     console.warn("Stream data cache could not be restored:", error);
   }
