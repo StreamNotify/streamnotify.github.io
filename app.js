@@ -328,7 +328,7 @@ function render() {
       const path = document.createElementNS(svgNS, "path");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
-      path.setAttribute("fill", channel.platform === "Kick" ? "#53fc18" : "currentColor");
+      path.setAttribute("fill", channel.platform === "Kick" ? "var(--sh-platform-kick-mark)" : "currentColor");
       path.setAttribute("d", channel.platform === "Twitch"
         ? "M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"
         : "M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z");
