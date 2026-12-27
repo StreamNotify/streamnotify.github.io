@@ -291,7 +291,7 @@ test("Kick avatar lookup uses authenticated API and a persistent slug-keyed cach
   assert.match(coreApp, /persistChannelAvatarCache\(\)/);
   assert.match(coreApp, /persistStreamDataCache\(\)/);
   assert.doesNotMatch(coreApp, /https:\/\/unavatar\.io\//);
-  assert.match(coreApp, /if \(typeof avatarUrl === "string" && avatarUrl\.startsWith\("https:\/\/"\)\)/);
+  assert.match(coreApp, /avatar !== previousAvatar && typeof avatarUrl === "string" && avatarUrl\.startsWith\("https:\/\/"\)/);
 });
 
 
