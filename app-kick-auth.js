@@ -115,5 +115,10 @@ kickLogoutButton.addEventListener("click", expireKickSession);
 renderKickProfile();
 
 finishKickLogin();
+// Hydrate the saved streamer cards synchronously before the first paint.
+try {
+  const savedSession = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null");
+  if (savedSession?.access_token) restoreStreamDataCache();
+} catch {}
 render();
 loadRemoteChannels();
