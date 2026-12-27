@@ -205,6 +205,9 @@ test("guest landing text uses approved high-contrast color tokens", () => {
 
 test("authenticated workspace keeps a page heading and high-contrast labels", () => {
   assert.match(index, /<h1 class="sr-only app-page-title">StreamHub<\/h1>/);
+  assert.match(index, /<h2 class="sr-only">Стримеры<\/h2>/);
+  assert.match(index, /<h2 class="sr-only">Мультистрим<\/h2>/);
+  assert.match(index, /<h2 class="sr-only">Клипы<\/h2>/);
   assert.match(styles, /html\.logged-out \.app-page-title\{display:none!important\}/);
   assert.match(styles, /\.view-tab\.active\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.stat-label\{[^}]*color:var\(--sh-text-label\)/);
