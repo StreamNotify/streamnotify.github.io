@@ -213,7 +213,7 @@
   <script>document.getElementById("goToStreamers")?.addEventListener("click", () => document.querySelector('[data-view="list"]')?.click());</script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      navigator.serviceWorker.register("./sw.js?v=20261227-no-flicker2", { scope: "./" })
+      navigator.serviceWorker.register("./sw.js?v=20261227-no-stream-cache1", { scope: "./" })
         .catch(error => console.warn("Service worker registration failed:", error));
     }
   </script>
