@@ -116,6 +116,9 @@
     [/^Удалить выбранные каналы \(«(.+)»\)\?$/, "Delete selected channels (“$1”)?"],
     [/^Удалить выбранные \((\d+)\)$/, "Delete selected ($1)"],
     [/^Загрузка завершена: (.+) · показано: (.+)$/, "Loading complete: $1 · shown: $2"],
+    [/^От (.+)$/, "Min $1"],
+    [/^До (.+)$/, "Max $1"],
+    [/^Не удалось загрузить видео Kick \\(ошибка (.+)\\)\\.$/, "Could not load Kick video (error $1)."],
     [/^Поиск клипов$/, "Clip search"]
   ];
   function translate(value) {
@@ -163,7 +166,7 @@
       if (meta) meta.content = language === "en" ? "StreamHub — all your favorite streamers in one place." : "StreamHub — единый список стримеров с разных платформ.";
     }
     const button = document.getElementById("languageSwitch");
-    if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Switch to English"); }
+    if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Переключить на английский"); }
   }
   function setLanguage(next) {
     language = next === "ru" ? "ru" : "en";
