@@ -480,9 +480,35 @@ function render() {
     };
     return Number(isOnline(b)) - Number(isOnline(a));
   });
-  grid.replaceChildren();
+  const existingCards = new Map(
+    Array.from(grid.children, card => [card.dataset.channelId, card])
+  );
+  const orderedCards = [];
   visible.forEach(channel => {
+    const id = String(channel.id);
+    const details = channelDetails.get(channel.url);
+    const currentStatus = channelStatuses.get(id);
+    const displayedStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
+    const renderSignature = JSON.stringify([
+      channel.name, channel.url, channel.platform, details || null,
+      displayedStatus || null, channelOfflineTimes.get(id) || null,
+      channelAvatars.get(channel.url) || null, multiStreamIds.includes(id),
+      loggedIn, deleteSelectionMode, selectedDeleteIds.has(id),
+      notificationPreferences.get(id) || null, activeLocale()
+    ]);
+    const existing = existingCards.get(id);
+    if (existing && existing.dataset.renderSignature === renderSignature) {
+      orderedCards.push(existing);
+      existingCards.delete(id);
+      return;
+    }
+    if (existing) {
+      existing.remove();
+      existingCards.delete(id);
+    }
     const card = document.createElement("article");
+    card.dataset.channelId = id;
+    card.dataset.renderSignature = renderSignature;
     card.className = "streamer-card";
     card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
     const avatar = document.createElement("div");
@@ -512,7 +538,6 @@ function render() {
     avatar.append(avatarImage);
     const info = document.createElement("div");
     info.className = "streamer-info";
-    const details = channelDetails.get(channel.url);
     const name = document.createElement("div");
     name.className = "streamer-name";
     const nameLabel = document.createElement("span");
@@ -655,8 +680,14 @@ function render() {
       actions.append(link);
     }
     card.append(avatar, info, statusWrap, actions);
-    grid.append(card);
+    orderedCards.push(card);
   });
+  for (const staleCard of existingCards.values()) staleCard.remove();
+  for (let index = 0; index < orderedCards.length; index += 1) {
+    const card = orderedCards[index];
+    const current = grid.children[index] || null;
+    if (current !== card) grid.insertBefore(card, current);
+  }
   const loggedInForStats = !!localStorage.getItem(KICK_SESSION_KEY);
   document.querySelector(".stats").classList.toggle("hidden", !loggedInForStats);
   if (loggedInForStats) {
