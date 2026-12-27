@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import AxeBuilder from "@axe-core/playwright";
+import lighthouse from "lighthouse";
+import * as chromeLauncher from "chrome-launcher";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
@@ -56,6 +59,17 @@ try {
   assert.equal((await guest.locator('[data-view="list"]').innerText()).trim(), "Стримеры");
   await guest.locator("#languageSwitch").click();
   assert.equal(await guest.locator("html").getAttribute("lang"), "en");
+  const guestA11y = await new AxeBuilder({ page: guest })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze();
+  const guestViolations = guestA11y.violations.map(item => ({
+    id: item.id,
+    impact: item.impact,
+    description: item.description,
+    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+  }));
+  assert.deepEqual(guestViolations, [], "guest page must have no axe accessibility violations");
+
   assert.deepEqual(guestErrors, [], "guest page must not throw runtime errors");
 
   const workspace = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -127,7 +141,39 @@ try {
     dimensions.content <= dimensions.viewport + 1,
     `mobile layout overflows horizontally: ${JSON.stringify(dimensions)}`
   );
+  const workspaceA11y = await new AxeBuilder({ page: workspace })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze();
+  const workspaceViolations = workspaceA11y.violations.map(item => ({
+    id: item.id,
+    impact: item.impact,
+    description: item.description,
+    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+  }));
+  assert.deepEqual(workspaceViolations, [], "authenticated workspace must have no axe accessibility violations");
+
   assert.deepEqual(workspaceErrors, [], "authenticated workspace must not throw runtime errors");
+
+
+  const auditChrome = await chromeLauncher.launch({
+    chromePath: chromium.executablePath(),
+    chromeFlags: ["--headless", "--no-sandbox", "--disable-dev-shm-usage"]
+  });
+  try {
+    const audit = await lighthouse(origin, {
+      port: auditChrome.port,
+      output: "json",
+      logLevel: "error",
+      onlyCategories: ["performance", "accessibility", "best-practices", "seo"]
+    });
+    if (!audit?.lhr?.categories) throw new Error("Lighthouse did not return category scores");
+    const scores = Object.fromEntries(
+      Object.entries(audit.lhr.categories).map(([name, category]) => [name, Math.round((category.score ?? 0) * 100)])
+    );
+    console.log("Lighthouse guest page scores:", JSON.stringify(scores));
+  } finally {
+    await auditChrome.kill();
+  }
 
   console.log("Browser smoke tests passed: guest, language switching, authenticated navigation, dialog keyboard behavior, and mobile layout.");
 } finally {
