@@ -71,14 +71,6 @@
   /* Typography */
   --sh-font-body: "Inter", sans-serif;
   --sh-font-display: "Manrope", sans-serif;
-  --sh-font-size-micro: var(--sh-font-size-10);
-  --sh-font-size-xs: var(--sh-font-size-11);
-  --sh-font-size-sm: var(--sh-font-size-12);
-  --sh-font-size-control: var(--sh-font-size-13);
-  --sh-font-size-base: var(--sh-font-size-14);
-  --sh-font-size-card-title: var(--sh-font-size-16);
-  --sh-font-size-subheading: var(--sh-font-size-20);
-  --sh-font-size-page-heading: var(--sh-font-size-27);
 
   /* Base interface palette: six shared colors */
   --sh-bg: #f7f8f7;
