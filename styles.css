@@ -696,6 +696,12 @@ html.logged-in body main > .hero {
   background: transparent;
   box-shadow: none;
   flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+  opacity: 1;
+  pointer-events: auto;
+  border-width: 0;
+  transition: none;
 }
 .view-tabs .stat {
   display: flex;
@@ -746,4 +752,10 @@ html.logged-in body main > .hero {
   .view-tabs .stat-label {
     font-size: 8px;
   }
+}
+
+
+/* The guest layout hides the whole navigation; keep its stats hidden as well. */
+html.logged-out body main > .view-tabs .stats {
+  display: none !important;
 }
