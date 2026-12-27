@@ -76,13 +76,31 @@ function renderClipsPanel() {
     Array.from(list.children, option => [option.dataset.channelId, option])
   );
   const orderedOptions = [];
-  const orderedChannels = [...channels].sort((a, b) =>
-    Number(channelStatuses.get(String(b.id)) === "online") - Number(channelStatuses.get(String(a.id)) === "online")
-  );
+  const getDisplayedStatus = channel => {
+    const id = String(channel.id);
+    const currentStatus = channelStatuses.get(id);
+    return currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
+  };
+  const orderedChannels = [...channels].sort((a, b) => {
+    const aOnline = getDisplayedStatus(a) === "online";
+    const bOnline = getDisplayedStatus(b) === "online";
+
+    // Keep the exact same ordering as the Streamers directory.
+    if (aOnline !== bOnline) return Number(bOnline) - Number(aOnline);
+    if (aOnline) {
+      const aViewers = Number(channelDetails.get(a.url)?.viewers) || 0;
+      const bViewers = Number(channelDetails.get(b.url)?.viewers) || 0;
+      if (aViewers !== bViewers) return bViewers - aViewers;
+    }
+
+    const aName = channelDetails.get(a.url)?.displayName || a.name;
+    const bName = channelDetails.get(b.url)?.displayName || b.name;
+    return aName.localeCompare(bName, activeLocale(), { sensitivity: "base", numeric: true });
+  });
   for (const channel of orderedChannels) {
     const id = String(channel.id);
     const isSelected = clipsSelectedChannelIds.has(id);
-    const isOnline = channelStatuses.get(id) === "online";
+    const isOnline = getDisplayedStatus(channel) === "online";
     const channelDisplay = channelDetails.get(channel.url);
     const displayName = channelDisplay?.displayName || channel.name;
     const signature = JSON.stringify([channel.name, channel.platform, displayName, isSelected, isOnline, clipsLoading]);
