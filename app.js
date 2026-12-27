@@ -582,16 +582,11 @@ function render() {
     name.className = "streamer-name";
     const nameLabel = document.createElement("span");
     nameLabel.className = "streamer-name-text";
-    nameLabel.textContent = details?.displayName || channel.name;
+    // Always show the actual channel nickname saved from the platform URL.
+    // Profile display names can be stale or unrelated to the streamer's login.
+    nameLabel.textContent = channel.name;
     name.append(nameLabel);
     info.append(name);
-    if (channel.platform === "Twitch" && typeof details?.description === "string" && details.description.trim()) {
-      const channelDescription = document.createElement("div");
-      channelDescription.className = "streamer-description";
-      channelDescription.textContent = details.description.trim();
-      channelDescription.title = details.description.trim();
-      info.append(channelDescription);
-    }
     const liveDetails = document.createElement("div");
     liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " hidden");
     const detailMeta = document.createElement("div");
