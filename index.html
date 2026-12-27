@@ -13,6 +13,7 @@
       try { loggedIn = !!localStorage.getItem("streamhub.kick.session.v1"); } catch {}
       document.documentElement.classList.toggle("logged-in", loggedIn);
       document.documentElement.classList.toggle("logged-out", !loggedIn);
+      document.documentElement.classList.toggle("workspace-hydrating", loggedIn);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
