@@ -157,6 +157,18 @@ test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes",
   assert.doesNotMatch(renderFunction, /grid\.replaceChildren\(\)/);
 });
 
+test("authenticated workspace is revealed only after initial data hydration", () => {
+  assert.match(index, /classList\.toggle\("workspace-hydrating", loggedIn\)/);
+  assert.match(styles, /html\.workspace-hydrating[\s\S]*?visibility:\s*hidden/);
+  assert.match(app, /document\.documentElement\.classList\.remove\("workspace-hydrating"\)/);
+});
+
+test("clip channel controls and results preserve unchanged DOM during status refreshes", () => {
+  assert.match(app, /option\.dataset\.renderSignature = signature/);
+  assert.match(app, /list\.insertBefore\(option, current\)/);
+  assert.match(app, /grid\.dataset\.renderSignature === renderSignature/);
+});
+
 test("stream duration polling exists only while duration elements are rendered", () => {
   assert.match(app, /function syncStreamDurationTimer\(\)/);
   assert.match(app, /directory\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
