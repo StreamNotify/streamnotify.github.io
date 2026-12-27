@@ -206,15 +206,14 @@ async function checkStreamDetails() {
     renderClipsPanel();
 
     // Keep the currently visible image until its replacement has loaded and decoded.
-    for (const update of pendingTwitchAvatarUpdates) {
-      void preloadTwitchAvatarForSwap(update.picture).then(ready => {
-        if (!ready || generation !== channelPollingGeneration) return;
-        if (!channels.some(channel => channel.url === update.channelUrl)) return;
-        if ((channelAvatars.get(update.channelUrl) || null) !== update.previousPicture) return;
-        channelAvatars.set(update.channelUrl, update.picture);
-                render();
-      });
-    }
+    await Promise.allSettled(pendingTwitchAvatarUpdates.map(async update => {
+      const ready = await preloadTwitchAvatarForSwap(update.picture);
+      if (!ready || generation !== channelPollingGeneration) return;
+      if (!channels.some(channel => channel.url === update.channelUrl)) return;
+      if ((channelAvatars.get(update.channelUrl) || null) !== update.previousPicture) return;
+      channelAvatars.set(update.channelUrl, update.picture);
+      render();
+    }));
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Stream details refresh failed:", error);
