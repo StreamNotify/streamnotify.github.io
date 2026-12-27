@@ -87,6 +87,7 @@ try {
   await workspace.route("https://srzyvxhmdrobxaeesgna.supabase.co/functions/v1/**", async route => {
     let payload = {};
     try { payload = JSON.parse(route.request().postData() || "{}"); } catch {}
+    if (payload.action === "channels_list") await new Promise(resolve => setTimeout(resolve, 180));
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
@@ -99,6 +100,8 @@ try {
     });
   });
   await workspace.goto(origin, { waitUntil: "domcontentloaded" });
+  await workspace.locator("#workspaceLoader").waitFor({ state: "visible" });
+  await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
   await workspace.locator("#addButton").waitFor({ state: "visible" });
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
 
