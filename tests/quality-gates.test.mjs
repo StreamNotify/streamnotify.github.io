@@ -54,6 +54,18 @@ test("CSS typography uses shared design-system tokens", () => {
   assert.deepEqual(unapprovedColors, [], "CSS color declarations must use design-system tokens");
 });
 
+test("CSS rule blocks have balanced braces", () => {
+  for (const [file, source] of [["styles.css", styles], ["clips.css", clips]]) {
+    let depth = 0;
+    for (const character of source) {
+      if (character === "{") depth += 1;
+      if (character === "}") depth -= 1;
+      assert.ok(depth >= 0, file + " has an unexpected closing brace");
+    }
+    assert.equal(depth, 0, file + " has unclosed CSS rules");
+  }
+});
+
 test("translation keys are unique", () => {
   const keys = [...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
   assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
