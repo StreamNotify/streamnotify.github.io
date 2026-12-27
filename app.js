@@ -40,6 +40,8 @@ const channelAvatars = new Map();
 const channelDetails = new Map();
 let detailsCheckTimer = null;
 let detailsCheckRunning = false;
+let twitchCheckRunning = false;
+let kickCheckRunning = false;
 let streamDurationTimer = null;
 let channelStatesTimer = null;
 let twitchCheckTimer = null;
@@ -50,6 +52,16 @@ const emptyState = document.getElementById("emptyState");
 const searchInput = document.getElementById("searchInput");
 const dialog = document.getElementById("addDialog");
 const form = document.getElementById("addForm");
+
+function stopChannelPolling() {
+  for (const timer of [channelStatesTimer, twitchCheckTimer, kickCheckTimer, detailsCheckTimer]) {
+    if (timer) clearInterval(timer);
+  }
+  channelStatesTimer = null;
+  twitchCheckTimer = null;
+  kickCheckTimer = null;
+  detailsCheckTimer = null;
+}
 
 async function kickApi(action, payload = {}) {
   let session = null;
@@ -123,11 +135,8 @@ async function loadRemoteChannels() {
     clipsSelectedChannelIds.clear();
     clipsData = [];
     channelOfflineTimes.clear();
-    if (channelStatesTimer) {
-      clearInterval(channelStatesTimer);
-      channelStatesTimer = null;
-    }
     remoteReady = false;
+    stopChannelPolling();
     render();
     return;
   }
@@ -176,7 +185,7 @@ async function loadRemoteChannels() {
     checkKickStatuses(),
     checkStreamDetails()
   ];
-  if (!channelStatesTimer) channelStatesTimer = setInterval(loadChannelStates, 60000);
+  if (!channelStatesTimer && channels.length) channelStatesTimer = setInterval(loadChannelStates, 60000);
   void Promise.allSettled(backgroundTasks);
   await profilePromise;
 }
