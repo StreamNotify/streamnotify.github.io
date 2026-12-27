@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [tokens, styles, app, translations] = await Promise.all([
+const [tokens, styles, clips, app, translations] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
   readFile(new URL("../styles.css", import.meta.url), "utf8"),
+  readFile(new URL("../clips.css", import.meta.url), "utf8"),
   readFile(new URL("../app.js", import.meta.url), "utf8"),
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
@@ -12,14 +13,15 @@ const [tokens, styles, app, translations] = await Promise.all([
 test("all CSS custom properties used by the app are defined", () => {
   const definitions = [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
   const definitionSet = new Set(definitions);
-  const references = [...styles, ...app].join("").match(/var\((--[\w-]+)/g) ?? [];
+  const references = [...styles, ...clips, ...app].join("").match(/var\((--[\w-]+)/g) ?? [];
   const missing = [...new Set(references.map((reference) => reference.slice(4)))].filter((name) => !definitionSet.has(name));
   assert.equal(new Set(definitions).size, definitions.length, "design tokens must not be declared more than once");
   assert.deepEqual(missing, [], "every referenced design token must be defined");
 });
 
 test("CSS typography uses shared design-system tokens", () => {
-  const declarations = (property) => [...styles.matchAll(new RegExp(property + "\\s*:\\s*([^;}]+)", "g"))].map((match) => match[1].trim());
+  const allStyles = styles + "\n" + clips;
+  const declarations = (property) => [...allStyles.matchAll(new RegExp(property + "\\s*:\\s*([^;}]+)", "g"))].map((match) => match[1].trim());
   for (const value of declarations("font-size")) {
     assert.match(value, /^var\(--sh-(?:type|font-size)-[\w-]+\)$/, "font-size must use a shared typography token");
   }
@@ -29,10 +31,16 @@ test("CSS typography uses shared design-system tokens", () => {
   for (const value of declarations("font-family")) {
     assert.match(value, /^var\(--sh-font-[\w-]+\)$/, "font-family must use an approved font token");
   }
-  assert.doesNotMatch(styles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css must not contain hardcoded hex colors");
+  assert.doesNotMatch(allStyles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css must not contain hardcoded hex colors");
 });
 
 test("translation keys are unique", () => {
   const keys = [...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
   assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
+});
+
+
+test("clip workspace styles are isolated from the shared stylesheet", () => {
+  assert.match(clips, /\.clips-section/);
+  assert.doesNotMatch(styles, /\.clips-section\s*\{/);
 });
