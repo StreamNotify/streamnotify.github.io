@@ -33,6 +33,6 @@ test("CSS typography uses shared design-system tokens", () => {
 });
 
 test("translation keys are unique", () => {
-  const keys = [...translations.matchAll(/^\s*"((?:\\.|[^"\\])*)"\s*:/gm)].map((match) => match[1]);
+  const keys = [...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
   assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
 });
