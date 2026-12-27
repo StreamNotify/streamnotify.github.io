@@ -130,10 +130,15 @@ async function loadRemoteChannels() {
     render();
     return;
   }
+  // Профиль и список каналов не зависят друг от друга — загружаем одновременно.
+  const profilePromise = kickApi("profile_get")
+    .then(profileResult => {
+      kickProfileData = profileResult.user;
+      renderKickProfile();
+    })
+    .catch(error => console.error("Kick profile load failed:", error));
+
   try {
-    const profileResult = await kickApi("profile_get");
-    kickProfileData = profileResult.user;
-    renderKickProfile();
     const result = await kickApi("channels_list");
     channels = Array.isArray(result.channels)
       ? result.channels.filter(channel =>
@@ -145,21 +150,34 @@ async function loadRemoteChannels() {
       : [];
     clipsSelectedChannelIds = new Set();
     remoteReady = true;
-    await loadNotificationPreferences();
-    await loadMultiStreamPreferences();
   } catch (error) {
     console.error(error);
     channels = [];
     remoteReady = false;
   }
+
   render();
   renderClipsPanel();
-  await loadChannelStates();
+
+  if (!remoteReady) {
+    await profilePromise;
+    return;
+  }
+
+  // Все последующие запросы используют уже загруженный список каналов,
+  // но между собой независимы — запускаем их параллельно.
+  const backgroundTasks = [
+    loadNotificationPreferences(),
+    loadMultiStreamPreferences(),
+    loadChannelStates(),
+    loadChannelAvatars(),
+    checkTwitchStatuses(),
+    checkKickStatuses(),
+    checkStreamDetails()
+  ];
   if (!channelStatesTimer) channelStatesTimer = setInterval(loadChannelStates, 60000);
-  loadChannelAvatars();
-  checkTwitchStatuses();
-  checkKickStatuses();
-  checkStreamDetails();
+  void Promise.allSettled(backgroundTasks);
+  await profilePromise;
 }
 async function deleteChannel(channel) {
   if (!confirm("Удалить канал «" + channel.name + "» из твоего списка?")) return;
