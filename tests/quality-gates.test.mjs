@@ -258,3 +258,12 @@ test("notification icon remains accessible when its mobile text label is hidden"
   assert.match(index, /id="notificationsButton"[^>]*aria-label="Включить уведомления"/);
   assert.match(styles, /@media\(max-width:470px\)\s*\{\s*#notificationsLabel\{display:none\}\s*\}/);
 });
+
+test("Twitch profile descriptions are fetched independently and rendered for offline channels", () => {
+  const edge = appAndTranslations[7];
+  assert.match(edge, /api\.ivr\.fi\/v2\/twitch\/user\?login=/);
+  assert.match(edge, /description:\s*profileDescription/);
+  assert.match(coreApp, /details\?\.description/);
+  assert.match(coreApp, /streamer-description/);
+  assert.match(styles, /\.streamer-description/);
+});
