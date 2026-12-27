@@ -391,7 +391,7 @@ function render() {
       const startedLabel = new Intl.DateTimeFormat(activeLocale(), {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-      }).format(new Date(startedAtMs)).replace(", ", " в ");
+      }).format(new Date(startedAtMs)).replace(", ", activeLocale() === "ru" ? " в " : " at ");
       const tooltip = "Эфир начался " + startedLabel;
       status.title = tooltip;
       duration.title = tooltip;
@@ -402,7 +402,7 @@ function render() {
         const endedLabel = new Intl.DateTimeFormat(activeLocale(), {
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-        }).format(new Date(offlineStartedAt)).replace(", ", " в ");
+        }).format(new Date(offlineStartedAt)).replace(", ", activeLocale() === "ru" ? " в " : " at ");
         status.textContent = "Последний эфир закончился " + endedLabel;
       }
     }
