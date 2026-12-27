@@ -14,12 +14,6 @@ const PERIODS: Record<string, string> = {
   last_month: "LAST_MONTH",
   all_time: "ALL_TIME",
 };
-const PERIOD_MS: Record<string, number> = {
-  last_day: 86400000,
-  last_week: 7 * 86400000,
-  last_month: 30 * 86400000,
-  all_time: 0,
-};
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
