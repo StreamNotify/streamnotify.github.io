@@ -117,3 +117,10 @@ node tests/stream-duration.test.cjs
 node --test tests/storage.test.mjs
 node --test tests/quality-gates.test.mjs
 ```
+
+
+## Color-token consolidation audit
+
+Audit date: 2026-12-27.
+
+No exact duplicate literal color values were found among the centralized color tokens. Several shades are intentionally close because they serve different existing component roles, including disabled surfaces, inputs, cards, borders, muted labels, hover states, and soft status backgrounds. Do not merge tokens based only on numeric color similarity. Keep them separate until the affected components have been reviewed together and exact rendered equivalence is confirmed.
