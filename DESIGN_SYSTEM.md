@@ -1,45 +1,26 @@
 # StreamHub Design System
 
 ## Purpose
-This file is the source of truth for visual decisions in StreamHub. Preserve the current approved design. Do not redesign pages, rearrange layouts, or recolor components as part of unrelated feature work.
+This file is the source of truth for visual decisions in StreamHub. Preserve the approved design. Token cleanup must not redesign pages, rearrange layouts, or change rendered component colors.
 
 ## Rules
-1. Reuse the tokens in `design-system.css`; do not introduce new font families, arbitrary font sizes, or new UI colors.
-2. Keep the existing light interface and green StreamHub accent. Do not add Twitch purple as a general interface accent.
-3. Twitch's official purple may appear only in Twitch platform identity marks or platform-specific branding. Kick's platform green may appear in Kick identity marks. These do not change the site's own UI palette.
-4. Red and amber are reserved for semantic states such as destructive actions, errors, and warnings.
-5. When adding a component, reuse existing button, card, input, tab, filter, modal, and status styles before creating a new variant.
-6. When editing an existing component, preserve its current dimensions, spacing, hierarchy, and responsive behavior unless the task explicitly asks to change them.
-7. Do not change global typography or palette while implementing an unrelated feature.
-8. If a genuinely new token is required, add it here and in `design-system.css` first. Prefer an existing token whenever possible.
-9. When consolidating legacy hard-coded CSS values, replace them with matching tokens without changing the rendered appearance. Do not do a broad visual cleanup in the same commit as a functional change.
+1. Reuse tokens from `design-system.css`; do not introduce arbitrary font families, font sizes, or UI colors.
+2. Keep the existing light interface and StreamHub green accent.
+3. Twitch purple and Kick green are reserved for their platform identity marks, not general interface accents.
+4. Red, amber, and semantic green are reserved for status feedback, errors, warnings, and success states.
+5. Preserve existing component dimensions, spacing, hierarchy, and responsive behavior.
+6. When consolidating legacy values, retain exact rendered colors. Do not remove a compatibility or technical token while existing styles reference it.
+7. Add genuinely new shared tokens here and in `design-system.css` before using them.
 
 ## Typography
-The site uses two font families with distinct roles:
-- **Inter** — body copy, controls, descriptions, and standard interface text.
-- **Manrope** — accent/display type for the StreamHub logo, headings, card names/titles, and large numeric indicators.
+- **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
+- **Manrope** (`--sh-font-display`) — StreamHub logo, headings, card names/titles, and large numeric indicators.
 
-Use the existing font tokens:
-- `--sh-font-body`
-- `--sh-font-display`
+Use the existing numeric `--sh-font-size-*` tokens and semantic aliases. The current component-specific scale and responsive exceptions are intentional; do not normalize or resize them as part of color-token work.
 
-All font sizes already used by the current stylesheet are represented by numeric tokens (for example, `--sh-font-size-10`, `--sh-font-size-14`, and `--sh-font-size-27`). Use these tokens instead of literal pixel values. Semantic aliases are available for common roles.
+## Color system
 
-Approved shared size tokens:
-| Token | Size | Intended use |
-|---|---:|---|
-| `--sh-font-size-micro` | 10px | Dense metadata and compact labels |
-| `--sh-font-size-xs` | 11px | Secondary labels and compact controls |
-| `--sh-font-size-sm` | 12px | Supporting text and descriptions |
-| `--sh-font-size-control` | 13px | Buttons and compact interactive text |
-| `--sh-font-size-base` | 14px | Default body text |
-| `--sh-font-size-card-title` | 16px | Card titles and small component headings |
-| `--sh-font-size-subheading` | 20px | Section subheadings |
-| `--sh-font-size-page-heading` | 27px | Main section headings |
-
-Large hero/display text and responsive exceptions should keep the existing component-specific sizing. Do not use those sizes for ordinary interface text.
-
-## Color tokens
+### Base interface palette — 6 colors
 | Token | Value | Use |
 |---|---|---|
 | `--sh-bg` | `#f7f8f7` | Page background |
@@ -48,19 +29,29 @@ Large hero/display text and responsive exceptions should keep the existing compo
 | `--sh-border` | `#e4e9e4` | Borders and dividers |
 | `--sh-text` | `#171c19` | Main text |
 | `--sh-text-muted` | `#737d76` | Secondary text |
-| `--sh-accent` | `#35c96b` | Main StreamHub green |
-| `--sh-accent-hover` | `#28b85d` | Hover state |
-| `--sh-accent-strong` | `#168642` | Strong green text/icons |
-| `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
-| `--sh-danger` | `#bd4653` | Destructive/error states |
-| `--sh-warning` | `#e5b65c` | Warning/pending states |
 
-Every color currently used by `styles.css` is centralized in `design-system.css`: prefer semantic `--sh-*` tokens for the core palette and the documented `--sh-color-<hex>` tokens for existing component-specific shades, shadows, and translucent variants. Do not add raw hex colors to `styles.css`. Platform colors are exceptions for platform logos and identity only; they are not general UI colors.
+### StreamHub green — 4 roles
+| Token | Value | Use |
+|---|---|---|
+| `--sh-accent` | `#35c96b` | Main brand accent |
+| `--sh-accent-hover` | `#28b85d` | Hover state |
+| `--sh-accent-strong` | `#168642` | Strong green text and icons |
+| `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
+
+### Semantic states
+- `--sh-danger` and its soft/border variants — destructive and error states.
+- `--sh-warning` — warning and pending states.
+- `--sh-success` — successful status feedback.
+
+### Platform identity
+- `--sh-platform-twitch` — Twitch identity only.
+- `--sh-platform-kick` — Kick identity only.
+
+### Compatibility and technical tokens
+Existing component-specific shades, translucent colors, shadows, and compatibility aliases remain centralized in `design-system.css` while referenced by the current styles. They are implementation details, not additional palette colors. Consolidate them only when exact visual equivalence has been verified and all references can be safely migrated.
 
 ## Change checklist
-Before committing UI work:
-- Does the change preserve the existing page design?
-- Are font families and shared sizes taken from the tokens?
-- Are colors taken from the approved palette or a documented semantic/platform exception?
-- Are existing component styles reused?
-- Has mobile/responsive behavior been preserved?
+- Does the page render exactly as before?
+- Are shared colors taken from the six base colors, four green roles, semantic states, or platform identity tokens?
+- Are legacy/technical values retained wherever still referenced?
+- Are typography, spacing, component dimensions, and responsive behavior unchanged?
