@@ -124,8 +124,8 @@
   ];
   function translate(value) {
     if (language === "ru") return value;
-    const leading = value.match(/^\\s*/)?.[0] || "";
-    const trailing = value.match(/\\s*$/)?.[0] || "";
+    const leading = value.match(/^\s*/)?.[0] || "";
+    const trailing = value.match(/\s*$/)?.[0] || "";
     const core = value.slice(leading.length, value.length - trailing.length);
     if (Object.prototype.hasOwnProperty.call(translations, core)) return leading + translations[core] + trailing;
     for (const [pattern, replacement] of patterns) if (pattern.test(core)) return leading + core.replace(pattern, replacement) + trailing;
