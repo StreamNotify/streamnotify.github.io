@@ -849,7 +849,7 @@ function renderClipsResults() {
                 const candidate = new URL(clip.videoUrl);
                 if (candidate.protocol === "https:" &&
                     ["clips.kick.com", "kick.com", "www.kick.com"].includes(candidate.hostname.toLowerCase()) &&
-                    /\\.(?:mp4|m3u8)(?:$|\\?)/i.test(candidate.pathname + candidate.search)) playbackUrl = candidate.href;
+                    /\.(?:mp4|m3u8)(?:$|\?)/i.test(candidate.pathname + candidate.search)) playbackUrl = candidate.href;
               } catch {}
             }
             if (!playbackUrl) {
@@ -873,7 +873,7 @@ function renderClipsResults() {
             video.addEventListener("error", () => {
               if (video.error) showPlayerError("Не удалось загрузить видео Kick (ошибка " + video.error.code + ").");
             }, { once: true });
-            if (/\\.m3u8(?:$|\\?)/i.test(parsedPlayback.pathname + parsedPlayback.search)) {
+            if (/\.m3u8(?:$|\?)/i.test(parsedPlayback.pathname + parsedPlayback.search)) {
               if (video.canPlayType("application/vnd.apple.mpegurl")) {
                 video.src = playbackUrl;
                 video.addEventListener("loadedmetadata", () => video.play().catch(() => {}), { once: true });
