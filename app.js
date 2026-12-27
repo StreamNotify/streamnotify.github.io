@@ -109,6 +109,7 @@ function expireKickSession() {
   selectedDeleteIds.clear();
   remoteReady = false;
   stopChannelPolling();
+  document.documentElement.classList.remove("workspace-hydrating");
   renderKickProfile();
   render();
   renderClipsPanel();
@@ -221,6 +222,7 @@ async function loadRemoteChannels() {
     return;
   }
 
+  if (!channels.length) document.documentElement.classList.add("workspace-hydrating");
   stopChannelPolling();
   if (channels.length) {
     remoteReady = true;
@@ -268,11 +270,11 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   render();
-  document.documentElement.classList.remove("workspace-hydrating");
   renderClipsPanel();
 
   if (!remoteReady) {
     await profilePromise;
+    if (isCurrentSession()) document.documentElement.classList.remove("workspace-hydrating");
     return;
   }
 
@@ -284,8 +286,22 @@ async function loadRemoteChannels() {
     checkStreamDetails()
   ];
   if (!channelStatesTimer && channels.length) channelStatesTimer = setInterval(loadChannelStates, 60000);
-  void Promise.allSettled(backgroundTasks);
+  await Promise.allSettled(backgroundTasks);
   await profilePromise;
+  if (!isCurrentSession()) return;
+  const avatarImages = Array.from(grid.querySelectorAll(".avatar-image"));
+  await Promise.allSettled(avatarImages.map(image =>
+    typeof image.decode === "function"
+      ? image.decode()
+      : new Promise(resolve => {
+          if (image.complete) resolve();
+          else {
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
+          }
+        })
+  ));
+  if (isCurrentSession()) document.documentElement.classList.remove("workspace-hydrating");
 }
 
 async function deleteChannel(channel) {
