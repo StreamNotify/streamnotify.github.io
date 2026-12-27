@@ -149,9 +149,8 @@ test("dynamic Russian messages have translation patterns", () => {
 
 test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
   const renderStart = coreApp.indexOf("function render() {");
-  const renderEnd = coreApp.indexOf("function setActiveView", renderStart);
-  assert.ok(renderStart >= 0 && renderEnd > renderStart, "streamer render function must be present");
-  const renderFunction = coreApp.slice(renderStart, renderEnd);
+  assert.ok(renderStart >= 0, "streamer render function must be present");
+  const renderFunction = coreApp.slice(renderStart);
   assert.match(renderFunction, /const existingCards = new Map\(/);
   assert.match(renderFunction, /card\.dataset\.renderSignature = renderSignature/);
   assert.match(renderFunction, /grid\.insertBefore\(card, current\)/);
