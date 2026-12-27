@@ -190,6 +190,14 @@ test("shared fonts load as document stylesheets and clip range controls have one
 });
 
 
+test("guest landing text uses approved high-contrast color tokens", () => {
+  assert.match(styles, /\.brand-accent\{[^}]*color:var\(--sh-accent-contrast\)/);
+  assert.match(styles, /\.eyebrow\{[^}]*color:var\(--sh-text-label\)/);
+  assert.match(styles, /\.hero h1 span\{color:var\(--sh-accent-strong\)\}/);
+  assert.match(styles, /\.hero p\{color:var\(--sh-text-label\)/);
+  assert.doesNotMatch(index, /id="languageSwitch"[^>]*aria-label=/);
+});
+
 test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
