@@ -75,7 +75,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ### Accessibility contrast refinements
 
-The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. Active navigation, statistics labels, clip empty-state copy, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
+The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. Streamers, multistream, and clips each expose a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, clip empty-state copy, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
 
 ## Change checklist
 - Does the page render exactly as before?
