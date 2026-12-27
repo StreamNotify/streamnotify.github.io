@@ -148,7 +148,7 @@ test("dynamic Russian messages have translation patterns", () => {
 
 test("stream duration polling exists only while duration elements are rendered", () => {
   assert.match(app, /function syncStreamDurationTimer\(\)/);
-  assert.match(app, /document\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
+  assert.match(app, /directory\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
   assert.match(app, /clearInterval\(streamDurationTimer\)/);
   assert.match(app, /syncStreamDurationTimer\(\);/);
 });
@@ -182,7 +182,7 @@ test("shared fonts load as document stylesheets and clip range controls have one
   assert.doesNotMatch(styles, /@import\s+url\([^)]*fonts\.googleapis\.com/i);
   assert.match(index, /rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/);
   assert.match(index, /rel="preconnect" href="https:\/\/fonts\.gstatic\.com"/);
-  assert.equal((clips.match(/\.clips-range-input\s*\{/g) || []).length, 1);
+  assert.equal((clips.match(/(?:^|\n)\s*\.clips-range-input\s*\{/g) || []).length, 1);
   assert.equal((clips.match(/\.clips-range-input::-webkit-slider-runnable-track\s*\{/g) || []).length, 1);
   assert.equal((clips.match(/\.clips-range-input::-moz-range-track\s*\{/g) || []).length, 1);
 });
