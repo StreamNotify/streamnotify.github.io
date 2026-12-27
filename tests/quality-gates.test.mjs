@@ -203,6 +203,16 @@ test("guest landing text uses approved high-contrast color tokens", () => {
   assert.doesNotMatch(index, /id="languageSwitch"[^>]*(?:aria-label|title)=/);
 });
 
+test("authenticated workspace keeps a page heading and high-contrast labels", () => {
+  assert.match(index, /<h1 class="sr-only app-page-title">StreamHub<\/h1>/);
+  assert.match(styles, /html\.logged-out \.app-page-title\{display:none!important\}/);
+  assert.match(styles, /\.view-tab\.active\{[^}]*color:var\(--sh-text-label\)/);
+  assert.match(styles, /\.stat-label\{[^}]*color:var\(--sh-text-label\)/);
+  assert.match(styles, /footer\{[^}]*color:var\(--sh-text-label\)/);
+  assert.match(styles, /\.footer-hub\{[^}]*color:var\(--sh-accent-contrast\)!important/);
+  assert.match(clips, /\.clips-empty p\{[^}]*color:var\(--sh-text-label\)/);
+});
+
 test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
