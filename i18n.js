@@ -1,6 +1,7 @@
 (() => {
   const STORAGE_KEY = "streamhub.language.v1";
   const translations = {
+    "Загружаем стримеров":"Loading streamers","Подготавливаем вашу ленту":"Preparing your feed",
     "Выйти":"Log out",
     "Войди через Kick.":"Log in with Kick first.","стримера":"streamer",
     "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
