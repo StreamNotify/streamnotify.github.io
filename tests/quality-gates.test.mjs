@@ -171,6 +171,8 @@ test("Supabase requests are centralized, refresh is single-flight, and account d
   assert.equal((app.match(/async function readSupabaseFunctionJson\(/g) || []).length, 1);
   assert.match(app, /async function refreshKickSession\(/);
   assert.match(app, /kickRefreshPromise/);
+  assert.match(app, /function expireKickSession\(\)/);
+  assert.match(app, /notificationPreferences\.clear\(\)/);
   assert.match(app, /channelPollingController\?\.abort\(\)/);
   assert.match(app, /options\.signal = signal/);
   assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL|TWITCH_CLIPS_FUNCTION_URL)/);
