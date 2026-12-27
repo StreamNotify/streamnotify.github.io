@@ -301,3 +301,13 @@ textarea:focus-visible,
 
 /* Prevent the logged-in page from briefly showing the login action before auth UI initializes. */
 html.logged-in #kickLoginButton{display:none!important}
+
+
+/* Keep the authenticated workspace hidden until cached or remote data is ready. */
+html.workspace-hydrating body main > .view-tabs,
+html.workspace-hydrating body main > .directory,
+html.workspace-hydrating body main > .multi-stream-section,
+html.workspace-hydrating body main > .clips-section,
+html.workspace-hydrating body footer {
+  visibility: hidden;
+}
