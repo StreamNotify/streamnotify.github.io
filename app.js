@@ -639,100 +639,80 @@ function formatClipDuration(value) {
 }
 function renderClipRequestFilters(channel) {
   const period = document.getElementById("clipsPeriod");
-  const sort = document.getElementById("clipsSort");
-  if (!period || !sort) return;
+  if (!period) return;
   const periods = [
     ["last_day", "За 24 часа"],
     ["last_week", "За неделю"],
     ["last_month", "За месяц"],
     ["all_time", "За всё время"]
   ];
-  const sorts = channel?.platform === "Kick"
-    ? [["views", "По просмотрам"]]
-    : [["VIEWS_DESC", "По просмотрам"]];
   if (channel?.platform !== clipsRequestPlatform) {
     clipsRequestPlatform = channel?.platform || null;
     period.value = "all_time";
-    sort.value = "views";
   }
-  const fill = (select, items, selected) => {
-    const current = selected || select.value;
-    select.replaceChildren(...items.map(([value, label]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      return option;
-    }));
-    select.value = items.some(([value]) => value === current) ? current : items[0][0];
-  };
-  fill(period, periods, period.value);
-  fill(sort, sorts, sort.value);
+  const current = period.value || "all_time";
+  period.replaceChildren(...periods.map(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  period.value = periods.some(([value]) => value === current) ? current : "all_time";
   period.disabled = !channel || clipsLoading;
-  sort.disabled = !channel || clipsLoading;
 }
 
 function renderClipsPanel() {
-  const picker = document.getElementById("clipsPickerPanel");
   const results = document.getElementById("clipsResultsPanel");
-  picker?.classList.toggle("hidden", clipsHasLoaded);
-  results?.classList.toggle("hidden", !clipsHasLoaded);
+  results?.classList.remove("hidden");
   const list = document.getElementById("clipsChannelList");
   if (!list) return;
   list.replaceChildren();
-  
+
   for (const channel of channels) {
-    const label = document.createElement("label");
-    label.className = "clips-channel-option streamer-card" + (channel.platform === "Kick" ? " platform-kick" : " platform-twitch");
-    label.classList.toggle("clips-channel-selected", clipsSelectedChannelIds.has(String(channel.id)));
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = clipsSelectedChannelIds.has(String(channel.id));
-    checkbox.disabled = clipsLoading || clipsHasLoaded;
-    checkbox.setAttribute("aria-label", "Выбрать " + channel.name);
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked) clipsSelectedChannelIds = new Set([String(channel.id)]);
-      else clipsSelectedChannelIds.delete(String(channel.id));
-      renderClipsPanel();
-    });
-    const avatar = document.createElement("div");
-    avatar.className = "avatar clips-picker-avatar";
-    const avatarImage = document.createElement("img");
-    avatarImage.className = "avatar-image";
-    avatarImage.alt = "";
-    avatarImage.loading = "lazy";
-    avatarImage.src = channelAvatars.get(channel.url) || ("https://unavatar.io/" + channel.platform.toLowerCase() + "/" + encodeURIComponent(channel.name.trim()));
-    avatarImage.onerror = () => {
-      avatarImage.remove();
-      avatar.textContent = channel.name.slice(0, 1).toLocaleUpperCase("ru");
-    };
-    avatar.append(avatarImage);
-    const info = document.createElement("div");
-    info.className = "streamer-info";
-    const name = document.createElement("div");
-    name.className = "streamer-name";
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "clips-channel-option" + (clipsSelectedChannelIds.has(String(channel.id)) ? " clips-channel-selected" : "");
+    option.disabled = clipsLoading;
+    option.setAttribute("aria-pressed", clipsSelectedChannelIds.has(String(channel.id)) ? "true" : "false");
+    const name = document.createElement("span");
+    name.className = "clips-channel-name";
     const channelDisplay = channelDetails.get(channel.url);
     name.textContent = channelDisplay?.displayName || channel.name;
-    info.append(name);
-    const platformIcon = document.createElement("span");
-    platformIcon.className = "platform-link " + (channel.platform === "Kick" ? "platform-link-kick" : "platform-link-twitch");
-    platformIcon.setAttribute("aria-hidden", "true");
-    platformIcon.innerHTML = channel.platform === "Kick"
-      ? '<svg viewBox="0 0 24 24"><path d="M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z"></path></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"></path></svg>';
-    label.append(checkbox, avatar, info, platformIcon);
-    list.append(label);
+    const platform = document.createElement("span");
+    platform.className = "clips-channel-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
+    platform.textContent = channel.platform;
+    option.append(name, platform);
+    option.addEventListener("click", () => {
+      if (clipsLoading) return;
+      clipsSelectedChannelIds = new Set([String(channel.id)]);
+      clipsData = [];
+      clipsHasLoaded = false;
+      clipsErrorMessage = "";
+      clipsMinViewsValue = null;
+      clipsMaxViewsValue = null;
+      clipsDisplayLimit = 100;
+      const query = document.getElementById("clipsQuery");
+      if (query) query.value = "";
+      renderClipsPanel();
+    });
+    list.append(option);
   }
   const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
   renderClipRequestFilters(selectedChannel);
-  const count = clipsSelectedChannelIds.size;
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
-    searchButton.disabled = count !== 1 || clipsLoading;
+    searchButton.disabled = !selectedChannel || clipsLoading;
     searchButton.classList.toggle("hidden", clipsLoading);
     if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
   }
   const progressPanel = document.getElementById("clipsProgressPanel");
   progressPanel?.classList.toggle("hidden", !clipsLoading);
+  const queryInput = document.getElementById("clipsQuery");
+  if (queryInput) queryInput.disabled = clipsLoading || clipsData.length === 0;
+  const title = document.getElementById("clipsResultsTitle");
+  if (title) title.textContent = clipsHasLoaded && selectedChannel
+    ? "Клипы · " + selectedChannel.name
+    : selectedChannel ? "Готов к загрузке клипов" : "Выберите стримера и загрузите клипы";
   renderClipsResults();
 }
 function renderClipsResults() {
@@ -782,7 +762,7 @@ function renderClipsResults() {
   const rightPercent = ((clipsMaxViewsValue - minAvailableViews) / span) * 100;
   if (rangeTrack) rangeTrack.style.background = "linear-gradient(to right, #e5ece7 0%, #e5ece7 " + leftPercent + "%, #35c96b " + leftPercent + "%, #35c96b " + rightPercent + "%, #e5ece7 " + rightPercent + "%, #e5ece7 100%)";
   const queryInput = document.getElementById("clipsQuery");
-  if (queryInput) queryInput.disabled = clipsLoading;
+  if (queryInput) queryInput.disabled = clipsLoading || clipsData.length === 0;
   minViewsInput.disabled = maxViewsInput.disabled = clipsLoading || clipsData.length === 0;
   const minViews = clipsMinViewsValue;
   const maxViews = clipsMaxViewsValue;
@@ -1000,8 +980,7 @@ function renderClipsResults() {
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
   const picker = document.getElementById("clipsPickerPanel");
   const results = document.getElementById("clipsResultsPanel");
-  picker?.classList.toggle("hidden", clipsHasLoaded);
-  results?.classList.toggle("hidden", !clipsHasLoaded);
+  results?.classList.remove("hidden");
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
@@ -1038,7 +1017,7 @@ async function searchStreamerClips() {
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
     // Период и сортировка передаются платформе; поиск по названию и минимум просмотров остаются локальными.
     const selectedPeriod = document.getElementById("clipsPeriod").value;
-    const selectedSort = document.getElementById("clipsSort").value;
+    const selectedSort = channel.platform === "Kick" ? "views" : "VIEWS_DESC";
     const sortModes = [selectedSort];
     const seenClipKeys = new Set();
     let pageNumber = 0;
@@ -1124,17 +1103,6 @@ async function searchStreamerClips() {
   }
 }
 document.getElementById("clipsSearchButton").addEventListener("click", searchStreamerClips);
-document.getElementById("clipsChangeStreamer").addEventListener("click", () => {
-  clipsHasLoaded = false;
-  clipsData = [];
-  clipsMinViewsValue = null;
-  clipsMaxViewsValue = null;
-  clipsErrorMessage = "";
-  clipsSelectedChannelIds.clear();
-  clipsRequestPlatform = null;
-  clipsDisplayLimit = 100;
-  renderClipsPanel();
-});
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
 document.getElementById("clipsMinViews").addEventListener("input", event => {
   clipsMinViewsValue = Math.min(Number(event.target.value) || 0, clipsMaxViewsValue ?? 0);
