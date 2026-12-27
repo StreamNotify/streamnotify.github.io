@@ -54,9 +54,10 @@ const dialog = document.getElementById("addDialog");
 const form = document.getElementById("addForm");
 
 function stopChannelPolling() {
-  for (const timer of [channelStatesTimer, twitchCheckTimer, kickCheckTimer, detailsCheckTimer]) {
-    if (timer) clearInterval(timer);
-  }
+  if (channelStatesTimer) clearInterval(channelStatesTimer);
+  if (twitchCheckTimer) clearInterval(twitchCheckTimer);
+  if (kickCheckTimer) clearInterval(kickCheckTimer);
+  if (detailsCheckTimer) clearInterval(detailsCheckTimer);
   channelStatesTimer = null;
   twitchCheckTimer = null;
   kickCheckTimer = null;
