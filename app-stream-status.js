@@ -133,9 +133,7 @@ async function checkStreamDetails() {
         channelDetails.set(channel.url, detail);
         channelStatuses.set(String(channel.id), detail.isLive === true ? "online" : "offline");
       } else {
-        // A missing details payload is not proof that the channel status check failed.
-        // Keep the last known status and avoid replacing a valid cached card with an error.
-        channelDetails.delete(channel.url);
+        // A partial upstream failure must not erase the last successfully loaded metadata.
       }
     }
     persistStreamDataCache();
