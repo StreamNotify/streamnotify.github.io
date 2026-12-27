@@ -275,3 +275,10 @@ test("Twitch profile-only metadata never forces an unknown stream status to offl
   assert.match(edge, /isLive:\s*uptime \? !offline : null/);
   assert.match(status, /if \(typeof detail\.isLive === "boolean"\)/);
 });
+
+test("Kick avatar lookup uses the authenticated Kick API and persists resolved profile pictures", () => {
+  assert.match(coreApp, /kickApi\("channel_avatars"/);
+  assert.doesNotMatch(coreApp, /supabaseFunctionFetch\(KICK_FUNCTION_URL,\s*\{\s*action:\s*"channel_avatars"/);
+  assert.match(coreApp, /channelAvatars\.set\(url, picture\)/);
+  assert.match(coreApp, /persistStreamDataCache\(\)/);
+});
