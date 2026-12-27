@@ -255,7 +255,7 @@ function renderClipsResults() {
               const response = await supabaseFunctionFetch(TWITCH_CLIPS_FUNCTION_URL, {
                 action: "resolve_kick_clip",
                 clip_id: String(clip.id || "")
-              }, { token: session?.access_token });
+              }, { token: session?.access_token, signal: channelPollingController?.signal });
               const result = await readSupabaseFunctionJson(response, "Не удалось получить видео клипа.");
               playbackUrl = result.playbackUrl || "";
             }
