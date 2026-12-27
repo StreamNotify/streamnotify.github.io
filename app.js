@@ -967,7 +967,9 @@ function renderClipsResults() {
     document.getElementById("clipsEmptyTitle").textContent = "Клипы канала " + channelName + " загружаются";
     document.getElementById("clipsEmptyDescription").textContent = "";
     empty.classList.remove("hidden");
-  } else
+  } else {
+    empty.classList.remove("is-loading");
+  }
   if (clipsErrorMessage && !clipsLoading && !clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
     document.getElementById("clipsEmptyDescription").textContent = clipsErrorMessage;
