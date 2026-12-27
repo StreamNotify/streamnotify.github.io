@@ -27,19 +27,20 @@ function renderKickProfile() {
   const profile = loggedIn ? kickProfileData : null;
   kickLoginButton.classList.toggle("hidden", loggedIn);
   kickLogoutButton.classList.toggle("hidden", !loggedIn);
-  kickProfile.classList.toggle("hidden", !profile);
-  document.getElementById("notificationsButton").classList.toggle("hidden", !profile);
+  kickProfile.classList.toggle("hidden", !loggedIn);
+  document.getElementById("notificationsButton").classList.toggle("hidden", !loggedIn);
   kickProfile.replaceChildren();
-  if (profile) {
-    if (profile.profile_picture) {
+  if (loggedIn) {
+    if (profile?.profile_picture) {
       const img = document.createElement("img");
       img.className = "kick-avatar";
       img.src = profile.profile_picture;
       img.alt = "";
       kickProfile.append(img);
     }
-    kickProfile.append(document.createTextNode(profile.name || "Kick"));
-    kickProfile.title = profile.name || "Kick";
+    const displayName = profile?.name || "Kick";
+    kickProfile.append(document.createTextNode(displayName));
+    kickProfile.title = displayName;
   }
 }
 async function startKickLogin() {
