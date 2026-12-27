@@ -87,44 +87,6 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
   color:var(--sh-text-muted-2);
 }
 
-.clips-range-input::-webkit-slider-runnable-track{
-  height:4px;
-  border:0;
-  border-radius:999px;
-  background:transparent;
-  box-shadow:none;
-}
-.clips-range-input::-moz-range-track{
-  height:4px;
-  border:0;
-  border-radius:999px;
-  background:transparent;
-  box-shadow:none;
-}
-.clips-range-input::-webkit-slider-thumb{
-  width:14px;
-  height:14px;
-  margin-top:-5px;
-  border:2px solid var(--sh-white);
-  border-radius:50%;
-  background:var(--sh-accent-hover-alt);
-  box-shadow:0 0 0 1px var(--sh-accent-strong-alt);
-  appearance:none;
-  -webkit-appearance:none;
-  pointer-events:auto;
-  cursor:pointer;
-  transform:none;
-}
-.clips-range-input::-moz-range-thumb{
-  width:10px;
-  height:10px;
-  border:2px solid var(--sh-white);
-  border-radius:50%;
-  background:var(--sh-accent-hover-alt);
-  box-shadow:0 0 0 1px var(--sh-accent-strong-alt);
-  pointer-events:auto;
-  cursor:pointer;
-}
 .clips-range-input:active::-webkit-slider-thumb,
 .clips-range-input:active::-moz-range-thumb{
   cursor:pointer;
