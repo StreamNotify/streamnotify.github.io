@@ -46,6 +46,7 @@ let streamDurationTimer = null;
 let channelStatesTimer = null;
 let twitchCheckTimer = null;
 let kickCheckTimer = null;
+let channelPollingGeneration = 0;
 
 const grid = document.getElementById("streamerGrid");
 const emptyState = document.getElementById("emptyState");
@@ -54,6 +55,7 @@ const dialog = document.getElementById("addDialog");
 const form = document.getElementById("addForm");
 
 function stopChannelPolling() {
+  channelPollingGeneration += 1;
   if (channelStatesTimer) clearInterval(channelStatesTimer);
   if (twitchCheckTimer) clearInterval(twitchCheckTimer);
   if (kickCheckTimer) clearInterval(kickCheckTimer);
@@ -285,6 +287,16 @@ function updateStreamDurations() {
     if (!Number.isFinite(startedAt)) return;
     element.textContent = formatStreamDuration((now - startedAt) / 1000);
   });
+}
+
+function syncStreamDurationTimer() {
+  const hasDurationElements = Boolean(document.querySelector(".streamer-duration[data-started-at]"));
+  if (hasDurationElements && !streamDurationTimer) {
+    streamDurationTimer = setInterval(updateStreamDurations, 1000);
+  } else if (!hasDurationElements && streamDurationTimer) {
+    clearInterval(streamDurationTimer);
+    streamDurationTimer = null;
+  }
 }
 
 function syncAuthLayout() {
@@ -522,5 +534,5 @@ function render() {
   document.getElementById("emptyAddButton").classList.toggle("hidden", !loggedIn || (channels.length > 0 && !visible.length));
   if (!loggedIn) document.getElementById("emptyDescription").textContent = "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.";
   updateStreamDurations();
-  if (!streamDurationTimer) streamDurationTimer = setInterval(updateStreamDurations, 1000);
+  syncStreamDurationTimer();
 }
