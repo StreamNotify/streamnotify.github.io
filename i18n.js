@@ -2,6 +2,7 @@
   const STORAGE_KEY = "streamhub.language.v1";
   const translations = {
     "Включить уведомления":"Enable notifications","Войти через Kick":"Log in with Kick","Выйти":"Log out",
+    "Войди через Kick.":"Log in with Kick first.","стримера":"streamer",
     "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
     "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform does not provide a compatible embedded player.",
     "Не удалось получить видео клипа.":"Could not retrieve the clip video.","Kick вернул недопустимую ссылку на видео.":"Kick returned an invalid video URL.",
