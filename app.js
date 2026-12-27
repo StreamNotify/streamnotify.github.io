@@ -698,21 +698,21 @@ function renderClipsPanel() {
     list.append(option);
   }
   const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
+  const selectedCount = document.getElementById("clipsSelectedCount");
+  if (selectedCount) selectedCount.textContent = clipsSelectedChannelIds.size + " выбрано";
   renderClipRequestFilters(selectedChannel);
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
     searchButton.disabled = !selectedChannel || clipsLoading;
     searchButton.classList.toggle("hidden", clipsLoading);
-    if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
+    if (!clipsLoading) searchButton.textContent = "Найти клипы";
   }
   const progressPanel = document.getElementById("clipsProgressPanel");
   progressPanel?.classList.toggle("hidden", !clipsLoading);
   const queryInput = document.getElementById("clipsQuery");
   if (queryInput) queryInput.disabled = clipsLoading || clipsData.length === 0;
   const title = document.getElementById("clipsResultsTitle");
-  if (title) title.textContent = clipsHasLoaded && selectedChannel
-    ? "Клипы · " + selectedChannel.name
-    : selectedChannel ? "Готов к загрузке клипов" : "Выберите стримера и загрузите клипы";
+  if (title) title.textContent = "Поиск клипов";
   renderClipsResults();
 }
 function renderClipsResults() {
