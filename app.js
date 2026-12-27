@@ -47,6 +47,8 @@ let channelStatesTimer = null;
 let twitchCheckTimer = null;
 let kickCheckTimer = null;
 let channelPollingGeneration = 0;
+let channelPollingController = null;
+let kickRefreshPromise = null;
 
 const grid = document.getElementById("streamerGrid");
 const emptyState = document.getElementById("emptyState");
@@ -56,6 +58,8 @@ const form = document.getElementById("addForm");
 
 function stopChannelPolling() {
   channelPollingGeneration += 1;
+  channelPollingController?.abort();
+  channelPollingController = null;
   if (channelStatesTimer) clearInterval(channelStatesTimer);
   if (twitchCheckTimer) clearInterval(twitchCheckTimer);
   if (kickCheckTimer) clearInterval(kickCheckTimer);
@@ -66,66 +70,108 @@ function stopChannelPolling() {
   detailsCheckTimer = null;
 }
 
-async function kickApi(action, payload = {}) {
+function supabaseFunctionFetch(endpoint, payload, { token = SUPABASE_KEY, signal } = {}) {
+  const options = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + (token || SUPABASE_KEY)
+    },
+    body: JSON.stringify(payload)
+  };
+  if (signal) options.signal = signal;
+  return fetch(endpoint, options);
+}
+
+async function readSupabaseFunctionJson(response, fallbackMessage = "Supabase request failed") {
+  let result = null;
+  try { result = await response.json(); } catch {}
+  if (!response.ok) throw new Error(result?.error || fallbackMessage + " (HTTP " + response.status + ")");
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new Error(fallbackMessage + ": invalid JSON response");
+  }
+  return result;
+}
+
+async function refreshKickSession(session, signal) {
+  if (!kickRefreshPromise) {
+    kickRefreshPromise = (async () => {
+      const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, {
+        action: "refresh_kick_token",
+        refresh_token: session.refresh_token
+      }, { signal });
+      const refreshed = await readSupabaseFunctionJson(response, "Не удалось обновить сессию Kick");
+      if (!refreshed.access_token) throw new Error("Kick не вернул новый токен авторизации.");
+      const nextSession = {
+        access_token: refreshed.access_token,
+        refresh_token: refreshed.refresh_token || session.refresh_token,
+        expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000
+      };
+      localStorage.setItem(KICK_SESSION_KEY, JSON.stringify(nextSession));
+      kickProfileData = refreshed.user || kickProfileData;
+      renderKickProfile();
+      return nextSession;
+    })().finally(() => { kickRefreshPromise = null; });
+  }
+  return kickRefreshPromise;
+}
+
+async function kickApi(action, payload = {}, { signal } = {}) {
   let session = null;
   try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
   if (!session?.access_token) throw new Error("Войди через Kick, чтобы работать со своим списком.");
-  const send = token => fetch(KICK_FUNCTION_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
-    body: JSON.stringify({ action, ...payload })
-  });
+
+  const send = token => supabaseFunctionFetch(KICK_FUNCTION_URL, { action, ...payload }, { token, signal });
   let response = await send(session.access_token);
+
   if (response.status === 401 && session.refresh_token) {
-    const refreshResponse = await fetch(KICK_FUNCTION_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-      body: JSON.stringify({ action: "refresh_kick_token", refresh_token: session.refresh_token })
-    });
-    const refreshed = await refreshResponse.json();
-    if (!refreshResponse.ok) {
+    try {
+      session = await refreshKickSession(session, signal);
+      response = await send(session.access_token);
+    } catch (error) {
+      if (error.name === "AbortError") throw error;
       localStorage.removeItem(KICK_SESSION_KEY);
       kickProfileData = null;
       channels = [];
+      multiStreamIds = [];
       remoteReady = false;
+      stopChannelPolling();
       renderKickProfile();
       render();
       throw new Error("Сессия Kick истекла. Войди снова.");
     }
-    session = { access_token: refreshed.access_token, refresh_token: refreshed.refresh_token, expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000 };
-    localStorage.setItem(KICK_SESSION_KEY, JSON.stringify(session));
-    kickProfileData = refreshed.user;
-    renderKickProfile();
-    response = await send(session.access_token);
   }
+
   if (response.status === 401) {
     localStorage.removeItem(KICK_SESSION_KEY);
     kickProfileData = null;
     channels = [];
     remoteReady = false;
+    stopChannelPolling();
     renderKickProfile();
     render();
   }
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Ошибка запроса");
-  return result;
+  return readSupabaseFunctionJson(response, "Ошибка запроса");
 }
+
 async function loadChannelAvatars() {
   const targets = channels.filter(channel => channel.platform === "Kick");
   if (!targets.length) return;
+  const generation = channelPollingGeneration;
   try {
-    const response = await fetch(KICK_FUNCTION_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-      body: JSON.stringify({ action: "channel_avatars", channels: targets.map(channel => ({ url: channel.url, platform: channel.platform })) })
-    });
-    if (!response.ok) throw new Error("Avatar lookup failed: " + response.status);
-    const result = await response.json();
+    const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, {
+      action: "channel_avatars",
+      channels: targets.map(channel => ({ url: channel.url, platform: channel.platform }))
+    }, { signal: channelPollingController?.signal });
+    const result = await readSupabaseFunctionJson(response, "Avatar lookup failed");
+    if (generation !== channelPollingGeneration) return;
     for (const [url, picture] of Object.entries(result.avatars || {})) {
       if (typeof picture === "string" && picture.startsWith("https://")) channelAvatars.set(url, picture);
     }
     render();
   } catch (error) {
+    if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Channel avatar lookup failed:", error);
   }
 }
@@ -143,16 +189,26 @@ async function loadRemoteChannels() {
     render();
     return;
   }
-  // Профиль и список каналов не зависят друг от друга — загружаем одновременно.
-  const profilePromise = kickApi("profile_get")
+
+  stopChannelPolling();
+  const generation = channelPollingGeneration;
+  channelPollingController = new AbortController();
+  const signal = channelPollingController.signal;
+  const isCurrentSession = () => generation === channelPollingGeneration;
+
+  const profilePromise = kickApi("profile_get", {}, { signal })
     .then(profileResult => {
+      if (!isCurrentSession()) return;
       kickProfileData = profileResult.user;
       renderKickProfile();
     })
-    .catch(error => console.error("Kick profile load failed:", error));
+    .catch(error => {
+      if (isCurrentSession() && error.name !== "AbortError") console.error("Kick profile load failed:", error);
+    });
 
   try {
-    const result = await kickApi("channels_list");
+    const result = await kickApi("channels_list", {}, { signal });
+    if (!isCurrentSession()) return;
     channels = Array.isArray(result.channels)
       ? result.channels.filter(channel =>
           platforms.includes(channel.platform) &&
@@ -164,11 +220,13 @@ async function loadRemoteChannels() {
     clipsSelectedChannelIds = new Set();
     remoteReady = true;
   } catch (error) {
+    if (!isCurrentSession() || error.name === "AbortError") return;
     console.error(error);
     channels = [];
     remoteReady = false;
   }
 
+  if (!isCurrentSession()) return;
   render();
   renderClipsPanel();
 
@@ -177,12 +235,10 @@ async function loadRemoteChannels() {
     return;
   }
 
-  // Все последующие запросы используют уже загруженный список каналов,
-  // но между собой независимы — запускаем их параллельно.
   const backgroundTasks = [
-    loadNotificationPreferences(),
-    loadMultiStreamPreferences(),
-    loadChannelStates(),
+    loadNotificationPreferences({ signal, generation }),
+    loadMultiStreamPreferences({ signal, generation }),
+    loadChannelStates({ signal, generation }),
     loadChannelAvatars(),
     checkTwitchStatuses(),
     checkKickStatuses(),
@@ -192,6 +248,7 @@ async function loadRemoteChannels() {
   void Promise.allSettled(backgroundTasks);
   await profilePromise;
 }
+
 async function deleteChannel(channel) {
   if (!confirm("Удалить канал «" + channel.name + "» из твоего списка?")) return;
   try {
@@ -233,13 +290,8 @@ function validatedChannelUrl(value, platform) {
 }
 async function loadPublicStats() {
   try {
-    const response = await fetch(KICK_FUNCTION_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-      body: JSON.stringify({ action: "public_stats" })
-    });
-    if (!response.ok) throw new Error("Stats request failed: " + response.status);
-    const result = await response.json();
+    const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, { action: "public_stats" });
+    const result = await readSupabaseFunctionJson(response, "Stats request failed");
     const userCount = document.getElementById("userCount");
     if (userCount) {
       if (localStorage.getItem(KICK_SESSION_KEY)) {
@@ -290,7 +342,12 @@ function updateStreamDurations() {
 }
 
 function syncStreamDurationTimer() {
-  const hasDurationElements = Boolean(document.querySelector(".streamer-duration[data-started-at]"));
+  const directory = document.getElementById("directory");
+  const hasDurationElements = Boolean(
+    directory &&
+    !directory.classList.contains("hidden") &&
+    directory.querySelector(".streamer-duration[data-started-at]")
+  );
   if (hasDurationElements && !streamDurationTimer) {
     streamDurationTimer = setInterval(updateStreamDurations, 1000);
   } else if (!hasDurationElements && streamDurationTimer) {
