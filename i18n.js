@@ -109,6 +109,7 @@
     [/^Ошибка поиска: (.+)$/, "Search error: $1"],
     [/^Ошибка Push: (.+)$/, "Push error: $1"],
     [/^Не удалось сохранить канал: (.+)$/, "Couldn't save channel: $1"],
+    [/^Не удалось сохранить мультистрим в Supabase: (.+)$/, "Couldn't save multistream preferences: $1"],
     [/^Не удалось удалить канал: (.+)$/, "Couldn't delete channel: $1"],
     [/^Не удалось сохранить настройку уведомлений: (.+)$/, "Couldn't save notification settings: $1"],
     [/^Ошибка входа через Kick: (.+)$/, "Kick login error: $1"],
