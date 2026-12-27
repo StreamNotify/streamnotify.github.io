@@ -127,10 +127,36 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
     last_month: "month",
     all_time: "all",
   };
-  const url = new URL("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips");
-  url.searchParams.set("sort", sort === "date" ? "date" : "view");
-  url.searchParams.set("time", kickTime[period] || "all");
+  const time = kickTime[period] || "all";
+
+  // Resolve the numeric creator ID first. Kick's current clips listing API
+  // is v1 on web.kick.com and requires creator_id, not the channel slug.
+  const channelResponse = await fetch("https://kick.com/api/v2/channels/" + encodeURIComponent(slug), {
+    headers: {
+      "Accept": "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Origin": "https://kick.com",
+      "Referer": "https://kick.com/" + encodeURIComponent(slug) + "/clips",
+      "User-Agent": "Mozilla/5.0",
+    },
+  });
+  const channelBody = await channelResponse.text();
+  if (!channelResponse.ok) {
+    throw new Error("Kick не смог определить канал (HTTP " + channelResponse.status + ").");
+  }
+  let channelData: any;
+  try { channelData = channelBody ? JSON.parse(channelBody) : null; }
+  catch { throw new Error("Kick вернул некорректные данные канала."); }
+  const creatorId = channelData?.id ?? channelData?.data?.id;
+  if (creatorId === undefined || creatorId === null || String(creatorId) === "") {
+    throw new Error("Kick не вернул ID канала.");
+  }
+
+  const url = new URL("https://web.kick.com/api/v1/channels/" + encodeURIComponent(String(creatorId)) + "/clips");
+  url.searchParams.set("sort", sort === "date" ? "date" : "views");
+  url.searchParams.set("time", time);
   if (cursor) url.searchParams.set("cursor", cursor);
+
   const response = await fetch(url.href, {
     headers: {
       "Accept": "application/json, text/plain, */*",
@@ -148,18 +174,18 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
     throw new Error("Kick clips request failed (HTTP " + response.status + ").");
   }
   let payload: any;
-  try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул не JSON (возможно, защитную страницу)."); }
-  const rows = Array.isArray(payload) ? payload
+  try { payload = body ? JSON.parse(body) : null; }
+  catch { throw new Error("Kick вернул не JSON (возможно, защитную страницу)."); }
+
+  const rows = Array.isArray(payload?.data?.clips) ? payload.data.clips
     : Array.isArray(payload?.clips) ? payload.clips
-    : Array.isArray(payload?.data?.clips) ? payload.data.clips
     : Array.isArray(payload?.data?.data) ? payload.data.data
     : Array.isArray(payload?.data?.items) ? payload.data.items
     : Array.isArray(payload?.items) ? payload.items
     : Array.isArray(payload?.data) ? payload.data
+    : Array.isArray(payload) ? payload
     : [];
-  // Kick's time parameter already applies the selected ranking window.
-  // Do not filter by created_at locally: a clip created earlier can still rank
-  // in the selected day/week window, and this extra cutoff incorrectly removed it.
+
   const clips = rows.map((clip: any) => {
     const id = String(clip.id || clip.clip_id || clip.slug || "");
     const createdAt = clip.created_at || clip.createdAt || clip.created || null;
@@ -176,17 +202,27 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
       slug: clipPath,
       title: String(clip.title || clip.name || ""),
       createdAt,
-      viewCount: Number(clip.view_count ?? clip.views ?? clip.viewCount) || 0,
+      viewCount: Number(clip.views_count ?? clip.view_count ?? clip.views ?? clip.viewCount) || 0,
       durationSeconds: Number(clip.duration ?? clip.duration_seconds ?? clip.durationSeconds) || 0,
       url: clipUrl,
       thumbnailUrl: clip.thumbnail_url || clip.thumbnail || clip.thumbnailUrl || null,
       videoUrl: clip.playback_url || clip.playbackUrl || clip.video_url || clip.videoUrl || clip.clip_url || null,
       game: clip.category?.name || clip.category_name || null,
-      broadcaster: { displayName: String(clip.channel?.user?.username || clip.channel?.username || slug), login: slug },
+      broadcaster: { displayName: String(clip.channel?.username || clip.channel?.user?.username || slug), login: slug },
       platform: "Kick",
     };
   }).filter((clip: any) => clip.id);
-  const nextCursor = String(payload?.nextCursor || payload?.next_cursor || payload?.pagination?.next_cursor || payload?.pagination?.cursor || payload?.data?.nextCursor || payload?.data?.next_cursor || payload?.data?.pagination?.next_cursor || "");
+
+  const nextCursor = String(
+    payload?.data?.cursor ||
+    payload?.data?.page?.nextCursor ||
+    payload?.data?.page?.next_cursor ||
+    payload?.nextCursor ||
+    payload?.next_cursor ||
+    payload?.pagination?.next_cursor ||
+    payload?.pagination?.cursor ||
+    ""
+  );
   return { clips: clips.slice(0, limit), nextCursor };
 }
 async function resolveKickClipPlayback(clipId: string) {
