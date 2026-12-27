@@ -134,12 +134,15 @@ test("static Russian interface copy has English translations", () => {
 });
 
 test("dynamic Russian messages have translation patterns", () => {
-  for (const requiredPattern of [
-    String.raw\`[/^Не удалось сохранить мультистрим в Supabase: (.+)$/\`,
-    String.raw\`[/^Удалить канал «(.+)» из твоего списка\\?$/\`,
-    String.raw\`[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/\`,
-    String.raw\`[/^Загрузка завершена: (.+)$/\`
-  ]) assert.ok(translations.includes(requiredPattern), "missing translation pattern: " + requiredPattern);
+  const requiredPatterns = [
+    "[/^Не удалось сохранить мультистрим в Supabase: (.+)$/",
+    "[/^Удалить канал «(.+)» из твоего списка\\?$/",
+    "[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/",
+    "[/^Загрузка завершена: (.+)$/"
+  ];
+  for (const requiredPattern of requiredPatterns) {
+    assert.ok(translations.includes(requiredPattern), "missing translation pattern: " + requiredPattern);
+  }
 });
 
 test("stream duration polling exists only while duration elements are rendered", () => {
