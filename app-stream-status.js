@@ -138,6 +138,10 @@ async function checkStreamDetails() {
       const detail = result.details?.[channel.platform + ":" + slug];
       if (detail && typeof detail === "object") {
         channelDetails.set(channel.url, detail);
+        if (channel.platform === "Twitch" && typeof detail.profilePicture === "string" &&
+            detail.profilePicture.startsWith("https://")) {
+          channelAvatars.set(channel.url, detail.profilePicture);
+        }
         if (typeof detail.isLive === "boolean") {
           channelStatuses.set(String(channel.id), detail.isLive ? "online" : "offline");
         }
@@ -145,6 +149,7 @@ async function checkStreamDetails() {
         // A partial upstream failure must not erase the last successfully loaded metadata.
       }
     }
+    persistChannelAvatarCache();
     persistStreamDataCache();
     render();
     renderClipsPanel();
