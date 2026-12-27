@@ -504,7 +504,6 @@ function render() {
   renderMultiStream();
   document.getElementById("emptyTitle").textContent = channels.length && !visible.length ? "Ничего не найдено" : "Здесь пока пусто";
   document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
-  const loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
   document.getElementById("bulkDeleteGroup").classList.toggle("hidden", !loggedIn);
   document.getElementById("bulkDeleteToggle").classList.toggle("active", deleteSelectionMode);
