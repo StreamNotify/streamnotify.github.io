@@ -88,7 +88,7 @@
   let language = "en";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    language = saved === "ru" ? ;
+    language = saved === "ru" ? "ru" : "en";
   } catch {}
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
@@ -173,7 +173,7 @@
     if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Переключить на английский"); }
   }
   function setLanguage(next) {
-    language = next === "ru" ? ;
+    language = next === "ru" ? "ru" : "en";
     try { localStorage.setItem(STORAGE_KEY, language); } catch {}
     scan(document);
     document.dispatchEvent(new CustomEvent("streamhub:languagechange", { detail: { language } }));
