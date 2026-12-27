@@ -276,10 +276,23 @@ function updateStreamDurations() {
   });
 }
 
+function syncAuthLayout() {
+  let loggedIn = false;
+  try {
+    loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
+  } catch (error) {
+    console.error("Could not read the Kick session:", error);
+  }
+  for (const element of [document.documentElement, document.body]) {
+    if (!element) continue;
+    element.classList.toggle("logged-in", loggedIn);
+    element.classList.toggle("logged-out", !loggedIn);
+  }
+  return loggedIn;
+}
+
 function render() {
-  const loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
-  document.body.classList.toggle("logged-in", loggedIn);
-  document.body.classList.toggle("logged-out", !loggedIn);
+  const loggedIn = syncAuthLayout();
   const query = searchInput.value.trim().toLocaleLowerCase("ru");
   const visible = channels.filter(channel =>
     (activePlatform === "all" || channel.platform === activePlatform) &&
@@ -1584,7 +1597,8 @@ async function sha256Base64Url(value) {
   return base64Url(new Uint8Array(digest));
 }
 function renderKickProfile() {
-  const profile = localStorage.getItem(KICK_SESSION_KEY) ? kickProfileData : null;
+  const loggedIn = syncAuthLayout();
+  const profile = loggedIn ? kickProfileData : null;
   kickLoginButton.classList.toggle("hidden", !!profile);
   kickLogoutButton.classList.toggle("hidden", !profile);
   kickProfile.classList.toggle("hidden", !profile);
