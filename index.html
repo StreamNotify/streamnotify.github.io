@@ -53,9 +53,9 @@
 
       <nav class="view-tabs" aria-label="Режим просмотра">
         <div class="view-tab-buttons">
-          <button class="view-tab active" data-view="list" type="button">Стримеры</button>
-          <button class="view-tab" data-view="multi" type="button">Мультистрим</button>
-          <button class="view-tab" data-view="clips" type="button">Клипы</button>
+          <button class="view-tab active" data-view="list" type="button" aria-pressed="true">Стримеры</button>
+          <button class="view-tab" data-view="multi" type="button" aria-pressed="false">Мультистрим</button>
+          <button class="view-tab" data-view="clips" type="button" aria-pressed="false">Клипы</button>
         </div>
         <section class="stats" aria-label="Статистика">
           <div class="stat"><span class="stat-value" id="totalCount">0</span><span class="stat-label">СТРИМЕРОВ</span></div>
@@ -82,10 +82,10 @@
 
         <div class="toolbar">
           <div class="eyebrow">ТВОЯ ЛЕНТА</div>
-          <div class="filters" id="filters" aria-label="Фильтр по платформе">
-            <button class="filter active" data-platform="all">Все</button>
-            <button class="filter" data-platform="Twitch">Twitch</button>
-            <button class="filter" data-platform="Kick">Kick</button>
+          <div class="filters" id="filters" role="group" aria-label="Фильтр по платформе">
+            <button class="filter active" type="button" data-platform="all" aria-pressed="true">Все</button>
+            <button class="filter" type="button" data-platform="Twitch" aria-pressed="false">Twitch</button>
+            <button class="filter" type="button" data-platform="Kick" aria-pressed="false">Kick</button>
           </div>
         </div>
 
@@ -135,7 +135,7 @@
                 </div>
               </div>
             </div>
-            <div class="clips-meta" id="clipsMeta">Выбери стримера и нажми «Найти клипы».</div>
+            <div class="clips-meta" id="clipsMeta" role="status" aria-live="polite" aria-atomic="true">Выбери стримера и нажми «Найти клипы».</div>
             <div class="clips-grid" id="clipsGrid"></div>
             <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 20 клипов</button></div>
             <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени фильтры или выбери другого стримера.</p></div>
@@ -147,9 +147,9 @@
     <footer><span class="footer-brand"><span class="footer-word">stream</span><span class="footer-hub">hub</span></span><span>Единая лента стримеров</span></footer>
   </div>
 
-  <dialog id="addDialog" class="modal">
+  <dialog id="addDialog" class="modal" aria-labelledby="addDialogTitle">
     <form id="addForm" method="dialog">
-      <div class="modal-head"><div><div class="eyebrow">НОВЫЙ КАНАЛ</div><h2>Добавить стримера</h2></div><button class="icon-button" id="closeDialog" type="button" aria-label="Закрыть">×</button></div>
+      <div class="modal-head"><div><div class="eyebrow">НОВЫЙ КАНАЛ</div><h2 id="addDialogTitle">Добавить стримера</h2></div><button class="icon-button" id="closeDialog" type="button" aria-label="Закрыть">×</button></div>
       <label class="field-label" for="streamerUrl">Ссылка на канал</label>
       <input class="field" id="streamerUrl" name="url" type="url" placeholder="https://…" required>
       <div class="modal-actions"><button class="button button-quiet" id="cancelDialog" type="button">Отмена</button><button class="button button-primary" type="submit">Сохранить канал</button></div>
