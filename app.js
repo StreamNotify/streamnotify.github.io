@@ -488,10 +488,10 @@ function render() {
     const id = String(channel.id);
     const details = channelDetails.get(channel.url);
     const currentStatus = channelStatuses.get(id);
-    const displayedStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
+    const signatureStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
     const renderSignature = JSON.stringify([
       channel.name, channel.url, channel.platform, details || null,
-      displayedStatus || null, channelOfflineTimes.get(id) || null,
+      signatureStatus || null, channelOfflineTimes.get(id) || null,
       channelAvatars.get(channel.url) || null, multiStreamIds.includes(id),
       loggedIn, deleteSelectionMode, selectedDeleteIds.has(id),
       notificationPreferences.get(id) || null, activeLocale()
