@@ -67,11 +67,13 @@ function getKickSlug(url: string) {
     return parts.length === 1 && /^[a-zA-Z0-9_.-]{1,60}$/.test(parts[0]) ? parts[0].toLowerCase() : null;
   } catch { return null; }
 }
-async function fetchTwitchClips(login: string, period: string, limit: number, cursor: string) {
+async function fetchTwitchClips(login: string, period: string, limit: number, cursor: string, sort: string) {
   const after = cursor ? `, after: "${cursor.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"` : "";
+  const allowedSorts = ["VIEWS_DESC", "VIEWS_ASC", "TRENDING", "CREATED_AT_DESC", "CREATED_AT_ASC"];
+  const twitchSort = allowedSorts.includes(sort) ? sort : "VIEWS_DESC";
   const query = `query {
     user(login: "${login}") {
-      clips(first: ${limit}${after}, criteria: { period: ${period}, sort: VIEWS_DESC }) {
+      clips(first: ${limit}${after}, criteria: { period: ${period}, sort: ${twitchSort} }) {
         pageInfo { hasNextPage }
         edges {
           cursor
@@ -242,7 +244,8 @@ Deno.serve(async (req: Request) => {
     const twitchPeriod = PERIODS[periodKey];
     if (!twitchPeriod) return json({ error: "Некорректный период поиска." }, 400);
     const requestedSort = String(body.sort || "views");
-    if (!["views", "date"].includes(requestedSort)) return json({ error: "Некорректная сортировка клипов." }, 400);
+    const allowedTwitchSorts = ["VIEWS_DESC", "VIEWS_ASC", "TRENDING", "CREATED_AT_DESC", "CREATED_AT_ASC"];
+    if (!["views", "date", ...allowedTwitchSorts].includes(requestedSort)) return json({ error: "Некорректная сортировка клипов." }, 400);
     const limit = 100;
     const cursor = typeof body.cursor === "string" ? body.cursor.slice(0, 2048) : "";
     const owned = await db("channels?select=id,name,url,platform&id=in.(" +
@@ -250,7 +253,7 @@ Deno.serve(async (req: Request) => {
     if (!Array.isArray(owned) || owned.length !== ids.length ||
         owned.some((channel: any) =>
           !["Twitch", "Kick"].includes(channel.platform) ||
-          (channel.platform === "Twitch" ? (!getTwitchLogin(channel.url) || requestedSort !== "views") : !getKickSlug(channel.url)))) {
+          (channel.platform === "Twitch" ? (!getTwitchLogin(channel.url) || !allowedTwitchSorts.includes(requestedSort)) : (!getKickSlug(channel.url) || !["views", "date"].includes(requestedSort))))) {
       return json({ error: "В списке есть чужой, удалённый или некорректный канал." }, 403);
     }
     const clips: any[] = [];
