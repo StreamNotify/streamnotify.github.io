@@ -147,10 +147,14 @@ test("dynamic Russian messages have translation patterns", () => {
 });
 
 test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
-  assert.match(app, /const existingCards = new Map\(/);
-  assert.match(app, /card\.dataset\.renderSignature = renderSignature/);
-  assert.match(app, /grid\.insertBefore\(card, current\)/);
-  assert.doesNotMatch(app, /grid\.replaceChildren\(\)/);
+  const renderStart = app.indexOf("function render() {");
+  const renderEnd = app.indexOf("function setActiveView", renderStart);
+  assert.ok(renderStart >= 0 && renderEnd > renderStart, "streamer render function must be present");
+  const renderFunction = app.slice(renderStart, renderEnd);
+  assert.match(renderFunction, /const existingCards = new Map\(/);
+  assert.match(renderFunction, /card\.dataset\.renderSignature = renderSignature/);
+  assert.match(renderFunction, /grid\.insertBefore\(card, current\)/);
+  assert.doesNotMatch(renderFunction, /grid\.replaceChildren\(\)/);
 });
 
 test("stream duration polling exists only while duration elements are rendered", () => {
