@@ -1,0 +1,178 @@
+(() => {
+  const STORAGE_KEY = "streamhub.language.v1";
+  const translations = {
+    "Включить уведомления":"Enable notifications","Войти через Kick":"Log in with Kick","Выйти":"Log out",
+    "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
+    "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
+    "Режим просмотра":"View mode","Стримеры":"Streamers","Мультистрим":"Multistream","Клипы":"Clips","Статистика":"Statistics",
+    "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…",
+    "Добавить стримера":"Add streamer","Выбрать стримеров для удаления":"Select streamers to remove",
+    "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
+    "ТВОЯ ЛЕНТА":"YOUR FEED","Фильтр по платформе":"Filter by platform","Все":"All","Здесь пока пусто":"Nothing here yet",
+    "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
+    "Добавить канал":"Add channel","СМОТРИ НЕСКОЛЬКО ЭФИРОВ":"WATCH MULTIPLE STREAMS","Мультистрим пока пуст":"Your multistream is empty",
+    "Нажми «+» на карточках стримеров, чтобы добавить их сюда.":"Click “+” on streamer cards to add them here.",
+    "Выбрать стримеров":"Choose streamers","TWITCH + KICK CLIPS":"TWITCH + KICK CLIPS",
+    "Выберите одного стримера":"Select one streamer","Период":"Period","Загрузить клипы":"Load clips",
+    "Поиск по описанию":"Search descriptions","Например, лучший момент…":"e.g. best moment…","Просмотры":"Views",
+    "От":"Min","До":"Max","Выбери стримера и нажми «Найти клипы».":"Select a streamer and click “Find clips”.",
+    "Показать ещё 20 клипов":"Show 20 more clips","Клипы не найдены":"No clips found",
+    "Измени фильтры или выбери другого стримера.":"Change the filters or choose another streamer.",
+    "Единая лента стримеров":"One feed for all your streamers","НОВЫЙ КАНАЛ":"NEW CHANNEL",
+    "Ссылка на канал":"Channel URL","Отмена":"Cancel","Сохранить канал":"Save channel","Закрыть":"Close",
+    "Войти через Kick":"Log in with Kick","Включить уведомления":"Enable notifications","Push не поддерживается":"Push is not supported",
+    "Здесь пока пусто":"Nothing here yet","Клипы пока не загружены":"Clips haven't been loaded yet",
+    "Выбери одного стримера и нажми «Загрузить клипы».":"Select one streamer and click “Load clips”.",
+    "Поиск клипов":"Clip search","За 24 часа":"Last 24 hours","За неделю":"Last week","За месяц":"Last month",
+    "За всё время":"All time","В эфире":"Live","Не в эфире":"Offline","Ошибка проверки":"Status check failed",
+    "Загружается...":"Loading...","Не проверяется":"Not monitored","Последний эфир закончился":"Last stream ended",
+    "Эфир начался":"Stream started","зрителей":"viewers","Открыть канал":"Open channel",
+    "Убрать из мультистрима":"Remove from multistream","Добавить в мультистрим":"Add to multistream",
+    "Настройки уведомлений":"Notification settings","Уведомления":"Notifications","Начало трансляции":"Stream goes live",
+    "Смена категории":"Category change","Ничего не найдено":"No results found",
+    "Попробуй изменить запрос или выбрать другую платформу.":"Try changing your search or choosing another platform.",
+    "Попробуй изменить поиск или минимальное количество просмотров.":"Try changing your search or minimum view count.",
+    "Выбери одного стримера и нажми «Загрузить клипы».":"Select one streamer and click “Load clips”.",
+    "Не удалось загрузить клипы":"Couldn't load clips","По этим фильтрам ничего нет":"No clips match these filters",
+    "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
+    "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform doesn't provide a compatible embedded player.",
+    "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications",
+    "Разреши уведомления в браузере":"Allow notifications in your browser","Уведомления включены":"Notifications enabled",
+    "Уведомления выключены":"Notifications disabled","Сначала войди через Kick":"Log in with Kick first",
+    "Сначала войди через Kick.":"Log in with Kick first.","Сессия Kick истекла. Войди снова.":"Your Kick session has expired. Please log in again.",
+    "Ошибка запроса":"Request failed","Не удалось сохранить Push-подписку":"Couldn't save the push subscription",
+    "Подключение…":"Connecting…","Ошибка авторизации":"Authentication failed",
+    "Не удалось подтвердить авторизацию Kick. Попробуй войти ещё раз.":"Couldn't verify Kick authentication. Please try logging in again.",
+    "Режим выбора включён":"Selection mode enabled","Выключить режим выбора":"Turn off selection mode",
+    "Удалить выбранные":"Delete selected","Удалить канал":"Delete channel",
+    "Не удалось определить платформу или логин по этой ссылке.":"Couldn't identify the platform or username from this URL.",
+    "Этот канал уже добавлен.":"This channel has already been added.",
+    "Не удалось сохранить канал":"Couldn't save channel","Не удалось удалить канал":"Couldn't delete channel",
+    "Ошибка настроек уведомлений":"Notification settings error","Ошибка Push":"Push error",
+    "Не удалось сохранить настройку уведомлений":"Couldn't save notification settings",
+    "Войди через Kick, чтобы работать со своим списком.":"Log in with Kick to manage your list.",
+    "Не удалось сохранить мультистрим в Supabase":"Couldn't save multistream preferences",
+    "Не удалось получить видео клипа.":"Couldn't retrieve the clip video.",
+    "Kick вернул недопустимую ссылку на видео.":"Kick returned an invalid video URL.",
+    "Не удалось загрузить видеоплеер.":"Couldn't load the video player.",
+    "Браузер не поддерживает воспроизведение этого клипа.":"Your browser doesn't support playback of this clip.",
+    "Нажми Play ещё раз, чтобы начать воспроизведение.":"Press Play again to start playback.",
+    "Kick не смог передать видео. Попробуй открыть клип на платформе.":"Kick couldn't deliver the video. Try opening the clip on the platform.",
+    "Нажми Play, чтобы начать воспроизведение.":"Press Play to start playback.",
+    "Не удалось воспроизвести клип.":"Couldn't play the clip.",
+    "Клипы канала":"Clips from channel","загружаются":"are loading",
+    "Поиск клипов":"Clip search","Загрузка завершена":"Loading complete","достигнут лимит 1 000":"1,000 clip limit reached",
+    "показано":"shown","ошибок каналов":"channel errors","Ошибка поиска":"Search error",
+    "Выбери ровно одного стримера.":"Select exactly one streamer.",
+    "Не удалось получить клипы":"Couldn't retrieve clips","ошибка поиска":"search error",
+    "Twitch не вернул клипы ни в одном режиме сортировки.":"Twitch returned no clips in any sort order.",
+    "Достигнут лимит выгрузки: 1 000 клипов. Фильтры разблокированы.":"Upload limit reached: 1,000 clips. Filters are now available.",
+    "Пустой ответ":"Empty response","Удалить выбранные каналы":"Delete selected channels",
+    "Не удалось удалить":"Couldn't delete","Не удалось сохранить канал":"Couldn't save channel",
+    "Разреши уведомления в браузере":"Allow notifications in your browser","Войти через Kick":"Log in with Kick",
+    "Ошибка входа через Kick":"Kick login error","Не удалось начать вход":"Couldn't start login",
+    "Не удалось удалить канал":"Couldn't delete channel","Ошибка поиска":"Search error",
+    "Стрим":"Stream","Клип Kick":"Kick clip","Клип Twitch":"Twitch clip","Воспроизвести клип":"Play clip"
+  };
+  let language = "en";
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    language = saved === "ru" ? "ru" : "en";
+  } catch {}
+  const originalText = new WeakMap();
+  const originalAttrs = new WeakMap();
+  const translatedText = new WeakMap();
+  const translatedAttrs = new WeakMap();
+  const patterns = [
+    [/^●\s*([\d,.]+)\s+зрителей$/, "● $1 viewers"],
+    [/^Открыть канал (.+)$/, "Open channel $1"],
+    [/^Настройки уведомлений для (.+)$/, "Notification settings for $1"],
+    [/^Открыть клип Kick$/, "Open Kick clip"],
+    [/^Клип Kick: (.*)$/, "Kick clip: $1"],
+    [/^Клип Twitch: (.*)$/, "Twitch clip: $1"],
+    [/^Стрим (.+)$/, "Stream $1"],
+    [/^Эфир начался (.+)$/, "Stream started $1"],
+    [/^Последний эфир закончился (.+)$/, "Last stream ended $1"],
+    [/^Клипы канала (.+) загружаются$/, "Clips from $1 are loading"],
+    [/^Загрузка завершена: (.+)$/, "Loading complete: $1"],
+    [/^Ошибка поиска: (.+)$/, "Search error: $1"],
+    [/^Ошибка Push: (.+)$/, "Push error: $1"],
+    [/^Не удалось сохранить канал: (.+)$/, "Couldn't save channel: $1"],
+    [/^Не удалось удалить канал: (.+)$/, "Couldn't delete channel: $1"],
+    [/^Не удалось сохранить настройку уведомлений: (.+)$/, "Couldn't save notification settings: $1"],
+    [/^Ошибка входа через Kick: (.+)$/, "Kick login error: $1"],
+    [/^Не удалось начать вход: (.+)$/, "Couldn't start login: $1"],
+    [/^Удалить канал «(.+)» из твоего списка\?$/, "Remove “$1” from your list?"],
+    [/^Удалить выбранные каналы \(«(.+)»\)\?$/, "Delete selected channels (“$1”)?"],
+    [/^Удалить выбранные \((\d+)\)$/, "Delete selected ($1)"],
+    [/^Загрузка завершена: (.+) · показано: (.+)$/, "Loading complete: $1 · shown: $2"],
+    [/^Поиск клипов$/, "Clip search"]
+  ];
+  function translate(value) {
+    if (language === "ru") return value;
+    if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
+    for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
+    return value;
+  }
+  function applyText(node) {
+    const state = originalText.get(node);
+    const current = node.data;
+    const original = state && current === state.last ? state.original : current;
+    if (!state || current !== state.last) originalText.set(node, { original, last: current });
+    const next = translate(original);
+    node.data = next;
+    originalText.set(node, { original, last: next });
+  }
+  function applyAttribute(el, name) {
+    const current = el.getAttribute(name);
+    if (current == null) return;
+    let states = originalAttrs.get(el);
+    if (!states) { states = new Map(); originalAttrs.set(el, states); }
+    const state = states.get(name);
+    const original = state && current === state.last ? state.original : current;
+    const next = translate(original);
+    if (!state || current !== state.last) states.set(name, { original, last: current });
+    if (next !== current) el.setAttribute(name, next);
+    states.set(name, { original, last: next });
+  }
+  function scan(root) {
+    if (root.nodeType === Node.TEXT_NODE) { applyText(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE && root !== document) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) applyText(node);
+    const elements = root === document ? [document.documentElement, ...document.querySelectorAll("*")] : [root, ...root.querySelectorAll("*")];
+    for (const el of elements) {
+      for (const attr of ["placeholder","title","aria-label","aria-description","alt","content"]) if (el.hasAttribute?.(attr)) applyAttribute(el, attr);
+    }
+    if (root === document) {
+      document.title = translate("StreamHub — All Your Streamers in One Place");
+      document.documentElement.lang = language;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.content = language === "en" ? "StreamHub — all your favorite streamers in one place." : "StreamHub — единый список стримеров с разных платформ.";
+    }
+    const button = document.getElementById("languageSwitch");
+    if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Switch to English"); }
+  }
+  function setLanguage(next) {
+    language = next === "ru" ? "ru" : "en";
+    try { localStorage.setItem(STORAGE_KEY, language); } catch {}
+    scan(document);
+    document.dispatchEvent(new CustomEvent("streamhub:languagechange", { detail: { language } }));
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === "characterData") applyText(record.target);
+      else if (record.type === "attributes") applyAttribute(record.target, record.attributeName);
+      else for (const node of record.addedNodes) scan(node);
+    }
+  });
+  scan(document);
+  observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder","title","aria-label","aria-description","alt","content"] });
+  document.getElementById("languageSwitch")?.addEventListener("click", () => setLanguage(language === "en" ? "ru" : "en"));
+  window.StreamHubI18n = { get language() { return language; }, setLanguage, t: translate };
+  const nativeAlert = window.alert.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  window.alert = message => nativeAlert(translate(String(message)));
+  window.confirm = message => nativeConfirm(translate(String(message)));
+})();
