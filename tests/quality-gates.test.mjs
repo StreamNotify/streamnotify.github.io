@@ -2,13 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [tokens, styles, clips, app, translations] = await Promise.all([
+const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
   readFile(new URL("../styles.css", import.meta.url), "utf8"),
   readFile(new URL("../clips.css", import.meta.url), "utf8"),
-  readFile(new URL("../app.js", import.meta.url), "utf8"),
+  ...[
+    readFile(new URL("../app.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-multistream.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-views.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-kick-auth.js", import.meta.url), "utf8")
+  ],
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
+const translations = appAndTranslations.pop();
+const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
   const definitions = [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
