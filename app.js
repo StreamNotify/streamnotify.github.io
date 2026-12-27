@@ -9,6 +9,7 @@ let clipsErrorMessage = "";
 let clipsErrorCount = 0;
 let clipsProgressMessage = "";
 let clipsDisplayLimit = 100;
+let clipsMinViewsValue = null;
 let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -675,13 +676,26 @@ function renderClipsResults() {
   const empty = document.getElementById("clipsEmpty");
   if (!grid || !empty) return;
   const query = document.getElementById("clipsQuery").value.trim().toLocaleLowerCase("ru");
-  const minViews = Math.max(0, Number(document.getElementById("clipsMinViews").value) || 0);
+  const minViewsInput = document.getElementById("clipsMinViews");
+  const minViewsLabel = document.getElementById("clipsMinViewsLabel");
+  const clipViewCounts = clipsData.map(clip => Math.max(0, Number(clip.viewCount) || 0));
+  const minAvailableViews = clipViewCounts.length ? Math.min(...clipViewCounts) : 0;
+  const maxAvailableViews = clipViewCounts.length ? Math.max(...clipViewCounts) : 0;
+  if (clipsMinViewsValue === null || clipsMinViewsValue < minAvailableViews) clipsMinViewsValue = minAvailableViews;
+  clipsMinViewsValue = Math.min(maxAvailableViews, Math.max(minAvailableViews, clipsMinViewsValue));
+  minViewsInput.min = String(minAvailableViews);
+  minViewsInput.max = String(maxAvailableViews);
+  minViewsInput.step = "1";
+  minViewsInput.value = String(clipsMinViewsValue);
+  if (minViewsLabel) minViewsLabel.textContent = "Мин. просмотров: " + clipsMinViewsValue.toLocaleString("ru-RU");
+  const minViews = clipsMinViewsValue;
   const sort = document.getElementById("clipsSort").value;
   const period = document.getElementById("clipsPeriod").value;
-  for (const id of ["clipsPeriod", "clipsSort", "clipsQuery", "clipsMinViews"]) {
+  for (const id of ["clipsPeriod", "clipsSort", "clipsQuery"]) {
     const filter = document.getElementById(id);
     if (filter) filter.disabled = clipsLoading;
   }
+  minViewsInput.disabled = clipsLoading || clipsData.length === 0;
   const now = Date.now();
   const periodMs = period === "last_day" ? 24 * 60 * 60 * 1000
     : period === "last_week" ? 7 * 24 * 60 * 60 * 1000
@@ -886,6 +900,7 @@ async function searchStreamerClips() {
   clipsErrorCount = 0;
   clipsProgressMessage = "";
   clipsDisplayLimit = 100;
+  clipsMinViewsValue = null;
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
@@ -991,7 +1006,10 @@ document.getElementById("clipsClearAll").addEventListener("click", () => {
   renderClipsPanel();
 });
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
-document.getElementById("clipsMinViews").addEventListener("input", renderClipsResults);
+document.getElementById("clipsMinViews").addEventListener("input", event => {
+  clipsMinViewsValue = Number(event.target.value) || 0;
+  renderClipsResults();
+});
 document.getElementById("clipsSort").addEventListener("change", renderClipsResults);
 document.getElementById("clipsPeriod").addEventListener("change", renderClipsResults);
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
