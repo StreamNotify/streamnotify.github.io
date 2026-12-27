@@ -306,8 +306,7 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
   width:min(190px,100%);
   margin:0;
 }
-@media(max-width:650px){
-}
+
 
 .clips-heading{justify-content:space-between;gap:16px}
 #clipsSearchButton:disabled{
@@ -332,21 +331,9 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 
 /* Keep the clip loading action directly to the right of the Period field. */
 .clips-heading{justify-content:flex-start}
-  display:flex;
-  align-items:flex-end;
-  justify-content:flex-start;
-  min-width:0;
-  align-self:end;
-  min-height:38px;
-}
-  min-width:170px;
-  min-height:38px;
-  white-space:nowrap;
-}
-  width:min(190px,100%);
-  margin:0;
-}
 @media(max-width:650px){
+  .clips-filter-search-action{width:100%}
+  .clips-filter-search-action .button{width:100%;min-width:0}
 }
 
 /* Keep the live dot separate from the nickname and let its pulse remain visible. */
