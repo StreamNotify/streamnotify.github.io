@@ -154,6 +154,11 @@ try {
 
   assert.deepEqual(workspaceErrors, [], "authenticated workspace must not throw runtime errors");
 
+  await workspace.locator("#kickLogoutButton").click();
+  assert.equal(await workspace.locator("#kickLoginButton").isVisible(), true);
+  assert.equal(await workspace.locator("#addButton").isVisible(), false);
+  assert.equal(await workspace.evaluate(() => localStorage.getItem("streamhub.kick.session.v1")), null);
+
 
   const auditChrome = await chromeLauncher.launch({
     chromePath: chromium.executablePath(),
