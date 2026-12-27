@@ -119,7 +119,7 @@
     [/^Загрузка завершена: (.+) · показано: (.+)$/, "Loading complete: $1 · shown: $2"],
     [/^От (.+)$/, "Min $1"],
     [/^До (.+)$/, "Max $1"],
-    [/^Не удалось загрузить видео Kick \\(ошибка (.+)\\)\\.$/, "Could not load Kick video (error $1)."],
+    [/^Не удалось загрузить видео Kick \(ошибка (.+)\)\.$/, "Could not load Kick video (error $1)."],
     [/^Поиск клипов$/, "Clip search"]
   ];
   function translate(value) {
