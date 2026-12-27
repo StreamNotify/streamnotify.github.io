@@ -184,7 +184,7 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
       durationSeconds: Number(clip.duration ?? clip.duration_seconds ?? clip.durationSeconds) || 0,
       url: clipUrl,
       thumbnailUrl: clip.thumbnail_url || clip.thumbnail || clip.thumbnailUrl || null,
-      videoUrl: clip.video_url || clip.clip_url || null,
+      videoUrl: clip.playback_url || clip.playbackUrl || clip.video_url || clip.videoUrl || clip.clip_url || null,
       game: clip.category?.name || clip.category_name || null,
       broadcaster: { displayName: String(clip.channel?.user?.username || clip.channel?.username || slug), login: slug },
       platform: "Kick",
@@ -209,7 +209,7 @@ async function resolveKickClipPlayback(clipId: string) {
   let payload: any;
   try { payload = body ? JSON.parse(body) : null; } catch { throw new Error("Kick вернул некорректные данные клипа."); }
   const clip = payload?.clip || payload?.data?.clip || payload?.data || payload;
-  const playbackUrl = clip?.playback_url || clip?.clip_url || clip?.video_url;
+  const playbackUrl = clip?.playback_url || clip?.playbackUrl || clip?.clip_url || clip?.video_url || clip?.videoUrl;
   if (typeof playbackUrl !== "string" || !/^https:\/\//i.test(playbackUrl)) {
     throw new Error("Kick не предоставил ссылку на воспроизведение.");
   }
