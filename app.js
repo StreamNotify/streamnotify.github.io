@@ -568,18 +568,15 @@ function render() {
     avatarImage.fetchPriority = "high";
     avatarImage.decoding = "async";
     const avatarUrl = channelAvatars.get(channel.url);
+    const desiredAvatarUrl = typeof avatarUrl === "string" && avatarUrl.startsWith("https://") ? avatarUrl : null;
     const previousAvatar = existing?.querySelector(".avatar");
     const previousAvatarImage = previousAvatar?.querySelector(".avatar-image");
-    const nextAvatarUrl = avatarImage.getAttribute("src");
-    const previousAvatarUrl = previousAvatarImage?.getAttribute("src");
-    if (previousAvatar && (
-      (!previousAvatarImage && !nextAvatarUrl) ||
-      (previousAvatarImage && previousAvatarUrl === nextAvatarUrl)
-    )) avatar = previousAvatar;
+    const previousAvatarUrl = previousAvatarImage?.getAttribute("src") || null;
+    if (previousAvatar && previousAvatarUrl === desiredAvatarUrl) avatar = previousAvatar;
     // Never show unavatar's generic face or a platform glyph while the real profile
     // picture is still resolving. Render an image only when we have the real URL.
-    if (avatar !== previousAvatar && typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
-      avatarImage.src = avatarUrl;
+    if (avatar !== previousAvatar && desiredAvatarUrl) {
+      avatarImage.src = desiredAvatarUrl;
       avatarImage.onerror = () => {
         avatarImage.remove();
         channelAvatars.delete(channel.url);

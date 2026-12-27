@@ -300,7 +300,8 @@ test("streamer cards update in place and preserve unchanged avatar image nodes",
   const renderFunction = coreApp.slice(renderStart);
   assert.ok(renderFunction.includes('const card = existing || document.createElement("article")'));
   assert.ok(renderFunction.includes('const previousAvatar = existing?.querySelector(".avatar")'));
-  assert.ok(renderFunction.includes("previousAvatarUrl === nextAvatarUrl"));
+  assert.ok(renderFunction.includes("previousAvatarUrl === desiredAvatarUrl"));
+  assert.ok(renderFunction.includes("const desiredAvatarUrl = typeof avatarUrl === \"string\""));
   assert.ok(renderFunction.includes("card.replaceChildren(avatar, info, statusWrap, actions)"));
   assert.ok(renderFunction.includes("if (!existing) {"));
   assert.ok(!renderFunction.includes("existing.remove()"));
