@@ -681,7 +681,7 @@ function renderClipsResults() {
   const clipViewCounts = clipsData.map(clip => Math.max(0, Number(clip.viewCount) || 0));
   const minAvailableViews = clipViewCounts.length ? Math.min(...clipViewCounts) : 0;
   const maxAvailableViews = clipViewCounts.length ? Math.max(...clipViewCounts) : 0;
-  if (clipsMinViewsValue === null || clipsMinViewsValue < minAvailableViews) clipsMinViewsValue = minAvailableViews;
+  if (clipsLoading || clipsMinViewsValue === null || clipsMinViewsValue < minAvailableViews) clipsMinViewsValue = minAvailableViews;
   clipsMinViewsValue = Math.min(maxAvailableViews, Math.max(minAvailableViews, clipsMinViewsValue));
   minViewsInput.min = String(minAvailableViews);
   minViewsInput.max = String(maxAvailableViews);
