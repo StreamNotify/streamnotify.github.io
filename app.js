@@ -8,7 +8,7 @@ let clipsLoading = false;
 let clipsErrorMessage = "";
 let clipsErrorCount = 0;
 let clipsProgressMessage = "";
-let clipsDisplayLimit = 100;
+let clipsDisplayLimit = 20;
 let clipsMinViewsValue = null;
 let clipsMaxViewsValue = null;
 let clipsHasLoaded = false;
@@ -703,7 +703,7 @@ function renderClipsPanel() {
       clipsErrorMessage = "";
       clipsMinViewsValue = null;
       clipsMaxViewsValue = null;
-      clipsDisplayLimit = 100;
+      clipsDisplayLimit = 20;
       const query = document.getElementById("clipsQuery");
       if (query) query.value = "";
       renderClipsPanel();
@@ -1012,7 +1012,7 @@ async function searchStreamerClips() {
   clipsErrorMessage = "";
   clipsErrorCount = 0;
   clipsProgressMessage = "";
-  clipsDisplayLimit = 100;
+  clipsDisplayLimit = 20;
   clipsMinViewsValue = null;
   clipsMaxViewsValue = null;
   clipsData = [];
@@ -1136,7 +1136,7 @@ document.getElementById("clipsMaxViewsNumber").addEventListener("change", event 
   renderClipsResults();
 });
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
-  clipsDisplayLimit += 100;
+  clipsDisplayLimit += 20;
   renderClipsResults();
 });
 
