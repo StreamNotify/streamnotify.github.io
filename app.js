@@ -769,7 +769,7 @@ function renderClipsResults() {
   const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip =>
     (Number(clip.viewCount) || 0) >= minViews &&
     (Number(clip.viewCount) || 0) <= maxViews &&
-    (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
+    (!query || [clip.title, clip.description, clip.game].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query))
   );
   const displayed = visible.slice(0, clipsDisplayLimit);
   grid.replaceChildren();
@@ -1015,7 +1015,7 @@ async function searchStreamerClips() {
   try {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-    // Период и сортировка передаются платформе; поиск по названию и минимум просмотров остаются локальными.
+    // Период передаётся платформе; сортировка всегда по просмотрам. Текст и диапазон просмотров фильтруются локально.
     const selectedPeriod = document.getElementById("clipsPeriod").value;
     const selectedSort = channel.platform === "Kick" ? "views" : "VIEWS_DESC";
     const sortModes = [selectedSort];
