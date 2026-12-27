@@ -519,7 +519,10 @@ function render() {
     const avatarImage = document.createElement("img");
     avatarImage.className = "avatar-image";
     avatarImage.alt = "";
-    avatarImage.loading = "lazy";
+    // The streamer directory is small; eager loading avoids lazy-load placeholders on every F5.
+    avatarImage.loading = "eager";
+    avatarImage.fetchPriority = "high";
+    avatarImage.decoding = "async";
     const avatarSlug = channel.name.trim();
     const provider = channel.platform.toLowerCase();
     avatarImage.src = channelAvatars.get(channel.url) || ("https://unavatar.io/" + provider + "/" + encodeURIComponent(avatarSlug));
