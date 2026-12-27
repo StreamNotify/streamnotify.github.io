@@ -91,12 +91,6 @@
       <section class="clips-section hidden" id="clipsSection">
         <div class="section-heading clips-heading">
           <div><div class="eyebrow">TWITCH + KICK CLIPS</div></div>
-          <div class="clips-heading-action">
-            <button class="button button-primary" id="clipsSearchButton" type="button" disabled>Загрузить клипы</button>
-            <div class="clips-progress-panel hidden" id="clipsProgressPanel" role="progressbar" aria-label="Загрузка клипов" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div class="clips-progress-track"><div class="clips-progress-fill" id="clipsProgressFill"></div></div>
-            </div>
-          </div>
         </div>
         <div class="clips-layout">
           <aside class="clips-sidebar">
@@ -106,6 +100,12 @@
           <div class="clips-main">
             <div class="clips-filters">
               <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod" disabled></select></label>
+              <div class="clips-filter-search-action">
+                <button class="button button-primary" id="clipsSearchButton" type="button" disabled>Загрузить клипы</button>
+                <div class="clips-progress-panel hidden" id="clipsProgressPanel" role="progressbar" aria-label="Загрузка клипов" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="clips-progress-track"><div class="clips-progress-fill" id="clipsProgressFill"></div></div>
+                </div>
+              </div>
               <label class="clips-filter-field clips-title-filter"><span>Поиск по описанию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off" disabled></label>
               <div class="clips-filter-field clips-min-filter clips-range-filter">
                 <div class="clips-range-labels"><span>Просмотры</span></div>
