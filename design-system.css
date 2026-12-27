@@ -58,10 +58,15 @@
   --sh-success: #168642;
   --sh-danger-soft: #fff5f5;
   --sh-danger-border: #f0d7da;
+  --sh-warning-soft: color-mix(in srgb, var(--sh-warning) 12%, var(--sh-surface));
+  --sh-warning-border: color-mix(in srgb, var(--sh-warning) 35%, var(--sh-border));
+  --sh-success-soft: var(--sh-accent-soft);
+  --sh-success-border: var(--sh-accent-border);
 
   /* Platform identity colors: never use as general interface accents */
   --sh-platform-twitch: #7650bd;
   --sh-platform-kick: #159b45;
+  --sh-platform-kick-mark: #53fc18;
 
   /* Compatibility aliases used by existing components */
   --sh-white: var(--sh-surface);
