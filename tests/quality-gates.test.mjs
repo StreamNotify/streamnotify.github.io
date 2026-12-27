@@ -174,3 +174,9 @@ test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(index, /data-view="list"[^>]*aria-pressed="true"/);
   assert.match(index, /data-platform="all"[^>]*aria-pressed="true"/);
 });
+
+
+test("notification icon remains accessible when its mobile text label is hidden", () => {
+  assert.match(index, /id="notificationsButton"[^>]*aria-label="Включить уведомления"/);
+  assert.match(styles, /@media\(max-width:470px\)\s*\{\s*#notificationsLabel\{display:none\}\s*\}/);
+});
