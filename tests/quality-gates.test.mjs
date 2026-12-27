@@ -163,6 +163,11 @@ test("authenticated workspace is revealed only after initial data hydration", ()
   assert.match(app, /document\.documentElement\.classList\.remove\("workspace-hydrating"\)/);
 });
 
+test("streamer avatars are eagerly requested instead of waiting for lazy loading", () => {
+  assert.match(app, /avatarImage\.loading = "eager"/);
+  assert.match(app, /avatarImage\.fetchPriority = "high"/);
+});
+
 test("clip channel controls and results preserve unchanged DOM during status refreshes", () => {
   assert.match(app, /option\.dataset\.renderSignature = signature/);
   assert.match(app, /list\.insertBefore\(option, current\)/);
