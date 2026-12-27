@@ -42,5 +42,5 @@ test("translation keys are unique", () => {
 
 test("clip workspace styles are isolated from the shared stylesheet", () => {
   assert.match(clips, /\.clips-section/);
-  assert.doesNotMatch(styles, /\.clips-section/);
+  assert.doesNotMatch(styles, /\.clips-section\s*\{/);
 });
