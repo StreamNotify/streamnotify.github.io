@@ -109,22 +109,24 @@
               <div class="clips-filters clips-results-filters">
                 <label class="clips-filter-field clips-title-filter"><span>Поиск по описанию</span><input id="clipsQuery" type="search" placeholder="Поиск по описанию клипа…" autocomplete="off" disabled></label>
                 <div class="clips-filter-field clips-min-filter clips-range-filter">
-              <div class="clips-range-labels"><span>Просмотры</span></div>
-              <div class="clips-range-control">
-                <div class="clips-range-track" id="clipsViewsRangeTrack"></div>
-                <input id="clipsMinViews" class="clips-range-input clips-range-min" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Минимум просмотров">
-                <input id="clipsMaxViews" class="clips-range-input clips-range-max" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Максимум просмотров">
+                  <div class="clips-range-labels"><span>Просмотры</span></div>
+                  <div class="clips-range-control">
+                    <div class="clips-range-track" id="clipsViewsRangeTrack"></div>
+                    <input id="clipsMinViews" class="clips-range-input clips-range-min" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Минимум просмотров">
+                    <input id="clipsMaxViews" class="clips-range-input clips-range-max" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Максимум просмотров">
+                  </div>
+                  <div class="clips-range-numbers">
+                    <label><span>От</span><input id="clipsMinViewsNumber" type="number" min="0" value="0" disabled aria-label="Минимум просмотров"></label>
+                    <label><span>До</span><input id="clipsMaxViewsNumber" type="number" min="0" value="0" disabled aria-label="Максимум просмотров"></label>
+                  </div>
+                </div>
               </div>
-              <div class="clips-range-numbers">
-                <label><span>От</span><input id="clipsMinViewsNumber" type="number" min="0" value="0" disabled aria-label="Минимум просмотров"></label>
-                <label><span>До</span><input id="clipsMaxViewsNumber" type="number" min="0" value="0" disabled aria-label="Максимум просмотров"></label>
-              </div>
+              <div class="clips-meta" id="clipsMeta">Клипы появятся здесь после загрузки.</div>
+              <div class="clips-grid" id="clipsGrid"></div>
+              <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
+              <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени локальные фильтры.</p></div>
             </div>
           </div>
-          <div class="clips-meta" id="clipsMeta">Клипы загружены.</div>
-          <div class="clips-grid" id="clipsGrid"></div>
-          <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
-          <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени локальные фильтры.</p></div>
         </div>
       </section>
     </main>
