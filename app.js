@@ -1,6 +1,10 @@
 const SUPABASE_URL = "https://srzyvxhmdrobxaeesgna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f8kiErzZozUhnKy1Ml_emw_BGKeE5uf";
 const platforms = ["Twitch", "Kick"];
+try {
+  localStorage.removeItem("streamhub.stream-data.v1");
+  localStorage.removeItem("streamhub.channel-avatars.v1");
+} catch {}
 const activeLocale = () => window.StreamHubI18n?.language === "ru" ? "ru-RU" : "en-US";
 let channels = [];
 let clipsSelectedChannelIds = new Set();
