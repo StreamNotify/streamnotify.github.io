@@ -231,9 +231,10 @@ function renderClipsResults() {
     (Number(clip.viewCount) || 0) <= maxViews &&
     (!query || [clip.title, clip.description, clip.game].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query))
   );
-  const displayed = visible.slice(0, clipsDisplayLimit);
+  // Keep clip cards hidden until the full search has finished; show the loading placeholder meanwhile.
+  const displayed = clipsLoading ? [] : visible.slice(0, clipsDisplayLimit);
   const renderSignature = JSON.stringify([
-    displayed, clipsErrorMessage, clipsErrorCount,
+    displayed, clipsLoading, clipsErrorMessage, clipsErrorCount,
     clipsProgressMessage, clipsHasLoaded, clipsDisplayLimit,
     clipsMinViewsValue, clipsMaxViewsValue, query
   ]);
@@ -413,8 +414,8 @@ function renderClipsResults() {
     card.append(link, info);
     grid.append(card);
   }
-  empty.classList.toggle("hidden", visible.length > 0 || (!clipsLoading && clipsData.length > 0));
-  if (clipsLoading && !clipsData.length) {
+  empty.classList.toggle("hidden", !clipsLoading && (visible.length > 0 || clipsData.length > 0));
+  if (clipsLoading) {
     const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id)));
     const channelName = selectedChannel?.name || "стримера";
     empty.classList.add("is-loading");
