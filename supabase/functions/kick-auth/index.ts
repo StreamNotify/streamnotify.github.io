@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
           };
           // Uptime is the primary live/offline signal. Viewer count, category and title
           // are independent optional fields and must not invalidate that signal.
-          const [uptime, viewersText, categoryText, titleText, profileDescription] = await Promise.all([
+          const [uptime, viewersText, categoryText, titleText, twitchProfile] = await Promise.all([
             fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title"),
             (async () => {
               try {
@@ -154,7 +154,8 @@ Deno.serve(async (req) => {
                 const payload = await response.json();
                 const user = Array.isArray(payload) ? payload[0] : payload?.data?.[0] || payload?.data || payload;
                 const description = typeof user?.bio === "string" ? user.bio : typeof user?.description === "string" ? user.description : "";
-                return description.trim() || null;
+                const profilePicture = typeof user?.logo === "string" && user.logo.startsWith("https://") ? user.logo : null;
+                return { description: description.trim() || null, profilePicture };
               } catch (error) {
                 console.warn("Twitch profile description unavailable:", slug, error);
                 return null;
@@ -168,13 +169,14 @@ Deno.serve(async (req) => {
           const category = offline ? null : clean(categoryText);
           const title = offline ? null : clean(titleText);
           // DecAPI endpoints fail independently. Keep any metadata that did arrive.
-          if (!uptime && viewers === null && !category && !title && !profileDescription) return;
+          if (!uptime && viewers === null && !category && !title && !twitchProfile?.description && !twitchProfile?.profilePicture) return;
           const detail: Record<string, any> = {
             isLive: uptime ? !offline : null,
             viewers,
             category,
             title,
-            description: profileDescription,
+            description: twitchProfile?.description || null,
+            profilePicture: twitchProfile?.profilePicture || null,
             startedAt: null
           };
           if (!offline && uptime) {
