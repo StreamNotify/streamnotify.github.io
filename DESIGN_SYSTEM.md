@@ -16,7 +16,7 @@ This file is the source of truth for visual decisions in StreamHub. Preserve the
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamHub logo, headings, card names/titles, and large numeric indicators.
 
-Use the canonical `--sh-type-*` scale in `design-system.css`. It is grouped into compact UI (8–11px), supporting text and controls (12–17px), titles and section headings (19–27px), and display typography (31–58px). Prefer semantic role tokens such as `--sh-font-size-base`, `--sh-font-size-control`, `--sh-font-size-card-title`, and `--sh-font-size-page-heading` when they match the component role. Numeric `--sh-font-size-*` aliases remain only for backward compatibility. Do not introduce one-off font sizes or change established component sizes without an explicit redesign decision.
+Use the canonical `--sh-type-*` scale and shared `--sh-weight-*` tokens in `design-system.css`. It is grouped into compact UI (8–11px), supporting text and controls (12–17px), titles and section headings (19–27px), and display typography (31–58px). Prefer semantic role tokens such as `--sh-font-size-base`, `--sh-font-size-control`, `--sh-font-size-card-title`, and `--sh-font-size-page-heading` when they match the component role. Numeric `--sh-font-size-*` aliases remain only for backward compatibility. Use `--sh-weight-regular` (400), `--sh-weight-medium` (500), `--sh-weight-semibold` (600), `--sh-weight-bold` (700), `--sh-weight-strong` (750), and `--sh-weight-extrabold` (800) instead of hardcoded weights. The 750 weight is intentional and explicitly requested from Google Fonts. Do not introduce one-off font sizes or hardcoded font weights, or change established component sizes without an explicit redesign decision.
 
 ## Typography scale
 
@@ -27,7 +27,18 @@ Use the canonical `--sh-type-*` scale in `design-system.css`. It is grouped into
 | Titles and section headings | `--sh-type-19` to `--sh-type-27` | 19–27px | Subheadings, modal and section titles |
 | Display and hero | `--sh-type-31` to `--sh-type-58` | 31–58px | Large metrics and hero headings |
 
-The scale preserves the current rendered sizes. The canonical `--sh-type-*` tokens are the source of truth; old numeric `--sh-font-size-*` names are compatibility aliases only. Prefer semantic role tokens for new UI instead of selecting a number without considering its role.
+The scale preserves the current rendered sizes. Font weights are also centralized: regular (400), medium (500), semibold (600), bold (700), strong (750), and extra-bold (800). The canonical `--sh-type-*` tokens are the source of truth; old numeric `--sh-font-size-*` names are compatibility aliases only. Prefer semantic role tokens for new UI instead of selecting a number without considering its role.
+
+## Font weights
+
+| Token | Weight | Typical use |
+|---|---:|---|
+| `--sh-weight-regular` | 400 | Standard text |
+| `--sh-weight-medium` | 500 | Medium emphasis |
+| `--sh-weight-semibold` | 600 | Secondary emphasis |
+| `--sh-weight-bold` | 700 | Buttons, labels, emphasis |
+| `--sh-weight-strong` | 750 | Existing strong emphasis where used |
+| `--sh-weight-extrabold` | 800 | Logo, display headings, prominent metrics |
 
 ## Color system
 
