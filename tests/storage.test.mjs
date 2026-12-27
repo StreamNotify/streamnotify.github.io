@@ -26,7 +26,7 @@ test("Kick login persists across browser tabs and restarts", () => {
 });
 
 test("multistream settings are loaded and saved only through Supabase", () => {
-  assert.match(app, /kickApi\("multi_stream_get"\)/);
+  assert.match(app, /kickApi\("multi_stream_get"(?:,|\))/);
   assert.match(app, /kickApi\("multi_stream_save"/);
   assert.doesNotMatch(app, /MULTI_STREAM_KEY|streamhub\.multistream\.v1/);
   assert.match(edge, /action === "multi_stream_get"/);
