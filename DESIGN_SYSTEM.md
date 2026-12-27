@@ -75,7 +75,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ### Accessibility contrast refinements
 
-The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's accessible name is derived from its visible `RU`/`EN` text rather than a conflicting fixed `aria-label`. Keep these role assignments when adjusting the guest hero.
+The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Keep these role assignments when adjusting the guest hero.
 
 ## Change checklist
 - Does the page render exactly as before?
