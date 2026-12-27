@@ -120,12 +120,37 @@ async function checkKickStatuses() {
 }
 
 
+function preloadTwitchAvatarForSwap(url) {
+  return new Promise(resolve => {
+    const image = new Image();
+    let settled = false;
+    const finish = ready => {
+      if (settled) return;
+      settled = true;
+      resolve(Boolean(ready && image.naturalWidth > 0));
+    };
+    const decode = () => {
+      if (typeof image.decode === "function") {
+        image.decode().then(() => finish(true), () => finish(image.naturalWidth > 0));
+      } else {
+        finish(true);
+      }
+    };
+    image.decoding = "sync";
+    image.onload = decode;
+    image.onerror = () => finish(false);
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) decode();
+  });
+}
+
 async function checkStreamDetails() {
   if (detailsCheckRunning) return;
   const generation = channelPollingGeneration;
   const targets = channels.filter(channel => ["Kick", "Twitch"].includes(channel.platform));
   if (!targets.length) return;
   detailsCheckRunning = true;
+  const pendingTwitchAvatarUpdates = [];
   try {
     const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, {
       action: "stream_details",
@@ -140,7 +165,14 @@ async function checkStreamDetails() {
         channelDetails.set(channel.url, detail);
         if (channel.platform === "Twitch" && typeof detail.profilePicture === "string" &&
             detail.profilePicture.startsWith("https://")) {
-          channelAvatars.set(channel.url, detail.profilePicture);
+          const previousPicture = channelAvatars.get(channel.url) || null;
+          if (detail.profilePicture !== previousPicture) {
+            pendingTwitchAvatarUpdates.push({
+              channelUrl: channel.url,
+              previousPicture,
+              picture: detail.profilePicture
+            });
+          }
         }
         if (typeof detail.isLive === "boolean") {
           channelStatuses.set(String(channel.id), detail.isLive ? "online" : "offline");
@@ -153,6 +185,19 @@ async function checkStreamDetails() {
     persistStreamDataCache();
     render();
     renderClipsPanel();
+
+    // Keep the currently visible image until its replacement has loaded and decoded.
+    for (const update of pendingTwitchAvatarUpdates) {
+      void preloadTwitchAvatarForSwap(update.picture).then(ready => {
+        if (!ready || generation !== channelPollingGeneration) return;
+        if (!channels.some(channel => channel.url === update.channelUrl)) return;
+        if ((channelAvatars.get(update.channelUrl) || null) !== update.previousPicture) return;
+        channelAvatars.set(update.channelUrl, update.picture);
+        persistChannelAvatarCache();
+        persistStreamDataCache();
+        render();
+      });
+    }
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Stream details refresh failed:", error);

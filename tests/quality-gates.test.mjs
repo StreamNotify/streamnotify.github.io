@@ -268,16 +268,19 @@ test("Twitch streamer cards show the saved channel nickname without profile desc
   assert.doesNotMatch(coreApp, /details\?\.description/);
 });
 
-test("Twitch profile lookup returns and caches real profile pictures for streamer cards", () => {
+test("Twitch profile pictures are preloaded and only swapped after successful decoding", () => {
   const edge = edgeFunction;
   const status = appAndTranslations[4];
   assert.match(edge, /user\?\.logo/);
   assert.match(edge, /profilePicture:\s*twitchProfile\?\.profilePicture/);
-  assert.match(status, /detail\.profilePicture\.startsWith\("https:\/\/"\)/);
-  assert.match(status, /channelAvatars\.set\(channel\.url, detail\.profilePicture\)/);
-  assert.match(status, /persistChannelAvatarCache\(\)/);
+  assert.ok(status.includes('detail.profilePicture.startsWith("https://")'));
+  assert.ok(status.includes("function preloadTwitchAvatarForSwap(url)"));
+  assert.ok(status.includes("image.decode().then(() => finish(true)"));
+  assert.ok(status.includes("preloadTwitchAvatarForSwap(update.picture)"));
+  assert.ok(status.includes("channelAvatars.set(update.channelUrl, update.picture)"));
+  assert.ok(status.includes("persistChannelAvatarCache()"));
   assert.match(edge, /isLive:\s*uptime \? !offline : null/);
-  assert.match(status, /if \(typeof detail\.isLive === "boolean"\)/);
+  assert.ok(status.includes('if (typeof detail.isLive === "boolean")'));
 });
 
 test("Kick avatar lookup uses authenticated API and a persistent slug-keyed cache before first render", () => {
@@ -305,6 +308,14 @@ test("streamer cards update in place and preserve unchanged avatar image nodes",
   assert.ok(renderFunction.includes("card.replaceChildren(avatar, info, statusWrap, actions)"));
   assert.ok(renderFunction.includes("if (!existing) {"));
   assert.ok(!renderFunction.includes("existing.remove()"));
+});
+
+test("cached Twitch profile pictures are preloaded from the document head", () => {
+  assert.ok(index.includes('streamhub.channel-avatars.v1'));
+  assert.ok(index.includes('preload.rel = "preload"'));
+  assert.ok(index.includes('preload.as = "image"'));
+  assert.ok(index.includes('preload.href = picture'));
+  assert.ok(index.includes('pictureHost.endsWith(".jtvnw.net")'));
 });
 
 test("service worker caches Twitch and Kick remote images on ordinary page visits", () => {
