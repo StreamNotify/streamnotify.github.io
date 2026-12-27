@@ -1,6 +1,7 @@
 const SUPABASE_URL = "https://srzyvxhmdrobxaeesgna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f8kiErzZozUhnKy1Ml_emw_BGKeE5uf";
 const platforms = ["Twitch", "Kick"];
+const activeLocale = () => window.StreamHubI18n?.language === "ru" ? activeLocale() : "en-US";
 let channels = [];
 let clipsSelectedChannelIds = new Set();
 let clipsData = [];
@@ -234,9 +235,9 @@ async function loadPublicStats() {
           const details = channelDetails.get(channel.url);
           return sum + (details?.isLive && Number.isFinite(details.viewers) ? Math.max(0, Number(details.viewers)) : 0);
         }, 0);
-        userCount.textContent = ownViewers.toLocaleString("ru-RU");
+        userCount.textContent = ownViewers.toLocaleString(activeLocale());
       } else {
-        userCount.textContent = Number.isFinite(result.viewers) ? Number(result.viewers).toLocaleString("ru-RU") : "—";
+        userCount.textContent = Number.isFinite(result.viewers) ? Number(result.viewers).toLocaleString(activeLocale()) : "—";
       }
     }
     if (!localStorage.getItem(KICK_SESSION_KEY)) {
@@ -352,7 +353,7 @@ function render() {
     detailMeta.className = "streamer-live-meta";
     const viewers = document.createElement("span");
     viewers.className = "streamer-viewers";
-    viewers.textContent = details?.isLive && Number.isFinite(details.viewers) ? "● " + Number(details.viewers).toLocaleString("ru-RU") + " зрителей" : "";
+    viewers.textContent = details?.isLive && Number.isFinite(details.viewers) ? "● " + Number(details.viewers).toLocaleString(activeLocale()) + " зрителей" : "";
     const category = document.createElement("span");
     category.className = "streamer-category";
     category.textContent = details?.category || "";
@@ -387,7 +388,7 @@ function render() {
       const duration = document.createElement("span");
       duration.className = "streamer-duration";
       duration.dataset.startedAt = String(startedAtMs);
-      const startedLabel = new Intl.DateTimeFormat("ru-RU", {
+      const startedLabel = new Intl.DateTimeFormat(activeLocale(), {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
       }).format(new Date(startedAtMs)).replace(", ", " в ");
@@ -398,7 +399,7 @@ function render() {
     } else if (displayedStatus === "offline") {
       const offlineStartedAt = channelOfflineTimes.get(String(channel.id));
       if (Number.isFinite(offlineStartedAt)) {
-        const endedLabel = new Intl.DateTimeFormat("ru-RU", {
+        const endedLabel = new Intl.DateTimeFormat(activeLocale(), {
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(new Date(offlineStartedAt)).replace(", ", " в ");
@@ -659,7 +660,7 @@ function renderMultiStream() {
 function formatClipDate(value) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Дата неизвестна";
-  return date.toLocaleString("ru-RU", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(activeLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 function formatClipDuration(value) {
   const seconds = Math.max(0, Math.floor(Number(value) || 0));
@@ -782,8 +783,8 @@ function renderClipsResults() {
   }
   minViewsInput.value = String(clipsMinViewsValue);
   maxViewsInput.value = String(clipsMaxViewsValue);
-  if (minViewsLabel) minViewsLabel.textContent = "От " + clipsMinViewsValue.toLocaleString("ru-RU");
-  if (maxViewsLabel) maxViewsLabel.textContent = "До " + clipsMaxViewsValue.toLocaleString("ru-RU");
+  if (minViewsLabel) minViewsLabel.textContent = "От " + clipsMinViewsValue.toLocaleString(activeLocale());
+  if (maxViewsLabel) maxViewsLabel.textContent = "До " + clipsMaxViewsValue.toLocaleString(activeLocale());
   if (minViewsNumber) {
     minViewsNumber.min = String(minAvailableViews);
     minViewsNumber.max = String(maxAvailableViews);
@@ -979,7 +980,7 @@ function renderClipsResults() {
     const meta = document.createElement("div");
     meta.className = "clip-meta";
     const views = document.createElement("span");
-    views.textContent = (Number(clip.viewCount) || 0).toLocaleString("ru-RU") + " просмотров";
+    views.textContent = (Number(clip.viewCount) || 0).toLocaleString(activeLocale()) + " просмотров";
     const date = document.createElement("span");
     date.textContent = formatClipDate(clip.createdAt);
     meta.append(views, date);
@@ -1017,7 +1018,7 @@ function renderClipsResults() {
     clipsMeta.textContent = clipsErrorMessage && !clipsData.length
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
-        ? "Загрузка завершена: " + clipsData.length.toLocaleString("ru-RU") + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
+        ? "Загрузка завершена: " + clipsData.length.toLocaleString(activeLocale()) + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "";
   }
   const progressPanel = document.getElementById("clipsProgressPanel");
