@@ -184,7 +184,6 @@ async function checkStreamDetails() {
         channelDetails.set(channel.url, nextDetail);
         const hasConfirmedStreamData = typeof detail.isLive === "boolean" ||
           ["viewers", "category", "title"].some(field => detail[field] != null);
-        if (hasConfirmedStreamData) channelDetailsUpdatedAt.set(channel.url, Date.now());
         if (channel.platform === "Twitch" && typeof detail.profilePicture === "string" &&
             detail.profilePicture.startsWith("https://")) {
           const previousPicture = channelAvatars.get(channel.url) || null;
@@ -203,8 +202,6 @@ async function checkStreamDetails() {
         // A partial upstream failure must not erase the last successfully loaded metadata.
       }
     }
-    persistChannelAvatarCache();
-    persistStreamDataCache();
     render();
     renderClipsPanel();
 
@@ -215,9 +212,7 @@ async function checkStreamDetails() {
         if (!channels.some(channel => channel.url === update.channelUrl)) return;
         if ((channelAvatars.get(update.channelUrl) || null) !== update.previousPicture) return;
         channelAvatars.set(update.channelUrl, update.picture);
-        persistChannelAvatarCache();
-        persistStreamDataCache();
-        render();
+                render();
       });
     }
   } catch (error) {
