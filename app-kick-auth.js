@@ -25,8 +25,8 @@ async function sha256Base64Url(value) {
 function renderKickProfile() {
   const loggedIn = syncAuthLayout();
   const profile = loggedIn ? kickProfileData : null;
-  kickLoginButton.classList.toggle("hidden", !!profile);
-  kickLogoutButton.classList.toggle("hidden", !profile);
+  kickLoginButton.classList.toggle("hidden", loggedIn);
+  kickLogoutButton.classList.toggle("hidden", !loggedIn);
   kickProfile.classList.toggle("hidden", !profile);
   document.getElementById("notificationsButton").classList.toggle("hidden", !profile);
   kickProfile.replaceChildren();
