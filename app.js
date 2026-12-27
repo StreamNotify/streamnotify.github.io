@@ -974,8 +974,7 @@ async function searchStreamerClips() {
       const seenCursors = new Set();
       while (true) {
         if (requestId !== clipsRequestId || clipsData.length >= maxClips) break;
-        clipsProgressMessage = "Загружаем клипы: " + channel.name + " · " +
-          clipsData.length.toLocaleString("ru-RU") + " из " + maxClips.toLocaleString("ru-RU") + " · " + sort + " · страница " + (pageNumber + 1);
+        clipsProgressMessage = "Загружаем клипы…";
         button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
         renderClipsResults();
         const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
