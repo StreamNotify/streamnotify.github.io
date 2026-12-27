@@ -107,12 +107,11 @@ kickLoginButton.addEventListener("click", () => startKickLogin().catch(error => 
 kickLogoutButton.addEventListener("click", () => {
   kickProfileData = null;
   localStorage.removeItem(KICK_SESSION_KEY);
-  kickProfileData = null;
   channels = [];
   multiStreamIds = [];
   clipsSelectedChannelIds.clear();
   clipsData = [];
-  clipsRequestId++;
+  cancelClipSearch();
   channelOfflineTimes.clear();
   remoteReady = false;
   stopChannelPolling();
