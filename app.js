@@ -674,16 +674,20 @@ function render() {
     card.classList.toggle("delete-selected", selectedDeleteIds.has(String(channel.id)));
     card.setAttribute("aria-selected", selectedDeleteIds.has(String(channel.id)) ? "true" : "false");
     card.tabIndex = deleteSelectionMode ? 0 : -1;
-    card.addEventListener("click", event => {
-      if (!deleteSelectionMode || event.target.closest(".streamer-actions")) return;
-      toggleDeleteSelection(channel);
-    });
-    card.addEventListener("keydown", event => {
-      if (deleteSelectionMode && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        toggleDeleteSelection(channel);
-      }
-    });
+    if (!existing) {
+      card.addEventListener("click", event => {
+        const currentChannel = channels.find(item => String(item.id) === card.dataset.channelId);
+        if (!currentChannel || !deleteSelectionMode || event.target.closest(".streamer-actions")) return;
+        toggleDeleteSelection(currentChannel);
+      });
+      card.addEventListener("keydown", event => {
+        const currentChannel = channels.find(item => String(item.id) === card.dataset.channelId);
+        if (currentChannel && deleteSelectionMode && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          toggleDeleteSelection(currentChannel);
+        }
+      });
+    }
     if (["Twitch", "Kick"].includes(channel.platform)) {
       const multiAdd = document.createElement("button");
       multiAdd.className = "icon-button multi-add";
