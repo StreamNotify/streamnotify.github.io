@@ -7,6 +7,16 @@ function formatClipDuration(value) {
   const seconds = Math.max(0, Math.floor(Number(value) || 0));
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
+let clipsAbortController = null;
+
+function cancelClipSearch() {
+  clipsRequestId += 1;
+  clipsAbortController?.abort();
+  clipsAbortController = null;
+  clipsLoading = false;
+  clipsProgressMessage = "";
+}
+
 function renderClipRequestFilters(channel) {
   const period = document.getElementById("clipsPeriod");
   if (!period) return;
@@ -400,6 +410,8 @@ async function searchStreamerClips() {
   clipsMaxViewsValue = null;
   clipsData = [];
   const requestId = ++clipsRequestId;
+  const requestController = new AbortController();
+  clipsAbortController = requestController;
   const button = document.getElementById("clipsSearchButton");
   button.disabled = true;
   button.classList.remove("hidden");
@@ -433,11 +445,14 @@ async function searchStreamerClips() {
             period: selectedPeriod,
             cursor,
             sort
-          })
+          }),
+          signal: requestController.signal
         });
         let response = await send(session?.access_token);
+        if (requestId !== clipsRequestId) return;
         if (response.status === 401) {
           await kickApi("profile_get");
+          if (requestId !== clipsRequestId) return;
           try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
           response = await send(session?.access_token);
         }
@@ -488,6 +503,7 @@ async function searchStreamerClips() {
     if (requestId === clipsRequestId) {
       clipsLoading = false;
       clipsProgressMessage = "";
+      if (clipsAbortController === requestController) clipsAbortController = null;
       clipsHasLoaded = clipsData.length > 0 || !clipsErrorMessage;
       button.disabled = false;
       button.classList.remove("hidden");
