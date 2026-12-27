@@ -142,8 +142,24 @@ Deno.serve(async (req) => {
           };
           // Uptime is the primary live/offline signal. Viewer count, category and title
           // are independent optional fields and must not invalidate that signal.
-          const [uptime, viewersText, categoryText, titleText] = await Promise.all([
-            fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title")
+          const [uptime, viewersText, categoryText, titleText, profileDescription] = await Promise.all([
+            fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title"),
+            (async () => {
+              try {
+                // IVR exposes public Twitch profile metadata without using Twitch Helix.
+                const response = await fetch("https://api.ivr.fi/v2/twitch/user?login=" + encodeURIComponent(slug), {
+                  headers: { "Accept": "application/json" }
+                });
+                if (!response.ok) throw new Error("IVR HTTP " + response.status);
+                const payload = await response.json();
+                const user = Array.isArray(payload) ? payload[0] : payload?.data?.[0] || payload?.data || payload;
+                const description = typeof user?.bio === "string" ? user.bio : typeof user?.description === "string" ? user.description : "";
+                return description.trim() || null;
+              } catch (error) {
+                console.warn("Twitch profile description unavailable:", slug, error);
+                return null;
+              }
+            })()
           ]);
           const offline = Boolean(uptime && /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime));
           const parsedViewers = viewersText ? Number(viewersText.replace(/[^0-9]/g, "")) : NaN;
@@ -152,12 +168,13 @@ Deno.serve(async (req) => {
           const category = offline ? null : clean(categoryText);
           const title = offline ? null : clean(titleText);
           // DecAPI endpoints fail independently. Keep any metadata that did arrive.
-          if (!uptime && viewers === null && !category && !title) return;
+          if (!uptime && viewers === null && !category && !title && !profileDescription) return;
           const detail: Record<string, any> = {
             isLive: !offline,
             viewers,
             category,
             title,
+            description: profileDescription,
             startedAt: null
           };
           if (!offline && uptime) {
