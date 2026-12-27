@@ -212,3 +212,27 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .clips-results-panel .clips-filters{margin-bottom:14px}
 @media(max-width:850px){.clips-channel-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.clips-picker-panel{padding:18px 13px;margin:16px auto 45px}.clips-channel-list{grid-template-columns:1fr;max-height:390px}.clips-picker-footer{align-items:stretch;flex-direction:column}.clips-picker-footer .button{width:100%}.clips-results-heading{align-items:flex-start}.clips-progress-panel{margin:28px auto;padding:18px}}
+
+/* Compact clip filters, manual view bounds and quiet loading progress */
+.clips-picker-heading h2{margin-top:8px}
+.clips-picker-footer{min-height:44px}
+.clips-progress-panel{width:min(440px,100%);height:8px;display:flex;align-items:center}
+.clips-progress-panel.hidden{display:none}
+.clips-progress-track{width:100%;height:7px;overflow:hidden;border-radius:999px;background:#e8f0ea;box-shadow:inset 0 1px 2px #142b1b12}
+.clips-progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20b85a,#55df83);box-shadow:0 0 9px #35c96b55;transition:width .32s ease}
+.clips-range-filter{grid-column:1/-1;gap:7px;padding:2px 0 4px}
+.clips-range-control{height:25px;margin:0;width:100%}
+.clips-range-track{height:4px}
+.clips-range-input{height:25px}
+.clips-range-input::-webkit-slider-runnable-track{height:4px}
+.clips-range-input::-moz-range-track{height:4px}
+.clips-range-input::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5px;border-width:2px}
+.clips-range-input::-moz-range-thumb{width:10px;height:10px;border-width:2px}
+.clips-range-numbers{display:flex;gap:9px;justify-content:flex-end}
+.clips-range-numbers label{display:flex;align-items:center;gap:6px;color:#78837b;font-size:10px;font-weight:700}
+.clips-range-numbers input{width:112px;max-width:28vw;height:30px;padding:4px 8px;border:1px solid #dce8df;border-radius:7px;background:#fbfdfb;color:#26352b;font:700 11px Manrope;font-variant-numeric:tabular-nums;outline:none}
+.clips-range-numbers input:focus{border-color:#35c96b;box-shadow:0 0 0 2px #35c96b20}
+.clips-range-numbers input:disabled{opacity:.5}
+.clips-results-filters{grid-template-columns:1fr}
+.clips-title-filter{grid-column:1/-1}
+@media(max-width:650px){.clips-range-numbers{justify-content:space-between}.clips-range-numbers label{flex:1}.clips-range-numbers input{width:100%;max-width:none;min-width:0}}
