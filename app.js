@@ -648,7 +648,13 @@ function renderClipRequestFilters(channel) {
   ];
   const sorts = channel?.platform === "Kick"
     ? [["views", "По просмотрам"], ["date", "Сначала новые"]]
-    : [["views", "По просмотрам"]];
+    : [
+        ["VIEWS_DESC", "По просмотрам (сначала больше)"],
+        ["VIEWS_ASC", "По просмотрам (сначала меньше)"],
+        ["TRENDING", "По трендовости"],
+        ["CREATED_AT_DESC", "Сначала новые"],
+        ["CREATED_AT_ASC", "Сначала старые"]
+      ];
   if (channel?.platform !== clipsRequestPlatform) {
     clipsRequestPlatform = channel?.platform || null;
     period.value = "all_time";
@@ -1006,7 +1012,7 @@ async function searchStreamerClips() {
             channel_ids: [String(channel.id)],
             period: selectedPeriod,
             cursor,
-            sort: selectedSort
+            sort
           })
         });
         let response = await send(session?.access_token);
