@@ -19,7 +19,7 @@ const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
 const translations = appAndTranslations.pop();
-const translationTable = translations.match(/const translations = \\{([\\s\\S]*?)\\n  \\};/)?.[1] ?? "";
+const translationTable = translations.match(/const translations = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
@@ -68,7 +68,7 @@ test("CSS rule blocks have balanced braces", () => {
 });
 
 test("translation keys are unique", () => {
-  const keys = [...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
+  const keys = [...translationTable.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
   assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
 });
 
@@ -128,7 +128,7 @@ test("application feature scripts load in dependency order", () => {
 
 
 test("static Russian interface copy has English translations", () => {
-  const translationKeys = new Set([...translations.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
+  const translationKeys = new Set([...translationTable.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
   const staticText = [...index.matchAll(/>([^<>]+)</g)].map(match => match[1].trim()).filter(Boolean);
   const missing = [...new Set(staticText.filter(value => /[А-Яа-яЁё]/.test(value) && !translationKeys.has(value)))];
   assert.deepEqual(missing, [], "every static Russian interface string must have an English translation");
