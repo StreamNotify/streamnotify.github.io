@@ -42,18 +42,24 @@ function renderKickProfile() {
   kickLogoutButton.classList.toggle("hidden", !loggedIn);
   kickProfile.classList.toggle("hidden", !loggedIn);
   document.getElementById("notificationsButton").classList.toggle("hidden", !loggedIn);
-  kickProfile.replaceChildren();
   if (loggedIn) {
+    const existingAvatar = kickProfile.querySelector(".kick-avatar");
+    let avatar = null;
     if (profile?.profile_picture) {
-      const img = document.createElement("img");
-      img.className = "kick-avatar";
-      img.src = profile.profile_picture;
-      img.alt = "";
-      kickProfile.append(img);
+      if (existingAvatar?.getAttribute("src") === profile.profile_picture) {
+        avatar = existingAvatar;
+      } else {
+        avatar = document.createElement("img");
+        avatar.className = "kick-avatar";
+        avatar.src = profile.profile_picture;
+        avatar.alt = "";
+      }
     }
     const displayName = profile?.name || "Kick";
-    kickProfile.append(document.createTextNode(displayName));
+    kickProfile.replaceChildren(...[avatar, document.createTextNode(displayName)].filter(Boolean));
     kickProfile.title = displayName;
+  } else {
+    kickProfile.replaceChildren();
   }
 }
 async function startKickLogin() {

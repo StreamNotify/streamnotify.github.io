@@ -24,6 +24,15 @@
   <link rel="stylesheet" href="clips.css?v=20261227-final4">
 </head>
 <body>
+  <script>
+    try {
+      if (document.documentElement.classList.contains("logged-in")) {
+        const savedView = localStorage.getItem("streamhub.active-view.v1");
+        if (savedView === "multi") document.body.classList.add("multi-view");
+        else if (savedView === "clips") document.body.classList.add("clips-view");
+      }
+    } catch {}
+  </script>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="StreamHub">
@@ -164,14 +173,20 @@
     </form>
   </dialog>
   <script src="i18n.js?v=20261227-i18n8"></script>
-  <script src="app.js?v=20261227-kick-avatar-cache1"></script>
-  <script src="app-multistream.js?v=20261227-final3"></script>
-  <script src="app-clips.js?v=20261227-stable-dom1"></script>
-  <script src="app-views.js?v=20261227-final3"></script>
+  <script src="app.js?v=20261227-no-flicker2"></script>
+  <script src="app-multistream.js?v=20261227-no-flicker2"></script>
+  <script src="app-clips.js?v=20261227-no-flicker2"></script>
+  <script src="app-views.js?v=20261227-no-flicker2"></script>
   <script src="app-stream-status.js?v=20261227-twitch-avatar-restore1"></script>
   <script src="app-channel-management.js?v=20261227-final3"></script>
-  <script src="app-notifications.js?v=20261227-final3"></script>
-  <script src="app-kick-auth.js?v=20261227-no-flicker1"></script>
+  <script src="app-notifications.js?v=20261227-no-flicker2"></script>
+  <script src="app-kick-auth.js?v=20261227-no-flicker2"></script>
   <script>document.getElementById("goToStreamers")?.addEventListener("click", () => document.querySelector('[data-view="list"]')?.click());</script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js?v=20261227-no-flicker2", { scope: "./" })
+        .catch(error => console.warn("Service worker registration failed:", error));
+    }
+  </script>
 </body>
 </html>

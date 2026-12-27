@@ -1,3 +1,26 @@
+const NOTIFICATION_PREFERENCES_CACHE_KEY = "streamhub.notification-preferences.v1";
+function restoreNotificationPreferencesCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(NOTIFICATION_PREFERENCES_CACHE_KEY) || "null");
+    if (!cached || typeof cached !== "object" || Array.isArray(cached)) return;
+    for (const [id, value] of Object.entries(cached)) {
+      if (value && typeof value.notify_live === "boolean" && typeof value.notify_category === "boolean") {
+        notificationPreferences.set(String(id), value);
+      }
+    }
+  } catch (error) {
+    console.warn("Notification preferences cache could not be restored:", error);
+  }
+}
+function persistNotificationPreferencesCache() {
+  try {
+    localStorage.setItem(NOTIFICATION_PREFERENCES_CACHE_KEY, JSON.stringify(Object.fromEntries(notificationPreferences)));
+  } catch (error) {
+    console.warn("Notification preferences cache could not be saved:", error);
+  }
+}
+restoreNotificationPreferencesCache();
+
 async function updateNotificationsLabel() {
   const label = document.getElementById("notificationsLabel");
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -47,6 +70,7 @@ async function loadChannelStates({ signal, generation = channelPollingGeneration
         channelOfflineTimes.set(String(state.channel_id), endedAt);
       }
     }
+    persistStreamDataCache();
     render();
   } catch (error) {
     if (generation === channelPollingGeneration && error.name !== "AbortError") {
@@ -58,6 +82,7 @@ async function loadChannelStates({ signal, generation = channelPollingGeneration
 async function loadNotificationPreferences({ signal, generation = channelPollingGeneration } = {}) {
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     notificationPreferences.clear();
+    localStorage.removeItem(NOTIFICATION_PREFERENCES_CACHE_KEY);
     return;
   }
   try {
@@ -70,6 +95,7 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
         notify_category: item.notify_category === true
       });
     }
+    persistNotificationPreferencesCache();
   } catch (error) {
     if (generation === channelPollingGeneration && error.name !== "AbortError") {
       console.error("Notification preferences load failed:", error);
@@ -83,11 +109,13 @@ async function saveNotificationPreference(channel, key, enabled) {
   const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false };
   const next = { ...previous, [key]: enabled };
   notificationPreferences.set(id, next);
+  persistNotificationPreferencesCache();
   render();
   try {
     await pushAccountAction("preferences_update", { channel_id: id, preference: key, enabled });
   } catch (error) {
     notificationPreferences.set(id, previous);
+    persistNotificationPreferencesCache();
     render();
     alert("Не удалось сохранить настройку уведомлений: " + error.message);
   }

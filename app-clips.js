@@ -8,6 +8,57 @@ function formatClipDuration(value) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 let clipsAbortController = null;
+const CLIPS_WORKSPACE_CACHE_KEY = "streamhub.clips-workspace.v1";
+const CLIPS_WORKSPACE_CACHE_TTL = 24 * 60 * 60 * 1000;
+function persistClipWorkspaceCache() {
+  try {
+    const cachedClips = clipsData.slice(0, 200).map(clip => ({
+      id: String(clip.id ?? ""),
+      platform: clip.platform,
+      slug: typeof clip.slug === "string" ? clip.slug : "",
+      url: typeof clip.url === "string" && clip.url.startsWith("https://") ? clip.url : "",
+      title: typeof clip.title === "string" ? clip.title.slice(0, 500) : "",
+      thumbnailUrl: typeof clip.thumbnailUrl === "string" && clip.thumbnailUrl.startsWith("https://") ? clip.thumbnailUrl : "",
+      durationSeconds: Math.max(0, Number(clip.durationSeconds) || 0),
+      viewCount: Math.max(0, Number(clip.viewCount) || 0),
+      createdAt: typeof clip.createdAt === "string" ? clip.createdAt : "",
+      channelName: typeof clip.channelName === "string" ? clip.channelName : "",
+      description: typeof clip.description === "string" ? clip.description.slice(0, 300) : "",
+      game: typeof clip.game === "string" ? clip.game.slice(0, 120) : "",
+      broadcaster: {
+        login: typeof clip.broadcaster?.login === "string" ? clip.broadcaster.login : "",
+        displayName: typeof clip.broadcaster?.displayName === "string" ? clip.broadcaster.displayName : ""
+      }
+    })).filter(clip => clip.id && ["Kick", "Twitch"].includes(clip.platform));
+    localStorage.setItem(CLIPS_WORKSPACE_CACHE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      selectedChannelIds: [...clipsSelectedChannelIds],
+      displayLimit: clipsDisplayLimit,
+      clips: cachedClips
+    }));
+  } catch (error) {
+    console.warn("Clip workspace cache could not be saved:", error);
+  }
+}
+function restoreClipWorkspaceCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CLIPS_WORKSPACE_CACHE_KEY) || "null");
+    if (!cached || !Number.isFinite(cached.savedAt) || Date.now() - cached.savedAt > CLIPS_WORKSPACE_CACHE_TTL || !Array.isArray(cached.clips)) return;
+    clipsData = cached.clips.filter(clip =>
+      clip && typeof clip.id === "string" && ["Kick", "Twitch"].includes(clip.platform)
+    );
+    clipsSelectedChannelIds = new Set(
+      Array.isArray(cached.selectedChannelIds) ? cached.selectedChannelIds.map(String) : []
+    );
+    clipsDisplayLimit = Number.isFinite(cached.displayLimit)
+      ? Math.max(20, Math.min(1000, cached.displayLimit))
+      : 20;
+    clipsHasLoaded = clipsData.length > 0;
+  } catch (error) {
+    console.warn("Clip workspace cache could not be restored:", error);
+  }
+}
+restoreClipWorkspaceCache();
 
 function cancelClipSearch() {
   clipsRequestId += 1;
@@ -128,6 +179,7 @@ function renderClipsPanel() {
       clipsMinViewsValue = null;
       clipsMaxViewsValue = null;
       clipsDisplayLimit = 20;
+      persistClipWorkspaceCache();
       const query = document.getElementById("clipsQuery");
       if (query) query.value = "";
       renderClipsPanel();
@@ -207,14 +259,14 @@ function renderClipsResults() {
   minViewsInput.disabled = maxViewsInput.disabled = clipsLoading || clipsData.length === 0;
   const minViews = clipsMinViewsValue;
   const maxViews = clipsMaxViewsValue;
-  const visible = clipsLoading ? [] : clipsData.filter(clip =>
+  const visible = clipsData.filter(clip =>
     (Number(clip.viewCount) || 0) >= minViews &&
     (Number(clip.viewCount) || 0) <= maxViews &&
     (!query || [clip.title, clip.description, clip.game].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query))
   );
   const displayed = visible.slice(0, clipsDisplayLimit);
   const renderSignature = JSON.stringify([
-    displayed, clipsLoading, clipsErrorMessage, clipsErrorCount,
+    displayed, clipsErrorMessage, clipsErrorCount,
     clipsProgressMessage, clipsHasLoaded, clipsDisplayLimit,
     clipsMinViewsValue, clipsMaxViewsValue, query
   ]);
@@ -395,7 +447,7 @@ function renderClipsResults() {
     grid.append(card);
   }
   empty.classList.toggle("hidden", visible.length > 0 || (!clipsLoading && clipsData.length > 0));
-  if (clipsLoading) {
+  if (clipsLoading && !clipsData.length) {
     const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id)));
     const channelName = selectedChannel?.name || "стримера";
     empty.classList.add("is-loading");
@@ -447,17 +499,9 @@ async function searchStreamerClips() {
     return;
   }
   const channel = selected[0];
-  const clipsQueryInput = document.getElementById("clipsQuery");
-  if (clipsQueryInput) clipsQueryInput.value = "";
   clipsLoading = true;
-  clipsHasLoaded = false;
-  clipsErrorMessage = "";
-  clipsErrorCount = 0;
+  clipsHasLoaded = clipsData.length > 0;
   clipsProgressMessage = "";
-  clipsDisplayLimit = 20;
-  clipsMinViewsValue = null;
-  clipsMaxViewsValue = null;
-  clipsData = [];
   const requestId = ++clipsRequestId;
   const requestController = new AbortController();
   clipsAbortController = requestController;
@@ -475,6 +519,7 @@ async function searchStreamerClips() {
     const selectedSort = channel.platform === "Kick" ? "views" : "VIEWS_DESC";
     const sortModes = [selectedSort];
     const seenClipKeys = new Set();
+    let replacedCachedResults = false;
     let pageNumber = 0;
     let successfulSorts = 0;
     const maxClips = 1000;
@@ -511,6 +556,18 @@ async function searchStreamerClips() {
           break;
         }
         successfulSorts++;
+        if (!replacedCachedResults) {
+          clipsData = [];
+          seenClipKeys.clear();
+          const clipsQueryInput = document.getElementById("clipsQuery");
+          if (clipsQueryInput) clipsQueryInput.value = "";
+          clipsErrorMessage = "";
+          clipsErrorCount = 0;
+          clipsDisplayLimit = 20;
+          clipsMinViewsValue = null;
+          clipsMaxViewsValue = null;
+          replacedCachedResults = true;
+        }
         const pageClips = Array.isArray(result.clips) ? result.clips : [];
         for (const clip of pageClips) {
           const key = clip.platform + ":" + clip.id;
@@ -520,6 +577,7 @@ async function searchStreamerClips() {
           }
         }
         pageNumber++;
+        persistClipWorkspaceCache();
         renderClipsResults();
         const nextCursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
         if (clipsData.length >= maxClips || result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
@@ -548,6 +606,7 @@ async function searchStreamerClips() {
       clipsProgressMessage = "";
       if (clipsAbortController === requestController) clipsAbortController = null;
       clipsHasLoaded = clipsData.length > 0 || !clipsErrorMessage;
+      persistClipWorkspaceCache();
       button.disabled = false;
       button.classList.remove("hidden");
       progressPanel?.classList.add("hidden");
@@ -577,5 +636,6 @@ document.getElementById("clipsMaxViewsNumber").addEventListener("change", event 
 });
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
   clipsDisplayLimit += 20;
+  persistClipWorkspaceCache();
   renderClipsResults();
 });

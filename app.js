@@ -187,6 +187,10 @@ function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
   localStorage.removeItem("streamhub.kick.profile.v1");
   localStorage.removeItem(STREAM_DATA_CACHE_KEY);
+  localStorage.removeItem("streamhub.multi-stream.v1");
+  localStorage.removeItem("streamhub.notification-preferences.v1");
+  localStorage.removeItem("streamhub.clips-workspace.v1");
+  localStorage.removeItem("streamhub.active-view.v1");
   kickProfileData = null;
   channels = [];
   multiStreamIds = [];
@@ -353,7 +357,10 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
-    clipsSelectedChannelIds = new Set();
+    clipsSelectedChannelIds = new Set(
+      [...clipsSelectedChannelIds].filter(id => channels.some(channel => String(channel.id) === id))
+    );
+    persistClipWorkspaceCache();
     remoteReady = true;
   } catch (error) {
     if (!isCurrentSession() || error.name === "AbortError") return;
@@ -545,16 +552,13 @@ function render() {
       existingCards.delete(id);
       return;
     }
-    if (existing) {
-      existing.remove();
-      existingCards.delete(id);
-    }
-    const card = document.createElement("article");
+    if (existing) existingCards.delete(id);
+    const card = existing || document.createElement("article");
     card.dataset.channelId = id;
     card.dataset.renderSignature = renderSignature;
     card.className = "streamer-card";
     card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
-    const avatar = document.createElement("div");
+    let avatar = document.createElement("div");
     avatar.className = "avatar";
     const avatarImage = document.createElement("img");
     avatarImage.className = "avatar-image";
@@ -564,9 +568,17 @@ function render() {
     avatarImage.fetchPriority = "high";
     avatarImage.decoding = "async";
     const avatarUrl = channelAvatars.get(channel.url);
+    const previousAvatar = existing?.querySelector(".avatar");
+    const previousAvatarImage = previousAvatar?.querySelector(".avatar-image");
+    const nextAvatarUrl = avatarImage.getAttribute("src");
+    const previousAvatarUrl = previousAvatarImage?.getAttribute("src");
+    if (previousAvatar && (
+      (!previousAvatarImage && !nextAvatarUrl) ||
+      (previousAvatarImage && previousAvatarUrl === nextAvatarUrl)
+    )) avatar = previousAvatar;
     // Never show unavatar's generic face or a platform glyph while the real profile
     // picture is still resolving. Render an image only when we have the real URL.
-    if (typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
+    if (avatar !== previousAvatar && typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
       avatarImage.src = avatarUrl;
       avatarImage.onerror = () => {
         avatarImage.remove();
@@ -721,7 +733,7 @@ function render() {
     } else {
       actions.append(link);
     }
-    card.append(avatar, info, statusWrap, actions);
+    card.replaceChildren(avatar, info, statusWrap, actions);
     orderedCards.push(card);
   });
   for (const staleCard of existingCards.values()) staleCard.remove();

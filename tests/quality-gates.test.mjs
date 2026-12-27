@@ -23,6 +23,7 @@ const coreApp = appAndTranslations[0];
 const translationTable = translations.match(/const translations = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
+const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
@@ -291,4 +292,50 @@ test("Kick avatar lookup uses authenticated API and a persistent slug-keyed cach
   assert.match(coreApp, /persistStreamDataCache\(\)/);
   assert.doesNotMatch(coreApp, /https:\/\/unavatar\.io\//);
   assert.match(coreApp, /if \(typeof avatarUrl === "string" && avatarUrl\.startsWith\("https:\/\/"\)\)/);
+});
+
+
+test("streamer cards update in place and preserve unchanged avatar image nodes", () => {
+  const renderStart = coreApp.indexOf("function render() {");
+  const renderFunction = coreApp.slice(renderStart);
+  assert.ok(renderFunction.includes('const card = existing || document.createElement("article")'));
+  assert.ok(renderFunction.includes('const previousAvatar = existing?.querySelector(".avatar")'));
+  assert.ok(renderFunction.includes("previousAvatarUrl === nextAvatarUrl"));
+  assert.ok(renderFunction.includes("card.replaceChildren(avatar, info, statusWrap, actions)"));
+  assert.ok(!renderFunction.includes("existing.remove()"));
+});
+
+test("service worker caches Twitch and Kick remote images on ordinary page visits", () => {
+  assert.ok(index.includes('navigator.serviceWorker.register("./sw.js?v='));
+  assert.ok(serviceWorker.includes('request.destination !== "image"'));
+  assert.ok(serviceWorker.includes('host.endsWith(".jtvnw.net")'));
+  assert.ok(serviceWorker.includes('host.endsWith(".twitch.tv")'));
+  assert.ok(serviceWorker.includes('host.endsWith(".kick.com")'));
+  assert.ok(serviceWorker.includes("cache.put(request"));
+  assert.ok(serviceWorker.includes("self.clients.claim()"));
+});
+
+test("multistream selection hydrates before remote preferences load and survives request errors", () => {
+  const multi = appAndTranslations[1];
+  assert.ok(multi.includes("restoreMultiStreamPreferencesCache()"));
+  assert.ok(multi.includes("persistMultiStreamPreferencesCache()"));
+  assert.ok(!multi.includes('console.error("Multi-stream preferences load failed:", error);\n    multiStreamIds = [];'));
+});
+
+test("clip search results and selection hydrate from cache and remain visible during refresh", () => {
+  const clipsModule = appAndTranslations[2];
+  assert.ok(clipsModule.includes("restoreClipWorkspaceCache()"));
+  assert.ok(clipsModule.includes("CLIPS_WORKSPACE_CACHE_TTL"));
+  assert.ok(clipsModule.includes("const visible = clipsData.filter(clip =>"));
+  assert.ok(clipsModule.includes("if (clipsLoading && !clipsData.length)"));
+  const searchStart = clipsModule.indexOf("async function searchStreamerClips()");
+  const searchEnd = clipsModule.indexOf('document.getElementById("clipsSearchButton")', searchStart);
+  assert.ok(!clipsModule.slice(searchStart, searchEnd).includes("clipsData = [];"));
+});
+
+test("last selected workspace view is restored before first paint", () => {
+  const views = appAndTranslations[3];
+  assert.ok(index.includes('savedView === "multi") document.body.classList.add("multi-view")'));
+  assert.ok(index.includes('savedView === "clips") document.body.classList.add("clips-view")'));
+  assert.ok(views.includes("setActiveView(restoredView, false)"));
 });
