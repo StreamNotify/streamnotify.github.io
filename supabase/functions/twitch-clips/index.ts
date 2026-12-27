@@ -163,7 +163,9 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
     : Array.isArray(payload?.items) ? payload.items
     : Array.isArray(payload?.data) ? payload.data
     : [];
-  const cutoff = PERIOD_MS[period] ? Date.now() - PERIOD_MS[period] : 0;
+  // Kick's time parameter already applies the selected ranking window.
+  // Do not filter by created_at locally: a clip created earlier can still rank
+  // in the selected day/week window, and this extra cutoff incorrectly removed it.
   const clips = rows.map((clip: any) => {
     const id = String(clip.id || clip.clip_id || clip.slug || "");
     const createdAt = clip.created_at || clip.createdAt || clip.created || null;
@@ -189,7 +191,7 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
       broadcaster: { displayName: String(clip.channel?.user?.username || clip.channel?.username || slug), login: slug },
       platform: "Kick",
     };
-  }).filter((clip: any) => clip.id && (!cutoff || !clip.createdAt || new Date(clip.createdAt).getTime() >= cutoff));
+  }).filter((clip: any) => clip.id);
   const nextCursor = String(payload?.nextCursor || payload?.next_cursor || payload?.pagination?.next_cursor || payload?.pagination?.cursor || payload?.data?.nextCursor || payload?.data?.next_cursor || payload?.data?.pagination?.next_cursor || "");
   return { clips: clips.slice(0, limit), nextCursor };
 }
