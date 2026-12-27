@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const appFiles = await Promise.all([
+  readFile(new URL("../app.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-multistream.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-views.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-kick-auth.js", import.meta.url), "utf8")
+]);
+const app = appFiles.join("\n");
 const edge = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
 const migration = await readFile(new URL("../supabase/migrations/20261226203000_streamhub_multistream_preferences.sql", import.meta.url), "utf8");
 
