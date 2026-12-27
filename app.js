@@ -44,6 +44,12 @@ function restoreStreamDataCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
     if (!cached || Date.now() - cached.savedAt > 30 * 60 * 1000) return;
+    if (!channels.length && Array.isArray(cached.channels)) {
+      channels = cached.channels.filter(channel =>
+        channel && typeof channel.id === "string" && typeof channel.name === "string" &&
+        platforms.includes(channel.platform) && validatedChannelUrl(channel.url, channel.platform)
+      );
+    }
     const validUrls = new Set(channels.map(channel => channel.url));
     for (const [url, detail] of Object.entries(cached.details || {})) {
       if (validUrls.has(url) && detail && typeof detail === "object") channelDetails.set(url, detail);
@@ -67,7 +73,12 @@ function persistStreamDataCache() {
       const state = channelStatuses.get(String(channel.id));
       if (state === "online" || state === "offline") statuses[String(channel.id)] = state;
     }
-    localStorage.setItem(STREAM_DATA_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), details, statuses }));
+    localStorage.setItem(STREAM_DATA_CACHE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      channels: channels.map(({ id, name, url, platform }) => ({ id: String(id), name, url, platform })),
+      details,
+      statuses
+    }));
   } catch (error) {
     console.warn("Stream data cache could not be saved:", error);
   }
@@ -238,6 +249,12 @@ async function loadRemoteChannels() {
   }
 
   stopChannelPolling();
+  restoreStreamDataCache();
+  if (channels.length) {
+    remoteReady = true;
+    render();
+    renderClipsPanel();
+  }
   const generation = channelPollingGeneration;
   channelPollingController = new AbortController();
   const signal = channelPollingController.signal;
@@ -269,7 +286,7 @@ async function loadRemoteChannels() {
   } catch (error) {
     if (!isCurrentSession() || error.name === "AbortError") return;
     console.error(error);
-    channels = [];
+    if (!channels.length) channels = [];
     remoteReady = false;
   }
 
