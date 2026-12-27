@@ -89,29 +89,39 @@
         <div class="empty-state" id="multiStreamEmpty"><div class="empty-icon">+</div><h3>Мультистрим пока пуст</h3><p>Нажми «+» на карточках стримеров, чтобы добавить их сюда.</p><button class="button button-secondary" type="button" id="goToStreamers">Выбрать стримеров</button></div>
       </section>
       <section class="clips-section hidden" id="clipsSection">
-        <div class="section-heading clips-heading">
-          <div><div class="eyebrow">TWITCH + KICK CLIPS</div><h2>Поиск клипов</h2></div>
-          <button class="button button-primary" id="clipsSearchButton" type="button">Найти клипы</button>
-        </div>
-        <div class="clips-layout">
-          <aside class="clips-sidebar">
-            <div class="clips-sidebar-heading"><strong>Твои стримеры</strong><span id="clipsSelectedCount">0 выбрано</span></div>
-            <div class="clips-channel-actions"><button type="button" id="clipsSelectAll">Снять выбор</button><button type="button" id="clipsClearAll" class="hidden">Снять выбор</button></div>
-            <div class="clips-channel-list" id="clipsChannelList"></div>
-            <p class="clips-sidebar-note" id="clipsSidebarNote">Список берётся из добавленных тобой каналов с Twitch и Kick.</p>
-          </aside>
-          <div class="clips-main">
-            <div class="clips-filters">
-              <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod"><option value="last_day">За 24 часа</option><option value="last_week">За неделю</option><option value="last_month">За месяц</option><option value="all_time" selected>За всё время</option></select></label>
-              <label class="clips-filter-field"><span>Сортировка</span><select id="clipsSort"><option value="views">По просмотрам</option><option value="date_desc">Сначала новые</option><option value="date_asc">Сначала старые</option></select></label>
-              <label class="clips-filter-field clips-title-filter"><span>Поиск по названию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off"></label>
-              <label class="clips-filter-field clips-min-filter"><span id="clipsMinViewsLabel">Мин. просмотров: 0</span><input id="clipsMinViews" type="range" min="0" max="0" step="1" value="0" disabled></label>
-            </div>
-            <div class="clips-meta" id="clipsMeta">Выбери стримеров и нажми «Найти клипы».</div>
-            <div class="clips-grid" id="clipsGrid"></div>
-            <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
-            <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени локальные фильтры или выбери другого стримера.</p></div>
+        <div class="clips-picker-panel" id="clipsPickerPanel">
+          <div class="clips-picker-heading">
+            <div class="eyebrow">TWITCH + KICK CLIPS</div>
+            <h2>Выбери стримера</h2>
+            <p>Можно выбрать только одного стримера за одну загрузку.</p>
           </div>
+          <div class="clips-channel-list" id="clipsChannelList"></div>
+          <div class="clips-picker-footer">
+            <span id="clipsSelectedCount">Выбери одного стримера</span>
+            <button class="button button-primary" id="clipsSearchButton" type="button" disabled>Загрузить клипы</button>
+          </div>
+          <p class="clips-sidebar-note" id="clipsSidebarNote">Список берётся из добавленных тобой каналов с Twitch и Kick.</p>
+        </div>
+        <div class="clips-progress-panel hidden" id="clipsProgressPanel">
+          <div class="clips-progress-copy"><strong id="clipsProgressCount">Загружено 0 из 1 000</strong><span id="clipsProgressRemaining">Осталось 1 000</span></div>
+          <div class="clips-progress-track"><span id="clipsProgressBar"></span></div>
+          <p id="clipsProgressStatus">Подключаемся к платформе…</p>
+        </div>
+        <div class="clips-results-panel hidden" id="clipsResultsPanel">
+          <div class="clips-results-heading">
+            <div><div class="eyebrow">РЕЗУЛЬТАТЫ ЗАГРУЗКИ</div><h2>Клипы стримера</h2></div>
+            <button class="button button-secondary" id="clipsChangeStreamer" type="button">Выбрать другого</button>
+          </div>
+          <div class="clips-filters">
+            <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod"><option value="last_day">За 24 часа</option><option value="last_week">За неделю</option><option value="last_month">За месяц</option><option value="all_time" selected>За всё время</option></select></label>
+            <label class="clips-filter-field"><span>Сортировка</span><select id="clipsSort"><option value="views">По просмотрам</option><option value="date_desc">Сначала новые</option><option value="date_asc">Сначала старые</option></select></label>
+            <label class="clips-filter-field clips-title-filter"><span>Поиск по названию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off"></label>
+            <label class="clips-filter-field clips-min-filter"><span id="clipsMinViewsLabel">Мин. просмотров: 0</span><input id="clipsMinViews" type="range" min="0" max="0" step="1" value="0" disabled></label>
+          </div>
+          <div class="clips-meta" id="clipsMeta">Клипы загружены.</div>
+          <div class="clips-grid" id="clipsGrid"></div>
+          <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
+          <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени локальные фильтры.</p></div>
         </div>
       </section>
     </main>
