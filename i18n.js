@@ -2,6 +2,7 @@
   const STORAGE_KEY = "streamhub.language.v1";
   const translations = {
     "Включить уведомления":"Enable notifications","Войти через Kick":"Log in with Kick","Выйти":"Log out",
+    "StreamHub — All Your Streamers in One Place":"StreamHub — стримеры в одном месте",
     "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
     "Режим просмотра":"View mode","Стримеры":"Streamers","Мультистрим":"Multistream","Клипы":"Clips","Статистика":"Statistics",
@@ -120,7 +121,7 @@
     const original = state && current === state.last ? state.original : current;
     if (!state || current !== state.last) originalText.set(node, { original, last: current });
     const next = translate(original);
-    node.data = next;
+    if (next !== current) node.data = next;
     originalText.set(node, { original, last: next });
   }
   function applyAttribute(el, name) {
@@ -146,7 +147,7 @@
       for (const attr of ["placeholder","title","aria-label","aria-description","alt","content"]) if (el.hasAttribute?.(attr)) applyAttribute(el, attr);
     }
     if (root === document) {
-      document.title = translate("StreamHub — All Your Streamers in One Place");
+      document.title = language === "en" ? "StreamHub — All Your Streamers in One Place" : "StreamHub — стримеры в одном месте";
       document.documentElement.lang = language;
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.content = language === "en" ? "StreamHub — all your favorite streamers in one place." : "StreamHub — единый список стримеров с разных платформ.";
