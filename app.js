@@ -431,7 +431,7 @@ function render() {
   const query = searchInput.value.trim().toLocaleLowerCase("ru");
   const visible = channels.filter(channel =>
     (activePlatform === "all" || channel.platform === activePlatform) &&
-    (channel.name.toLocaleLowerCase("ru").includes(query) || channel.platform.toLocaleLowerCase("ru").includes(query))
+    ((channelDetails.get(channel.url)?.displayName || channel.name).toLocaleLowerCase("ru").includes(query) || channel.platform.toLocaleLowerCase("ru").includes(query))
   ).sort((a, b) => {
     const isOnline = channel => {
       const id = String(channel.id);
@@ -502,7 +502,7 @@ function render() {
     nameLabel.className = "streamer-name-text";
     // Always show the actual channel nickname saved from the platform URL.
     // Profile display names can be stale or unrelated to the streamer's login.
-    nameLabel.textContent = channel.name;
+    nameLabel.textContent = details?.displayName || channel.name;
     name.append(nameLabel);
     info.append(name);
     const liveDetails = document.createElement("div");
