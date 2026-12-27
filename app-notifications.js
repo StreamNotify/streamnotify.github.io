@@ -21,26 +21,25 @@ async function updateNotificationsLabel() {
   }
 }
 const PUSH_FUNCTION_URL = SUPABASE_URL + "/functions/v1/streamhub-push";
-async function pushAccountAction(action, payload = {}) {
+async function pushAccountAction(action, payload = {}, { signal } = {}) {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) throw new Error("Войди через Kick.");
-  const response = await fetch(PUSH_FUNCTION_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token },
-    body: JSON.stringify({ action, ...payload })
+  const response = await supabaseFunctionFetch(PUSH_FUNCTION_URL, { action, ...payload }, {
+    token: session.access_token,
+    signal
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Ошибка настроек уведомлений");
-  return result;
+  return readSupabaseFunctionJson(response, "Ошибка настроек уведомлений");
 }
-async function loadChannelStates() {
+
+async function loadChannelStates({ signal, generation = channelPollingGeneration } = {}) {
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     channelOfflineTimes.clear();
     render();
     return;
   }
   try {
-    const result = await pushAccountAction("channel_states");
+    const result = await pushAccountAction("channel_states", {}, { signal: signal || channelPollingController?.signal });
+    if (generation !== channelPollingGeneration) return;
     channelOfflineTimes.clear();
     for (const state of result.states || []) {
       const endedAt = Date.parse(state.last_stream_ended_at || "");
@@ -50,16 +49,20 @@ async function loadChannelStates() {
     }
     render();
   } catch (error) {
-    console.error("Channel stream history load failed:", error);
+    if (generation === channelPollingGeneration && error.name !== "AbortError") {
+      console.error("Channel stream history load failed:", error);
+    }
   }
 }
-async function loadNotificationPreferences() {
+
+async function loadNotificationPreferences({ signal, generation = channelPollingGeneration } = {}) {
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     notificationPreferences.clear();
     return;
   }
   try {
-    const result = await pushAccountAction("preferences_get");
+    const result = await pushAccountAction("preferences_get", {}, { signal: signal || channelPollingController?.signal });
+    if (generation !== channelPollingGeneration) return;
     notificationPreferences.clear();
     for (const item of result.preferences || []) {
       notificationPreferences.set(String(item.channel_id), {
@@ -68,10 +71,13 @@ async function loadNotificationPreferences() {
       });
     }
   } catch (error) {
-    console.error("Notification preferences load failed:", error);
+    if (generation === channelPollingGeneration && error.name !== "AbortError") {
+      console.error("Notification preferences load failed:", error);
+    }
   }
-  render();
+  if (generation === channelPollingGeneration) render();
 }
+
 async function saveNotificationPreference(channel, key, enabled) {
   const id = String(channel.id);
   const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false };
@@ -122,17 +128,11 @@ async function enablePushNotifications() {
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
       });
     }
-    const response = await fetch(PUSH_FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + session.access_token
-      },
-      body: JSON.stringify({ action: "subscribe", subscription: subscription.toJSON() })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Не удалось сохранить Push-подписку");
+    const response = await supabaseFunctionFetch(PUSH_FUNCTION_URL, {
+      action: "subscribe",
+      subscription: subscription.toJSON()
+    }, { token: session.access_token });
+    await readSupabaseFunctionJson(response, "Не удалось сохранить Push-подписку");
     label.textContent = "Уведомления включены";
   } catch (error) {
     console.error("Push subscription failed:", error);
