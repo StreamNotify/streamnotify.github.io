@@ -21,12 +21,18 @@ function renderClipRequestFilters(channel) {
     period.value = "all_time";
   }
   const current = period.value || "all_time";
-  period.replaceChildren(...periods.map(([value, label]) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    return option;
-  }));
+  const optionsAreCurrent = period.options.length === periods.length &&
+    periods.every(([value, label], index) =>
+      period.options[index].value === value && period.options[index].textContent === label
+    );
+  if (!optionsAreCurrent) {
+    period.replaceChildren(...periods.map(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      return option;
+    }));
+  }
   period.value = periods.some(([value]) => value === current) ? current : "all_time";
   period.disabled = !channel || clipsLoading;
 }
