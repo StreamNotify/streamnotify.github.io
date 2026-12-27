@@ -2,6 +2,15 @@
   const STORAGE_KEY = "streamhub.language.v1";
   const translations = {
     "Включить уведомления":"Enable notifications","Войти через Kick":"Log in with Kick","Выйти":"Log out",
+    "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
+    "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform does not provide a compatible embedded player.",
+    "Не удалось получить видео клипа.":"Could not retrieve the clip video.","Kick вернул недопустимую ссылку на видео.":"Kick returned an invalid video URL.",
+    "Не удалось загрузить видеоплеер.":"Could not load the video player.","Браузер не поддерживает воспроизведение этого клипа.":"Your browser does not support playback of this clip.",
+    "Kick не смог передать видео. Попробуй открыть клип на платформе.":"Kick could not deliver the video. Try opening the clip on the platform.",
+    "Twitch не вернул клипы ни в одном режиме сортировки.":"Twitch returned no clips in any sort order.",
+    "Достигнут лимит выгрузки: 1 000 клипов. Фильтры разблокированы.":"Upload limit reached: 1,000 clips. Filters are now available.",
+    "Не удалось определить платформу или логин по этой ссылке.":"Could not identify the platform or username from this link.",
+    "Этот канал уже добавлен.":"This channel has already been added.","Канал":"Channel",
     "StreamHub — All Your Streamers in One Place":"StreamHub — стримеры в одном месте",
     "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
@@ -112,6 +121,7 @@
   function translate(value) {
     if (language === "ru") return value;
     if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
+    for (const [ru, en] of Object.entries(translations)) if (value.includes(ru)) value = value.replaceAll(ru, en);
     for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
     return value;
   }
