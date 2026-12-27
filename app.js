@@ -12,6 +12,7 @@ let clipsDisplayLimit = 100;
 let clipsMinViewsValue = null;
 let clipsHasLoaded = false;
 let clipsRequestId = 0;
+let clipsRequestPlatform = null;
 const notificationPreferences = new Map();
 let activePlatform = "all";
 let deleteSelectionMode = false;
@@ -635,6 +636,40 @@ function formatClipDuration(value) {
   const seconds = Math.max(0, Math.floor(Number(value) || 0));
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
+function renderClipRequestFilters(channel) {
+  const period = document.getElementById("clipsPeriod");
+  const sort = document.getElementById("clipsSort");
+  if (!period || !sort) return;
+  const periods = [
+    ["last_day", "За 24 часа"],
+    ["last_week", "За неделю"],
+    ["last_month", "За месяц"],
+    ["all_time", "За всё время"]
+  ];
+  const sorts = channel?.platform === "Kick"
+    ? [["views", "По просмотрам"], ["date", "Сначала новые"]]
+    : [["views", "По просмотрам"]];
+  if (channel?.platform !== clipsRequestPlatform) {
+    clipsRequestPlatform = channel?.platform || null;
+    period.value = "all_time";
+    sort.value = "views";
+  }
+  const fill = (select, items, selected) => {
+    const current = selected || select.value;
+    select.replaceChildren(...items.map(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      return option;
+    }));
+    select.value = items.some(([value]) => value === current) ? current : items[0][0];
+  };
+  fill(period, periods, period.value);
+  fill(sort, sorts, sort.value);
+  period.disabled = !channel || clipsLoading;
+  sort.disabled = !channel || clipsLoading;
+}
+
 function renderClipsPanel() {
   const picker = document.getElementById("clipsPickerPanel");
   const results = document.getElementById("clipsResultsPanel");
@@ -697,6 +732,8 @@ function renderClipsPanel() {
     label.append(checkbox, avatar, info, platformIcon);
     list.append(label);
   }
+  const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
+  renderClipRequestFilters(selectedChannel);
   const count = clipsSelectedChannelIds.size;
   const countNode = document.getElementById("clipsSelectedCount");
   if (countNode) countNode.textContent = count === 1 ? "1 стример выбран" : "Выбери одного стримера";
@@ -725,30 +762,13 @@ function renderClipsResults() {
   minViewsInput.value = String(clipsMinViewsValue);
   if (minViewsLabel) minViewsLabel.textContent = "Мин. просмотров: " + clipsMinViewsValue.toLocaleString("ru-RU");
   const minViews = clipsMinViewsValue;
-  const sort = document.getElementById("clipsSort").value;
-  const period = document.getElementById("clipsPeriod").value;
-  for (const id of ["clipsPeriod", "clipsSort", "clipsQuery"]) {
-    const filter = document.getElementById(id);
-    if (filter) filter.disabled = clipsLoading;
-  }
+  const queryInput = document.getElementById("clipsQuery");
+  if (queryInput) queryInput.disabled = clipsLoading;
   minViewsInput.disabled = clipsLoading || clipsData.length === 0;
-  const now = Date.now();
-  const periodMs = period === "last_day" ? 24 * 60 * 60 * 1000
-    : period === "last_week" ? 7 * 24 * 60 * 60 * 1000
-    : period === "last_month" ? 30 * 24 * 60 * 60 * 1000
-    : 0;
-  const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip => {
-    const createdAt = Date.parse(clip.createdAt || "");
-    const inPeriod = !periodMs || (Number.isFinite(createdAt) && createdAt >= now - periodMs);
-    return inPeriod &&
-      (Number(clip.viewCount) || 0) >= minViews &&
-      (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query));
-  });
-  visible.sort((a, b) => {
-    if (sort === "date_desc") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    if (sort === "date_asc") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    return (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0);
-  });
+  const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip =>
+    (Number(clip.viewCount) || 0) >= minViews &&
+    (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
+  );
   const displayed = visible.slice(0, clipsDisplayLimit);
   grid.replaceChildren();
   for (const clip of displayed) {
@@ -962,9 +982,10 @@ async function searchStreamerClips() {
   try {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
-    // Всегда выгружаем полный доступный период и только в порядке убывания просмотров.
-    // Фильтры периода, названия и минимальных просмотров применяются локально к уже загруженным клипам.
-    const sortModes = ["VIEWS_DESC"];
+    // Период и сортировка передаются платформе; поиск по названию и минимум просмотров остаются локальными.
+    const selectedPeriod = document.getElementById("clipsPeriod").value;
+    const selectedSort = document.getElementById("clipsSort").value;
+    const sortModes = [selectedSort === "date" ? "DATE" : "VIEWS_DESC"];
     const seenClipKeys = new Set();
     let pageNumber = 0;
     let successfulSorts = 0;
@@ -983,9 +1004,9 @@ async function searchStreamerClips() {
           body: JSON.stringify({
             action: "search_clips",
             channel_ids: [String(channel.id)],
-            period: "all_time",
+            period: selectedPeriod,
             cursor,
-            sort
+            sort: selectedSort
           })
         });
         let response = await send(session?.access_token);
@@ -1055,6 +1076,7 @@ document.getElementById("clipsChangeStreamer").addEventListener("click", () => {
   clipsMinViewsValue = null;
   clipsErrorMessage = "";
   clipsSelectedChannelIds.clear();
+  clipsRequestPlatform = null;
   clipsDisplayLimit = 100;
   renderClipsPanel();
 });
@@ -1063,8 +1085,6 @@ document.getElementById("clipsMinViews").addEventListener("input", event => {
   clipsMinViewsValue = Number(event.target.value) || 0;
   renderClipsResults();
 });
-document.getElementById("clipsSort").addEventListener("change", renderClipsResults);
-document.getElementById("clipsPeriod").addEventListener("change", renderClipsResults);
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
   clipsDisplayLimit += 100;
   renderClipsResults();
