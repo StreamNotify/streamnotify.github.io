@@ -276,9 +276,14 @@ test("Twitch profile-only metadata never forces an unknown stream status to offl
   assert.match(status, /if \(typeof detail\.isLive === "boolean"\)/);
 });
 
-test("Kick avatar lookup uses the authenticated Kick API and persists resolved profile pictures", () => {
+test("Kick avatar lookup uses authenticated API and a persistent slug-keyed cache before first render", () => {
   assert.match(coreApp, /kickApi\("channel_avatars"/);
   assert.doesNotMatch(coreApp, /supabaseFunctionFetch\(KICK_FUNCTION_URL,\s*\{\s*action:\s*"channel_avatars"/);
+  assert.match(coreApp, /const CHANNEL_AVATAR_CACHE_KEY = "streamhub\.channel-avatars\.v1"/);
+  assert.match(coreApp, /function channelAvatarCacheKey\(channel\)/);
+  assert.match(coreApp, /function restoreChannelAvatarCache\(\)/);
+  assert.match(coreApp, /restoreChannelAvatarCache\(\)/);
   assert.match(coreApp, /channelAvatars\.set\(url, picture\)/);
+  assert.match(coreApp, /persistChannelAvatarCache\(\)/);
   assert.match(coreApp, /persistStreamDataCache\(\)/);
 });
