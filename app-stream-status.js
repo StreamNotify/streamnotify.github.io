@@ -8,9 +8,10 @@ function getTwitchLogin(channel) {
   }
 }
 
-async function checkTwitchChannel(channel) {
+async function checkTwitchChannel(channel, generation) {
   const login = getTwitchLogin(channel);
   const id = String(channel.id);
+  if (generation !== channelPollingGeneration) return;
   if (!login) {
     channelStatuses.set(id, "error");
     return;
@@ -22,9 +23,11 @@ async function checkTwitchChannel(channel) {
     const response = await fetch(endpoint, { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const result = (await response.text()).trim();
+    if (generation !== channelPollingGeneration) return;
     if (!result || /error|bad request|not found/i.test(result)) throw new Error(result || "Пустой ответ");
     channelStatuses.set(id, /STREAMHUB_OFFLINE| is offline|offline/i.test(result) ? "offline" : "online");
   } catch (error) {
+    if (generation !== channelPollingGeneration) return;
     console.error("Twitch status check failed:", login, error);
     channelStatuses.set(id, "error");
   }
@@ -33,16 +36,18 @@ async function checkTwitchChannel(channel) {
 async function checkTwitchStatuses() {
   if (twitchCheckRunning) return;
   twitchCheckRunning = true;
+  const generation = channelPollingGeneration;
   try {
     const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
-    await Promise.all(twitchChannels.map(checkTwitchChannel));
+    await Promise.all(twitchChannels.map(channel => checkTwitchChannel(channel, generation)));
+    if (generation !== channelPollingGeneration) return;
     render();
     renderClipsPanel();
-    if (remoteReady && twitchChannels.length && !twitchCheckTimer) {
-      twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
-    }
   } finally {
     twitchCheckRunning = false;
+    if (remoteReady && channels.some(channel => channel.platform === "Twitch") && !twitchCheckTimer) {
+      twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
+    }
   }
 }
 
@@ -59,12 +64,14 @@ function getKickSlug(channel) {
 async function checkKickStatuses() {
   if (kickCheckRunning) return;
   kickCheckRunning = true;
+  const generation = channelPollingGeneration;
   try {
     const kickChannels = channels.filter(channel => channel.platform === "Kick");
     const groups = [];
     for (let i = 0; i < kickChannels.length; i += 50) groups.push(kickChannels.slice(i, i + 50));
 
     for (const group of groups) {
+      if (generation !== channelPollingGeneration) return;
       const entries = group.map(channel => ({ channel, slug: getKickSlug(channel) }));
       entries.forEach(({ channel, slug }) => {
         if (!slug) channelStatuses.set(String(channel.id), "error");
@@ -84,29 +91,33 @@ async function checkKickStatuses() {
           body: JSON.stringify({ action: "check_statuses", slugs: valid.map(item => item.slug) })
         });
         const result = await response.json();
+        if (generation !== channelPollingGeneration) return;
         if (!response.ok) throw new Error(result.error || "Kick status request failed");
         for (const item of valid) {
           const status = result.statuses?.[item.slug];
           channelStatuses.set(String(item.channel.id), status === "online" ? "online" : status === "offline" ? "offline" : "error");
         }
       } catch (error) {
+        if (generation !== channelPollingGeneration) return;
         console.error("Kick status check failed:", error);
         valid.forEach(item => channelStatuses.set(String(item.channel.id), "error"));
       }
     }
+    if (generation !== channelPollingGeneration) return;
     render();
     renderClipsPanel();
-    if (remoteReady && kickChannels.length && !kickCheckTimer) {
-      kickCheckTimer = setInterval(checkKickStatuses, 60000);
-    }
   } finally {
     kickCheckRunning = false;
+    if (remoteReady && channels.some(channel => channel.platform === "Kick") && !kickCheckTimer) {
+      kickCheckTimer = setInterval(checkKickStatuses, 60000);
+    }
   }
 }
 
 
 async function checkStreamDetails() {
   if (detailsCheckRunning) return;
+  const generation = channelPollingGeneration;
   const targets = channels.filter(channel => ["Kick", "Twitch"].includes(channel.platform));
   if (!targets.length) return;
   detailsCheckRunning = true;
@@ -117,6 +128,7 @@ async function checkStreamDetails() {
       body: JSON.stringify({ action: "stream_details", channels: targets.map(channel => ({ platform: channel.platform, url: channel.url })) })
     });
     const result = await response.json();
+    if (generation !== channelPollingGeneration) return;
     if (!response.ok) throw new Error(result.error || "Stream details request failed");
     for (const channel of targets) {
       const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
@@ -126,9 +138,12 @@ async function checkStreamDetails() {
     }
     render();
   } catch (error) {
+    if (generation !== channelPollingGeneration) return;
     console.error("Stream details refresh failed:", error);
   } finally {
     detailsCheckRunning = false;
-    if (remoteReady && targets.length && !detailsCheckTimer) detailsCheckTimer = setInterval(checkStreamDetails, 60000);
+    if (remoteReady && channels.some(channel => ["Kick", "Twitch"].includes(channel.platform)) && !detailsCheckTimer) {
+      detailsCheckTimer = setInterval(checkStreamDetails, 60000);
+    }
   }
 }
