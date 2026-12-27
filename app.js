@@ -127,6 +127,7 @@ function stopChannelPolling() {
 
 function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
+  localStorage.removeItem("streamhub.kick.profile.v1");
   localStorage.removeItem(STREAM_DATA_CACHE_KEY);
   kickProfileData = null;
   channels = [];
@@ -191,7 +192,7 @@ async function refreshKickSession(session, signal) {
         expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000
       };
       localStorage.setItem(KICK_SESSION_KEY, JSON.stringify(nextSession));
-      kickProfileData = refreshed.user || kickProfileData;
+      if (refreshed.user) cacheKickProfile(refreshed.user);
       renderKickProfile();
       return nextSession;
     })().finally(() => { kickRefreshPromise = null; });
@@ -273,7 +274,7 @@ async function loadRemoteChannels() {
   const profilePromise = kickApi("profile_get", {}, { signal })
     .then(profileResult => {
       if (!isCurrentSession()) return;
-      kickProfileData = profileResult.user;
+      cacheKickProfile(profileResult.user);
       renderKickProfile();
     })
     .catch(error => {
