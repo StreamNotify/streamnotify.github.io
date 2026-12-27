@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, join, resolve, sep } from "node:path";
+import { chromium } from "playwright";
+
+const root = process.cwd();
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml"
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
+    let target = resolve(root, "." + pathname);
+    if (target !== root && !target.startsWith(root + sep)) {
+      response.writeHead(403).end("Forbidden");
+      return;
+    }
+    try {
+      if ((await stat(target)).isDirectory()) target = join(target, "index.html");
+    } catch {}
+    const body = await readFile(target);
+    response.writeHead(200, {
+      "Content-Type": contentTypes[extname(target)] || "application/octet-stream",
+      "Cache-Control": "no-store"
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end("Not found");
+  }
+});
+
+await new Promise((resolveListen, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolveListen);
+});
+const address = server.address();
+const origin = `http://127.0.0.1:${address.port}`;
+let browser;
+
+try {
+  browser = await chromium.launch({ headless: true });
+
+  const guest = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const guestErrors = [];
+  guest.on("pageerror", error => guestErrors.push(error.message));
+  await guest.goto(origin, { waitUntil: "domcontentloaded" });
+  await guest.locator("#languageSwitch").waitFor();
+  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "RU");
+  await guest.locator("#languageSwitch").click();
+  assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
+  assert.equal((await guest.locator('[data-view="list"]').innerText()).trim(), "Стримеры");
+  await guest.locator("#languageSwitch").click();
+  assert.equal(await guest.locator("html").getAttribute("lang"), "en");
+  assert.deepEqual(guestErrors, [], "guest page must not throw runtime errors");
+
+  const workspace = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const workspaceErrors = [];
+  workspace.on("pageerror", error => workspaceErrors.push(error.message));
+  await workspace.addInitScript(() => {
+    localStorage.setItem("streamhub.kick.session.v1", JSON.stringify({
+      access_token: "browser-test-token",
+      refresh_token: "browser-test-refresh",
+      expires_at: Date.now() + 3600000
+    }));
+  });
+  await workspace.route("https://srzyvxhmdrobxaeesgna.supabase.co/functions/v1/**", async route => {
+    let payload = {};
+    try { payload = JSON.parse(route.request().postData() || "{}"); } catch {}
+    const result = payload.action === "profile_get"
+      ? { user: { name: "Browser QA" } }
+      : payload.action === "channels_list"
+        ? { channels: [] }
+        : {};
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(result)
+    });
+  });
+  await workspace.goto(origin, { waitUntil: "domcontentloaded" });
+  await workspace.locator("#addButton").waitFor({ state: "visible" });
+  await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
+
+  await workspace.locator('[data-view="clips"]').click();
+  assert.equal(await workspace.locator("#clipsSection").isVisible(), true);
+  assert.equal(await workspace.locator("#clipsSearchButton").isDisabled(), true);
+  assert.equal(await workspace.locator('[data-view="clips"]').getAttribute("aria-pressed"), "true");
+
+  await workspace.locator('[data-view="multi"]').click();
+  assert.equal(await workspace.locator("#multiStreamSection").isVisible(), true);
+  assert.equal(await workspace.locator('[data-view="multi"]').getAttribute("aria-pressed"), "true");
+  await workspace.locator("#goToStreamers").click();
+  assert.equal(await workspace.locator("#directory").isVisible(), true);
+  assert.equal(await workspace.locator('[data-view="list"]').getAttribute("aria-pressed"), "true");
+
+  await workspace.locator("#addButton").click();
+  assert.equal(await workspace.locator("#addDialog").isVisible(), true);
+  assert.equal(await workspace.locator("#addDialog").getAttribute("aria-labelledby"), "addDialogTitle");
+  await workspace.keyboard.press("Escape");
+  assert.equal(await workspace.locator("#addDialog").isVisible(), false);
+
+  await workspace.setViewportSize({ width: 390, height: 844 });
+  await workspace.locator('[data-view="clips"]').click();
+  const dimensions = await workspace.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  assert.ok(
+    dimensions.content <= dimensions.viewport + 1,
+    `mobile layout overflows horizontally: ${JSON.stringify(dimensions)}`
+  );
+  assert.deepEqual(workspaceErrors, [], "authenticated workspace must not throw runtime errors");
+
+  console.log("Browser smoke tests passed: guest, language switching, authenticated navigation, dialog keyboard behavior, and mobile layout.");
+} finally {
+  await browser?.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
