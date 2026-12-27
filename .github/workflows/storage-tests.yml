@@ -1,13 +1,13 @@
-name: StreamHub storage regression tests
+name: StreamHub quality checks
+
 on:
   push:
-    branches:
-      - fix/migrate-legacy-browser-data
   pull_request:
     branches:
       - main
+
 jobs:
-  storage-tests:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,5 @@ jobs:
         run: node tests/stream-duration.test.cjs
       - name: Run storage regression tests
         run: node --test tests/storage.test.mjs
+      - name: Run design system and localization checks
+        run: node --test tests/quality-gates.test.mjs
