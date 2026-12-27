@@ -195,7 +195,7 @@ test("guest landing text uses approved high-contrast color tokens", () => {
   assert.match(styles, /\.eyebrow\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.hero h1 span\{color:var\(--sh-accent-strong\)\}/);
   assert.match(styles, /\.hero p\{color:var\(--sh-text-label\)/);
-  assert.doesNotMatch(index, /id="languageSwitch"[^>]*aria-label=/);
+  assert.doesNotMatch(index, /id="languageSwitch"[^>]*(?:aria-label|title)=/);
 });
 
 test("keyboard focus and dynamic status updates are accessible", () => {
