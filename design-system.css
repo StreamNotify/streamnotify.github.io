@@ -68,6 +68,14 @@
   --sh-font-size-card-title: var(--sh-type-16);
   --sh-font-size-subheading: var(--sh-type-20);
   --sh-font-size-page-heading: var(--sh-type-27);
+  /* Shared font weights — preserve existing visual hierarchy. */
+  --sh-weight-regular: 400;
+  --sh-weight-medium: 500;
+  --sh-weight-semibold: 600;
+  --sh-weight-bold: 700;
+  --sh-weight-strong: 750;
+  --sh-weight-extrabold: 800;
+
   /* Typography */
   --sh-font-body: "Inter", sans-serif;
   --sh-font-display: "Manrope", sans-serif;
@@ -89,7 +97,7 @@
   /* Semantic states: reserved for status, warning, and destructive feedback */
   --sh-danger: #bd4653;
   --sh-warning: #e5b65c;
-  --sh-success: #168642;
+  --sh-success: var(--sh-accent-strong);
   --sh-danger-soft: #fff5f5;
   --sh-danger-border: #f0d7da;
   --sh-warning-soft: color-mix(in srgb, var(--sh-warning) 12%, var(--sh-surface));
