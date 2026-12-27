@@ -172,7 +172,7 @@ test("Supabase requests are centralized, refresh is single-flight, and account d
   assert.match(app, /async function refreshKickSession\(/);
   assert.match(app, /kickRefreshPromise/);
   assert.match(app, /channelPollingController\?\.abort\(\)/);
-  assert.match(app, /signal: signal/);
+  assert.match(app, /options\.signal = signal/);
   assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL|TWITCH_CLIPS_FUNCTION_URL)/);
   assert.match(app, /function abortableDelay\(/);
   assert.match(app, /abortableDelay\(450, requestController\.signal\)/);
