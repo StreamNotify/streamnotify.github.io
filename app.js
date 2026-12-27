@@ -715,11 +715,11 @@ function renderClipsPanel() {
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
     searchButton.disabled = !selectedChannel || clipsLoading;
-    searchButton.classList.toggle("hidden", clipsLoading);
-    if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
+    searchButton.classList.remove("hidden");
+    searchButton.textContent = "Загрузить клипы";
   }
   const progressPanel = document.getElementById("clipsProgressPanel");
-  progressPanel?.classList.toggle("hidden", !clipsLoading);
+  progressPanel?.classList.add("hidden");
   const queryInput = document.getElementById("clipsQuery");
   if (queryInput) queryInput.disabled = clipsLoading || clipsData.length === 0;
   const title = document.getElementById("clipsResultsTitle");
@@ -777,7 +777,7 @@ function renderClipsResults() {
   minViewsInput.disabled = maxViewsInput.disabled = clipsLoading || clipsData.length === 0;
   const minViews = clipsMinViewsValue;
   const maxViews = clipsMaxViewsValue;
-  const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip =>
+  const visible = clipsLoading ? [] : clipsData.filter(clip =>
     (Number(clip.viewCount) || 0) >= minViews &&
     (Number(clip.viewCount) || 0) <= maxViews &&
     (!query || [clip.title, clip.description, clip.game].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query))
@@ -959,16 +959,24 @@ function renderClipsResults() {
     card.append(link, info);
     grid.append(card);
   }
-  empty.classList.toggle("hidden", visible.length > 0 || clipsLoading || clipsData.length > 0);
+  empty.classList.toggle("hidden", visible.length > 0 || (!clipsLoading && clipsData.length > 0));
+  if (clipsLoading) {
+    const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id)));
+    const channelName = selectedChannel?.name || "стримера";
+    empty.classList.add("is-loading");
+    document.getElementById("clipsEmptyTitle").textContent = "Клипы канала " + channelName + " загружаются";
+    document.getElementById("clipsEmptyDescription").textContent = "";
+    empty.classList.remove("hidden");
+  } else
   if (clipsErrorMessage && !clipsLoading && !clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "Не удалось загрузить клипы";
     document.getElementById("clipsEmptyDescription").textContent = clipsErrorMessage;
     empty.classList.remove("hidden");
-  } else if (!visible.length && clipsData.length) {
+  } else if (!clipsLoading && !visible.length && clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "По этим фильтрам ничего нет";
     document.getElementById("clipsEmptyDescription").textContent = "Попробуй изменить поиск или минимальное количество просмотров.";
     empty.classList.remove("hidden");
-  } else if (!clipsData.length && !clipsLoading) {
+  } else if (!clipsLoading && !clipsData.length) {
     document.getElementById("clipsEmptyTitle").textContent = "Клипы пока не загружены";
     document.getElementById("clipsEmptyDescription").textContent = "Выбери одного стримера и нажми «Загрузить клипы».";
     empty.classList.remove("hidden");
@@ -982,11 +990,8 @@ function renderClipsResults() {
         ? "Загрузка завершена: " + clipsData.length.toLocaleString("ru-RU") + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
         : "";
   }
-  const progressFill = document.getElementById("clipsProgressFill");
   const progressPanel = document.getElementById("clipsProgressPanel");
-  const progressValue = clipsLoading ? Math.min(95, Math.max(2, clipsData.length / 1000 * 100)) : 100;
-  if (progressFill) progressFill.style.width = progressValue + "%";
-  if (progressPanel) progressPanel.setAttribute("aria-valuenow", String(Math.round(progressValue)));
+  progressPanel?.classList.add("hidden");
   const moreButton = document.getElementById("clipsLoadMore");
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
   const picker = document.getElementById("clipsPickerPanel");
@@ -1018,12 +1023,10 @@ async function searchStreamerClips() {
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
-  button.classList.add("hidden");
+  button.disabled = true;
+  button.classList.remove("hidden");
   const progressPanel = document.getElementById("clipsProgressPanel");
-  progressPanel?.classList.remove("hidden");
-  const progressFill = document.getElementById("clipsProgressFill");
-  if (progressFill) progressFill.style.width = "2%";
-  progressPanel?.setAttribute("aria-valuenow", "2");
+  progressPanel?.classList.add("hidden");
   renderClipsPanel();
   try {
     let session = null;
