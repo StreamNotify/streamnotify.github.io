@@ -1,18 +1,22 @@
 let multiStreamIds = [];
 let multiStreamSaveQueue = Promise.resolve();
-async function loadMultiStreamPreferences() {
+async function loadMultiStreamPreferences({ signal, generation = channelPollingGeneration } = {}) {
   try {
-    const result = await kickApi("multi_stream_get");
+    const result = await kickApi("multi_stream_get", {}, { signal: signal || channelPollingController?.signal });
+    if (generation !== channelPollingGeneration) return;
     multiStreamIds = result.has_preferences && Array.isArray(result.channel_ids)
       ? result.channel_ids.map(String)
       : [];
   } catch (error) {
+    if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Multi-stream preferences load failed:", error);
     multiStreamIds = [];
   }
+  if (generation !== channelPollingGeneration) return;
   render();
   renderMultiStream();
 }
+
 function saveMultiStream() {
   const snapshot = [...multiStreamIds];
   multiStreamSaveQueue = multiStreamSaveQueue.then(async () => {
