@@ -10,6 +10,7 @@ let clipsErrorCount = 0;
 let clipsProgressMessage = "";
 let clipsDisplayLimit = 100;
 let clipsMinViewsValue = null;
+let clipsMaxViewsValue = null;
 let clipsHasLoaded = false;
 let clipsRequestId = 0;
 let clipsRequestPlatform = null;
@@ -647,14 +648,8 @@ function renderClipRequestFilters(channel) {
     ["all_time", "За всё время"]
   ];
   const sorts = channel?.platform === "Kick"
-    ? [["views", "По просмотрам"], ["date", "Сначала новые"]]
-    : [
-        ["VIEWS_DESC", "По просмотрам (сначала больше)"],
-        ["VIEWS_ASC", "По просмотрам (сначала меньше)"],
-        ["TRENDING", "По трендовости"],
-        ["CREATED_AT_DESC", "Сначала новые"],
-        ["CREATED_AT_ASC", "Сначала старые"]
-      ];
+    ? [["views", "По просмотрам"]]
+    : [["VIEWS_DESC", "По просмотрам (сначала больше)"]];
   if (channel?.platform !== clipsRequestPlatform) {
     clipsRequestPlatform = channel?.platform || null;
     period.value = "all_time";
@@ -756,23 +751,40 @@ function renderClipsResults() {
   if (!grid || !empty) return;
   const query = document.getElementById("clipsQuery").value.trim().toLocaleLowerCase("ru");
   const minViewsInput = document.getElementById("clipsMinViews");
+  const maxViewsInput = document.getElementById("clipsMaxViews");
   const minViewsLabel = document.getElementById("clipsMinViewsLabel");
+  const maxViewsLabel = document.getElementById("clipsMaxViewsLabel");
+  const rangeTrack = document.getElementById("clipsViewsRangeTrack");
   const clipViewCounts = clipsData.map(clip => Math.max(0, Number(clip.viewCount) || 0));
   const minAvailableViews = clipViewCounts.length ? Math.min(...clipViewCounts) : 0;
   const maxAvailableViews = clipViewCounts.length ? Math.max(...clipViewCounts) : 0;
-  if (clipsLoading || clipsMinViewsValue === null || clipsMinViewsValue < minAvailableViews) clipsMinViewsValue = minAvailableViews;
+  if (clipsLoading || clipsMinViewsValue === null) {
+    clipsMinViewsValue = minAvailableViews;
+    clipsMaxViewsValue = maxAvailableViews;
+  }
   clipsMinViewsValue = Math.min(maxAvailableViews, Math.max(minAvailableViews, clipsMinViewsValue));
-  minViewsInput.min = String(minAvailableViews);
-  minViewsInput.max = String(maxAvailableViews);
-  minViewsInput.step = "1";
+  clipsMaxViewsValue = Math.min(maxAvailableViews, Math.max(clipsMinViewsValue, clipsMaxViewsValue ?? maxAvailableViews));
+  for (const input of [minViewsInput, maxViewsInput]) {
+    input.min = String(minAvailableViews);
+    input.max = String(maxAvailableViews);
+    input.step = "1";
+  }
   minViewsInput.value = String(clipsMinViewsValue);
-  if (minViewsLabel) minViewsLabel.textContent = "Мин. просмотров: " + clipsMinViewsValue.toLocaleString("ru-RU");
-  const minViews = clipsMinViewsValue;
+  maxViewsInput.value = String(clipsMaxViewsValue);
+  if (minViewsLabel) minViewsLabel.textContent = "От " + clipsMinViewsValue.toLocaleString("ru-RU");
+  if (maxViewsLabel) maxViewsLabel.textContent = "До " + clipsMaxViewsValue.toLocaleString("ru-RU");
+  const span = maxAvailableViews - minAvailableViews || 1;
+  const leftPercent = ((clipsMinViewsValue - minAvailableViews) / span) * 100;
+  const rightPercent = ((clipsMaxViewsValue - minAvailableViews) / span) * 100;
+  if (rangeTrack) rangeTrack.style.background = "linear-gradient(to right, #e5ece7 0%, #e5ece7 " + leftPercent + "%, #35c96b " + leftPercent + "%, #35c96b " + rightPercent + "%, #e5ece7 " + rightPercent + "%, #e5ece7 100%)";
   const queryInput = document.getElementById("clipsQuery");
   if (queryInput) queryInput.disabled = clipsLoading;
-  minViewsInput.disabled = clipsLoading || clipsData.length === 0;
+  minViewsInput.disabled = maxViewsInput.disabled = clipsLoading || clipsData.length === 0;
+  const minViews = clipsMinViewsValue;
+  const maxViews = clipsMaxViewsValue;
   const visible = clipsLoading ? [...clipsData] : clipsData.filter(clip =>
     (Number(clip.viewCount) || 0) >= minViews &&
+    (Number(clip.viewCount) || 0) <= maxViews &&
     (!query || String(clip.title || "").toLocaleLowerCase("ru").includes(query))
   );
   const displayed = visible.slice(0, clipsDisplayLimit);
@@ -979,6 +991,7 @@ async function searchStreamerClips() {
   clipsProgressMessage = "";
   clipsDisplayLimit = 100;
   clipsMinViewsValue = null;
+  clipsMaxViewsValue = null;
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
@@ -1080,6 +1093,7 @@ document.getElementById("clipsChangeStreamer").addEventListener("click", () => {
   clipsHasLoaded = false;
   clipsData = [];
   clipsMinViewsValue = null;
+  clipsMaxViewsValue = null;
   clipsErrorMessage = "";
   clipsSelectedChannelIds.clear();
   clipsRequestPlatform = null;
@@ -1088,7 +1102,11 @@ document.getElementById("clipsChangeStreamer").addEventListener("click", () => {
 });
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
 document.getElementById("clipsMinViews").addEventListener("input", event => {
-  clipsMinViewsValue = Number(event.target.value) || 0;
+  clipsMinViewsValue = Math.min(Number(event.target.value) || 0, clipsMaxViewsValue ?? 0);
+  renderClipsResults();
+});
+document.getElementById("clipsMaxViews").addEventListener("input", event => {
+  clipsMaxViewsValue = Math.max(Number(event.target.value) || 0, clipsMinViewsValue ?? 0);
   renderClipsResults();
 });
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
