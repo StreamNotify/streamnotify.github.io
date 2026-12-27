@@ -3,7 +3,7 @@ self.addEventListener("push", event => {
   try { data = event.data ? event.data.json() : {}; } catch {}
   const title = data.title || "StreamHub";
   const options = {
-    body: data.body || "Стрим начался",
+    body: data.body || "Your stream is live",
     icon: "./favicon.ico",
     badge: "./favicon.ico",
     tag: data.tag || "streamhub-live",
