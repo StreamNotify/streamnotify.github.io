@@ -70,6 +70,32 @@ function stopChannelPolling() {
   detailsCheckTimer = null;
 }
 
+function expireKickSession() {
+  localStorage.removeItem(KICK_SESSION_KEY);
+  kickProfileData = null;
+  channels = [];
+  multiStreamIds = [];
+  clipsSelectedChannelIds.clear();
+  clipsData = [];
+  cancelClipSearch();
+  clipsErrorMessage = "";
+  clipsHasLoaded = false;
+  channelOfflineTimes.clear();
+  channelStatuses.clear();
+  lastConfirmedStatuses.clear();
+  channelAvatars.clear();
+  channelDetails.clear();
+  notificationPreferences.clear();
+  deleteSelectionMode = false;
+  selectedDeleteIds.clear();
+  remoteReady = false;
+  stopChannelPolling();
+  renderKickProfile();
+  render();
+  renderClipsPanel();
+}
+
+
 function supabaseFunctionFetch(endpoint, payload, { token = SUPABASE_KEY, signal } = {}) {
   const options = {
     method: "POST",
@@ -131,27 +157,12 @@ async function kickApi(action, payload = {}, { signal = channelPollingController
       response = await send(session.access_token);
     } catch (error) {
       if (error.name === "AbortError") throw error;
-      localStorage.removeItem(KICK_SESSION_KEY);
-      kickProfileData = null;
-      channels = [];
-      multiStreamIds = [];
-      remoteReady = false;
-      stopChannelPolling();
-      renderKickProfile();
-      render();
+      expireKickSession();
       throw new Error("Сессия Kick истекла. Войди снова.");
     }
   }
 
-  if (response.status === 401) {
-    localStorage.removeItem(KICK_SESSION_KEY);
-    kickProfileData = null;
-    channels = [];
-    remoteReady = false;
-    stopChannelPolling();
-    renderKickProfile();
-    render();
-  }
+  if (response.status === 401 && !signal?.aborted) expireKickSession();
   return readSupabaseFunctionJson(response, "Ошибка запроса");
 }
 
