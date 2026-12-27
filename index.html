@@ -7,8 +7,15 @@
   <meta name="description" content="StreamHub — единый список стримеров с разных платформ.">
   <title>StreamHub — стримеры в одном месте</title>
   <link rel="icon" href="data:,">
-  <script>document.documentElement.classList.toggle("logged-in", !!localStorage.getItem("streamhub.kick.session.v1")); document.documentElement.classList.toggle("logged-out", !localStorage.getItem("streamhub.kick.session.v1"));</script>
-  <link rel="stylesheet" href="styles.css">
+  <script>
+    (() => {
+      let loggedIn = false;
+      try { loggedIn = !!localStorage.getItem("streamhub.kick.session.v1"); } catch {}
+      document.documentElement.classList.toggle("logged-in", loggedIn);
+      document.documentElement.classList.toggle("logged-out", !loggedIn);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261227-authfix2">
 </head>
 <body>
   <div class="app-shell">
@@ -141,7 +148,7 @@
       <div class="modal-actions"><button class="button button-quiet" id="cancelDialog" type="button">Отмена</button><button class="button button-primary" type="submit">Сохранить канал</button></div>
     </form>
   </dialog>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261227-authfix2"></script>
   <script>document.getElementById("goToStreamers")?.addEventListener("click", () => document.querySelector('[data-view="list"]')?.click());</script>
 </body>
 </html>
