@@ -276,6 +276,7 @@ async function loadRemoteChannels() {
     remoteReady = false;
     stopChannelPolling();
     render();
+    document.documentElement.classList.remove("workspace-hydrating");
     return;
   }
 
@@ -284,6 +285,7 @@ async function loadRemoteChannels() {
   if (channels.length) {
     remoteReady = true;
     render();
+    document.documentElement.classList.remove("workspace-hydrating");
     renderClipsPanel();
   }
   const generation = channelPollingGeneration;
@@ -324,6 +326,7 @@ async function loadRemoteChannels() {
   if (!isCurrentSession()) return;
   restoreStreamDataCache();
   render();
+  document.documentElement.classList.remove("workspace-hydrating");
   renderClipsPanel();
 
   if (!remoteReady) {
