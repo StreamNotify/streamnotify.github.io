@@ -844,9 +844,10 @@ function renderClipsResults() {
           };
           try {
             let playbackUrl = "";
-            if (typeof clip.videoUrl === "string") {
+            const clipMediaUrl = clip.playbackUrl || clip.videoUrl;
+            if (typeof clipMediaUrl === "string") {
               try {
-                const candidate = new URL(clip.videoUrl);
+                const candidate = new URL(clipMediaUrl);
                 if (candidate.protocol === "https:" &&
                     ["clips.kick.com", "kick.com", "www.kick.com"].includes(candidate.hostname.toLowerCase()) &&
                     /\.(?:mp4|m3u8)(?:$|\?)/i.test(candidate.pathname + candidate.search)) playbackUrl = candidate.href;
@@ -978,7 +979,7 @@ function renderClipsResults() {
     empty.classList.remove("hidden");
   } else if (!clipsData.length && !clipsLoading) {
     document.getElementById("clipsEmptyTitle").textContent = "Клипы пока не загружены";
-    document.getElementById("clipsEmptyDescription").textContent = "Выбери стримеров и нажми «Найти клипы».";
+    document.getElementById("clipsEmptyDescription").textContent = "Выбери одного стримера и нажми «Загрузить клипы».";
     empty.classList.remove("hidden");
   }
   const clipsMeta = document.getElementById("clipsMeta");
