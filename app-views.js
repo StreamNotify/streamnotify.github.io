@@ -6,6 +6,7 @@ function setActiveView(view) {
   document.getElementById("directory").classList.toggle("hidden", multi || clips);
   document.getElementById("multiStreamSection").classList.toggle("hidden", !multi);
   document.getElementById("clipsSection").classList.toggle("hidden", !clips);
+  syncStreamDurationTimer();
   document.querySelectorAll("[data-view]").forEach(button => {
     const active = button.dataset.view === view;
     button.classList.toggle("active", active);
