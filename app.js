@@ -494,11 +494,6 @@ function render() {
       const displayedStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
       return displayedStatus === "online";
     }).length;
-    const totalViewers = channels.reduce((sum, channel) => {
-      const details = channelDetails.get(channel.url);
-      return sum + (details?.isLive && Number.isFinite(details.viewers) ? Math.max(0, Number(details.viewers)) : 0);
-    }, 0);
-    document.getElementById("userCount").textContent = totalViewers.toLocaleString("ru-RU");
   }
   emptyState.classList.toggle("hidden", visible.length > 0);
   renderMultiStream();
