@@ -248,11 +248,11 @@ async function loadChannelAvatars() {
   if (!targets.length) return;
   const generation = channelPollingGeneration;
   try {
-    const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, {
-      action: "channel_avatars",
+    // This endpoint requires the signed-in Kick user's token; an anonymous
+    // request is rejected and leaves the UI falling back to unavatar on every refresh.
+    const result = await kickApi("channel_avatars", {
       channels: targets.map(channel => ({ url: channel.url, platform: channel.platform }))
     }, { signal: channelPollingController?.signal });
-    const result = await readSupabaseFunctionJson(response, "Avatar lookup failed");
     if (generation !== channelPollingGeneration) return;
     for (const [url, picture] of Object.entries(result.avatars || {})) {
       if (typeof picture === "string" && picture.startsWith("https://")) channelAvatars.set(url, picture);
