@@ -109,8 +109,10 @@ Deno.serve(async (req) => {
             const response = await fetch(url, { headers: { Authorization: "Bearer " + token } });
             const data = await response.json();
             if (!response.ok || !Array.isArray(data.data)) throw new Error(data.message || "Kick channels API failed");
+            const channelsBySlug = new Map<string, any>();
             for (const channel of data.data) {
               const slug = String(channel.slug || "").toLowerCase();
+              channelsBySlug.set(slug, channel);
               details["Kick:" + slug] = {
                 isLive: channel.stream?.is_live === true,
                 viewers: channel.stream?.is_live === true && Number.isFinite(channel.stream?.viewer_count) ? channel.stream.viewer_count : null,
@@ -118,6 +120,33 @@ Deno.serve(async (req) => {
                 title: channel.stream?.is_live === true ? (channel.stream_title || channel.stream?.title || null) : null,
                 startedAt: channel.stream?.is_live === true && typeof channel.stream?.start_time === "string" ? channel.stream.start_time : null
               };
+            }
+            // Resolve Kick's public profile name independently; a lookup failure must not affect stream details.
+            try {
+              const userIds = [...new Set(data.data
+                .map((channel: any) => channel.broadcaster_user_id)
+                .filter((id: any) => id != null)
+                .map((id: any) => String(id)))];
+              if (userIds.length) {
+                const usersUrl = new URL("https://api.kick.com/public/v1/users");
+                userIds.forEach((id: string) => usersUrl.searchParams.append("id", id));
+                const usersResponse = await fetch(usersUrl, { headers: { Authorization: "Bearer " + token } });
+                const usersData = await usersResponse.json();
+                if (usersResponse.ok && Array.isArray(usersData.data)) {
+                  const namesByUserId = new Map<string, string>();
+                  for (const user of usersData.data) {
+                    if (user.user_id != null && typeof user.name === "string" && user.name.trim()) {
+                      namesByUserId.set(String(user.user_id), user.name.trim());
+                    }
+                  }
+                  for (const [slug, channel] of channelsBySlug) {
+                    const displayName = namesByUserId.get(String(channel.broadcaster_user_id));
+                    if (displayName) details["Kick:" + slug].displayName = displayName;
+                  }
+                }
+              }
+            } catch (nameError) {
+              console.warn("Kick display-name lookup failed:", nameError);
             }
           }
         } catch (error) {
@@ -142,7 +171,7 @@ Deno.serve(async (req) => {
           };
           // Uptime is the primary live/offline signal. Viewer count, category and title
           // are independent optional fields and must not invalidate that signal.
-          const [uptime, viewersText, categoryText, titleText, twitchProfile] = await Promise.all([
+          const [uptime, viewersText, categoryText, titleText, twitchProfile, twitchDisplayName] = await Promise.all([
             fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title"),
             (async () => {
               try {
@@ -160,6 +189,29 @@ Deno.serve(async (req) => {
                 console.warn("Twitch profile description unavailable:", slug, error);
                 return null;
               }
+            })(),
+            (async () => {
+              try {
+                // Public Twitch web GraphQL lookup; no Helix API or user OAuth.
+                const response = await fetch("https://gql.twitch.tv/gql", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Client-ID": "kimne78kx3ncx6brgo4mv6wki5h1ko"
+                  },
+                  body: JSON.stringify({
+                    query: "query UserByLogin($login: String!) { user(login: $login) { login displayName } }",
+                    variables: { login: slug }
+                  })
+                });
+                if (!response.ok) throw new Error("Twitch GQL HTTP " + response.status);
+                const payload = await response.json();
+                const name = payload?.data?.user?.displayName;
+                return typeof name === "string" && name.trim() ? name.trim() : null;
+              } catch (error) {
+                console.warn("Twitch display-name lookup failed:", slug, error);
+                return null;
+              }
             })()
           ]);
           const offline = Boolean(uptime && /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime));
@@ -169,7 +221,7 @@ Deno.serve(async (req) => {
           const category = offline ? null : clean(categoryText);
           const title = offline ? null : clean(titleText);
           // DecAPI endpoints fail independently. Keep any metadata that did arrive.
-          if (!uptime && viewers === null && !category && !title && !twitchProfile?.description && !twitchProfile?.profilePicture) return;
+          if (!uptime && viewers === null && !category && !title && !twitchProfile?.description && !twitchProfile?.profilePicture && !twitchDisplayName) return;
           const detail: Record<string, any> = {
             isLive: uptime ? !offline : null,
             viewers,
@@ -188,7 +240,6 @@ Deno.serve(async (req) => {
             }
           }
 
-          // Use the channel name already stored by StreamHub; avoid a second Twitch lookup.
           details["Twitch:" + slug] = detail;
         } catch (error) {
           console.error("Twitch stream details failed:", slug, error);
