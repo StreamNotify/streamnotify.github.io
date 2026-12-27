@@ -6,7 +6,11 @@ function setActiveView(view) {
   document.getElementById("directory").classList.toggle("hidden", multi || clips);
   document.getElementById("multiStreamSection").classList.toggle("hidden", !multi);
   document.getElementById("clipsSection").classList.toggle("hidden", !clips);
-  document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  document.querySelectorAll("[data-view]").forEach(button => {
+    const active = button.dataset.view === view;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   if (multi) renderMultiStream();
   if (clips) renderClipsPanel();
 }
