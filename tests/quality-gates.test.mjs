@@ -69,8 +69,8 @@ test("application feature scripts load in dependency order", () => {
     "app-notifications.js",
     "app-kick-auth.js"
   ];
-  const actual = [...index.matchAll(/<script src="([^"]+\\.js)(?:\\?[^"]*)?"><\\/script>/g)]
-    .map((match) => match[1])
+  const actual = [...index.matchAll(/<script[^>]+src="([^"]+)"/g)]
+    .map((match) => match[1].split("?")[0])
     .filter((path) => path.startsWith("app"));
   assert.deepEqual(actual, expected, "shared classic scripts must retain their dependency order");
 });
