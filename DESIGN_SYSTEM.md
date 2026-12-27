@@ -82,7 +82,8 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ## JavaScript architecture
 
-The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact:
+The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. Status polling uses a session-generation guard so responses started before logout cannot repaint the signed-out or next session. The one-second stream-duration updater runs only while at least one duration label is in the DOM. Clip pagination requests use `AbortController` and are cancelled on logout.
+
 
 1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering.
 2. `app-multistream.js` — multistream preferences and player rendering.
@@ -103,11 +104,13 @@ These are deliberately classic scripts, not isolated ES modules: the existing ap
 
 ## Automated quality gates
 
-The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The design-system tests ensure that:
+The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The quality workflow runs dependency-free Node regression checks plus a Playwright Chromium smoke test against a local static server with isolated API stubs. The checks ensure that:
 - every CSS custom property referenced by the application is defined exactly once;
 - CSS font families, sizes, and weights use approved design tokens;
 - `styles.css` contains no hardcoded hexadecimal colors;
-- Russian source phrases have unique English translation entries.
+- Russian source phrases have unique English translation entries and static page copy has matching translations.
+- Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic clip status is announced, and keyboard focus remains visible.
+- The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and a narrow mobile viewport.
 
 Run the checks locally with:
 
@@ -116,6 +119,9 @@ node --check app.js
 node tests/stream-duration.test.cjs
 node --test tests/storage.test.mjs
 node --test tests/quality-gates.test.mjs
+npm install --no-save --no-package-lock playwright
+npx playwright install --with-deps chromium
+node tests/browser-smoke.mjs
 ```
 
 
