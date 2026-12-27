@@ -71,21 +71,40 @@ function renderClipsPanel() {
   results?.classList.remove("hidden");
   const list = document.getElementById("clipsChannelList");
   if (!list) return;
-  list.replaceChildren();
-
+  const existingOptions = new Map(
+    Array.from(list.children, option => [option.dataset.channelId, option])
+  );
+  const orderedOptions = [];
   const orderedChannels = [...channels].sort((a, b) =>
     Number(channelStatuses.get(String(b.id)) === "online") - Number(channelStatuses.get(String(a.id)) === "online")
   );
   for (const channel of orderedChannels) {
+    const id = String(channel.id);
+    const isSelected = clipsSelectedChannelIds.has(id);
+    const isOnline = channelStatuses.get(id) === "online";
+    const channelDisplay = channelDetails.get(channel.url);
+    const displayName = channelDisplay?.displayName || channel.name;
+    const signature = JSON.stringify([channel.name, channel.platform, displayName, isSelected, isOnline, clipsLoading]);
+    const existing = existingOptions.get(id);
+    if (existing && existing.dataset.renderSignature === signature) {
+      orderedOptions.push(existing);
+      existingOptions.delete(id);
+      continue;
+    }
+    if (existing) {
+      existing.remove();
+      existingOptions.delete(id);
+    }
     const option = document.createElement("button");
+    option.dataset.channelId = id;
+    option.dataset.renderSignature = signature;
     option.type = "button";
-    option.className = "clips-channel-option" + (clipsSelectedChannelIds.has(String(channel.id)) ? " clips-channel-selected" : "");
+    option.className = "clips-channel-option" + (isSelected ? " clips-channel-selected" : "");
     option.disabled = clipsLoading;
-    option.setAttribute("aria-pressed", clipsSelectedChannelIds.has(String(channel.id)) ? "true" : "false");
+    option.setAttribute("aria-pressed", isSelected ? "true" : "false");
     const name = document.createElement("span");
     name.className = "clips-channel-name";
-    const channelDisplay = channelDetails.get(channel.url);
-    if (channelStatuses.get(String(channel.id)) === "online") {
+    if (isOnline) {
       const liveDot = document.createElement("span");
       liveDot.className = "clips-channel-live-dot";
       liveDot.setAttribute("aria-label", "В эфире");
@@ -94,7 +113,7 @@ function renderClipsPanel() {
     }
     const nameText = document.createElement("span");
     nameText.className = "clips-channel-name-text";
-    nameText.textContent = channelDisplay?.displayName || channel.name;
+    nameText.textContent = displayName;
     name.append(nameText);
     const platform = document.createElement("span");
     platform.className = "clips-channel-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
@@ -113,7 +132,13 @@ function renderClipsPanel() {
       if (query) query.value = "";
       renderClipsPanel();
     });
-    list.append(option);
+    orderedOptions.push(option);
+  }
+  for (const staleOption of existingOptions.values()) staleOption.remove();
+  for (let index = 0; index < orderedOptions.length; index += 1) {
+    const option = orderedOptions[index];
+    const current = list.children[index] || null;
+    if (current !== option) list.insertBefore(option, current);
   }
   const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
   renderClipRequestFilters(selectedChannel);
@@ -188,6 +213,13 @@ function renderClipsResults() {
     (!query || [clip.title, clip.description, clip.game].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query))
   );
   const displayed = visible.slice(0, clipsDisplayLimit);
+  const renderSignature = JSON.stringify([
+    displayed, clipsLoading, clipsErrorMessage, clipsErrorCount,
+    clipsProgressMessage, clipsHasLoaded, clipsDisplayLimit,
+    clipsMinViewsValue, clipsMaxViewsValue, query
+  ]);
+  if (grid.dataset.renderSignature === renderSignature) return;
+  grid.dataset.renderSignature = renderSignature;
   grid.replaceChildren();
   for (const clip of displayed) {
     const card = document.createElement("article");
