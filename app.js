@@ -450,6 +450,7 @@ function render() {
     grid.append(card);
   });
   const loggedInForStats = !!localStorage.getItem(KICK_SESSION_KEY);
+  document.querySelector(".stats").classList.toggle("hidden", !loggedInForStats);
   if (loggedInForStats) {
     document.getElementById("totalCount").textContent = channels.length;
     document.getElementById("onlineCount").textContent = channels.filter(channel => {
@@ -465,7 +466,6 @@ function render() {
     }, 0);
     document.getElementById("userCount").textContent = totalViewers.toLocaleString("ru-RU");
   }
-  document.getElementById("onlineStat").classList.remove("hidden");
   emptyState.classList.toggle("hidden", visible.length > 0);
   renderMultiStream();
   document.getElementById("emptyTitle").textContent = channels.length && !visible.length ? "Ничего не найдено" : "Здесь пока пусто";
@@ -1545,8 +1545,6 @@ const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
 const TWITCH_CLIPS_FUNCTION_URL = SUPABASE_URL + "/functions/v1/twitch-clips";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
 let kickProfileData = null;
-loadPublicStats();
-setInterval(loadPublicStats, 60000);
 const kickLoginButton = document.getElementById("kickLoginButton");
 const kickLogoutButton = document.getElementById("kickLogoutButton");
 const kickProfile = document.getElementById("kickProfile");
