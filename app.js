@@ -985,7 +985,7 @@ async function searchStreamerClips() {
     // Период и сортировка передаются платформе; поиск по названию и минимум просмотров остаются локальными.
     const selectedPeriod = document.getElementById("clipsPeriod").value;
     const selectedSort = document.getElementById("clipsSort").value;
-    const sortModes = [selectedSort === "date" ? "DATE" : "VIEWS_DESC"];
+    const sortModes = [selectedSort];
     const seenClipKeys = new Set();
     let pageNumber = 0;
     let successfulSorts = 0;
