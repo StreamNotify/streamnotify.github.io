@@ -145,19 +145,22 @@ Deno.serve(async (req) => {
           const [uptime, viewersText, categoryText, titleText] = await Promise.all([
             fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title")
           ]);
-          if (!uptime) throw new Error("Twitch uptime check unavailable");
-          const offline = /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime);
+          const offline = Boolean(uptime && /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime));
           const parsedViewers = viewersText ? Number(viewersText.replace(/[^0-9]/g, "")) : NaN;
           const viewers = offline || !Number.isFinite(parsedViewers) ? null : parsedViewers;
           const clean = (value: string | null) => !value || /^(error|not found|unknown|none|null)$/i.test(value) ? null : value;
+          const category = offline ? null : clean(categoryText);
+          const title = offline ? null : clean(titleText);
+          // DecAPI endpoints fail independently. Keep any metadata that did arrive.
+          if (!uptime && viewers === null && !category && !title) return;
           const detail: Record<string, any> = {
             isLive: !offline,
             viewers,
-            category: offline ? null : clean(categoryText),
-            title: offline ? null : clean(titleText),
+            category,
+            title,
             startedAt: null
           };
-          if (!offline) {
+          if (!offline && uptime) {
             const uptimeMatches = [...uptime.matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
             const unitSeconds: Record<string, number> = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
             if (uptimeMatches.length) {
