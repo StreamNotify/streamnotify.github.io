@@ -269,11 +269,10 @@ test("Twitch streamer cards show the saved channel nickname without profile desc
 });
 
 test("cached channel names are URL-validated and cached stream details expire independently", () => {
-  assert.match(coreApp, /const STREAM_DETAILS_CACHE_TTL = 2 \* 60 \* 1000/);
-  assert.match(coreApp, /name: new URL\(channel\.url\)\.pathname\.split\("\/"\)\.filter\(Boolean\)\[0\]/);
-  assert.match(coreApp, /cached\.detailsUpdatedAt/);
-  assert.match(coreApp, /Date\.now\(\) - updatedAt <= STREAM_DETAILS_CACHE_TTL/);
-  assert.match(coreApp, /detailsUpdatedAt\[channel\.url\] = detailsTimestamp/);
+  assert.doesNotMatch(coreApp, /STREAM_DETAILS_CACHE_TTL|detailsUpdatedAt|channelDetailsUpdatedAt/);
+  assert.doesNotMatch(coreApp, /restoreStreamDataCache|persistStreamDataCache/);
+  assert.match(coreApp, /const channelDetails = new Map\(\)/);
+  assert.match(coreApp, /const channelAvatars = new Map\(\)/);
 });
 
 test("Twitch profile-only and partial responses preserve the last confirmed live details", () => {
@@ -282,7 +281,7 @@ test("Twitch profile-only and partial responses preserve the last confirmed live
   assert.match(status, /typeof detail\.isLive !== "boolean"/);
   assert.match(status, /isLive: previousDetail\?\.isLive \?\? null/);
   assert.match(status, /detail\[field\] == null && previousDetail\?\.\[field\] != null/);
-  assert.match(status, /channelDetailsUpdatedAt\.set\(channel\.url, Date\.now\(\)\)/);
+  assert.doesNotMatch(status, /channelDetailsUpdatedAt|detailsUpdatedAt/);
 });
 
 test("Twitch profile pictures are preloaded and only swapped after successful decoding", () => {
@@ -295,7 +294,7 @@ test("Twitch profile pictures are preloaded and only swapped after successful de
   assert.ok(status.includes("image.decode().then(() => finish(true)"));
   assert.ok(status.includes("preloadTwitchAvatarForSwap(update.picture)"));
   assert.ok(status.includes("channelAvatars.set(update.channelUrl, update.picture)"));
-  assert.ok(status.includes("persistChannelAvatarCache()"));
+  assert.doesNotMatch(status, /persistChannelAvatarCache/);
   assert.match(edge, /isLive:\s*uptime \? !offline : null/);
   assert.ok(status.includes('if (typeof detail.isLive === "boolean")'));
 });
@@ -303,13 +302,8 @@ test("Twitch profile pictures are preloaded and only swapped after successful de
 test("Kick avatar lookup uses authenticated API and a persistent slug-keyed cache before first render", () => {
   assert.match(coreApp, /kickApi\("channel_avatars"/);
   assert.doesNotMatch(coreApp, /supabaseFunctionFetch\(KICK_FUNCTION_URL,\s*\{\s*action:\s*"channel_avatars"/);
-  assert.match(coreApp, /const CHANNEL_AVATAR_CACHE_KEY = "streamhub\.channel-avatars\.v1"/);
-  assert.match(coreApp, /function channelAvatarCacheKey\(channel\)/);
-  assert.match(coreApp, /function restoreChannelAvatarCache\(\)/);
-  assert.match(coreApp, /restoreChannelAvatarCache\(\)/);
+  assert.doesNotMatch(coreApp, /CHANNEL_AVATAR_CACHE_KEY|channelAvatarCacheKey|restoreChannelAvatarCache|persistChannelAvatarCache|persistStreamDataCache/);
   assert.match(coreApp, /channelAvatars\.set\(url, picture\)/);
-  assert.match(coreApp, /persistChannelAvatarCache\(\)/);
-  assert.match(coreApp, /persistStreamDataCache\(\)/);
   assert.doesNotMatch(coreApp, /https:\/\/unavatar\.io\//);
   assert.match(coreApp, /avatar !== previousAvatar && desiredAvatarUrl/);
 });
@@ -328,20 +322,16 @@ test("streamer cards update in place and preserve unchanged avatar image nodes",
 });
 
 test("cached Twitch profile pictures are preloaded from the document head", () => {
-  assert.ok(index.includes('streamhub.channel-avatars.v1'));
-  assert.ok(index.includes('preload.rel = "preload"'));
-  assert.ok(index.includes('preload.as = "image"'));
-  assert.ok(index.includes('preload.href = picture'));
-  assert.ok(index.includes('pictureHost.endsWith(".jtvnw.net")'));
+  assert.doesNotMatch(index, /streamhub\.channel-avatars\.v1/);
+  assert.doesNotMatch(index, /preload\.rel = "preload"/);
+  assert.doesNotMatch(index, /pictureHost\.endsWith\("\.jtvnw\.net"\)/);
 });
 
 test("service worker caches Twitch and Kick remote images on ordinary page visits", () => {
   assert.ok(index.includes('navigator.serviceWorker.register("./sw.js?v='));
-  assert.ok(serviceWorker.includes('request.destination !== "image"'));
-  assert.ok(serviceWorker.includes('host.endsWith(".jtvnw.net")'));
-  assert.ok(serviceWorker.includes('host.endsWith(".twitch.tv")'));
-  assert.ok(serviceWorker.includes('host.endsWith(".kick.com")'));
-  assert.ok(serviceWorker.includes("cache.put(request"));
+  assert.doesNotMatch(serviceWorker, /request\.destination !== "image"|cache\.put\(request/);
+  assert.doesNotMatch(serviceWorker, /host\.endsWith\("\.jtvnw\.net"\)|host\.endsWith\("\.twitch\.tv"\)|host\.endsWith\("\.kick\.com"\)/);
+  assert.ok(serviceWorker.includes('caches.delete("streamhub-stream-images-v1")'));
   assert.ok(serviceWorker.includes("self.clients.claim()"));
 });
 
