@@ -1,0 +1,49 @@
+/* StreamHub design tokens.
+   Keep the current visual design; centralize shared values for future UI work. */
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --sh-font-body: "DM Sans", sans-serif;
+  --sh-font-display: "Manrope", sans-serif;
+  --sh-font-size-micro: 10px;
+  --sh-font-size-xs: 11px;
+  --sh-font-size-sm: 12px;
+  --sh-font-size-control: 13px;
+  --sh-font-size-base: 14px;
+  --sh-font-size-card-title: 16px;
+  --sh-font-size-subheading: 20px;
+  --sh-font-size-page-heading: 27px;
+
+  /* Existing StreamHub light palette */
+  --sh-bg: #f7f8f7;
+  --sh-surface: #ffffff;
+  --sh-surface-muted: #f0f3f0;
+  --sh-border: #e4e9e4;
+  --sh-text: #171c19;
+  --sh-text-muted: #737d76;
+
+  /* Existing green accent system */
+  --sh-accent: #35c96b;
+  --sh-accent-hover: #28b85d;
+  --sh-accent-strong: #168642;
+  --sh-accent-soft: #eaf7ee;
+  --sh-accent-soft-border: #ccebd6;
+
+  /* Semantic states; not brand accents */
+  --sh-danger: #bd4653;
+  --sh-warning: #e5b65c;
+  --sh-success: #168642;
+
+  /* Platform brand colors are reserved for platform identity marks only. */
+  --sh-platform-twitch: #7650bd;
+  --sh-platform-kick: #159b45;
+}
+
+/* Shared base typography. Component-specific sizes remain as currently designed. */
+body {
+  font-family: var(--sh-font-body);
+  font-size: var(--sh-font-size-base);
+  color: var(--sh-text);
+  background: var(--sh-bg);
+}
