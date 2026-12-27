@@ -649,7 +649,7 @@ function renderClipRequestFilters(channel) {
   ];
   const sorts = channel?.platform === "Kick"
     ? [["views", "По просмотрам"]]
-    : [["VIEWS_DESC", "По просмотрам (сначала больше)"]];
+    : [["VIEWS_DESC", "По просмотрам"]];
   if (channel?.platform !== clipsRequestPlatform) {
     clipsRequestPlatform = channel?.platform || null;
     period.value = "all_time";
@@ -728,8 +728,11 @@ function renderClipsPanel() {
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
     searchButton.disabled = count !== 1 || clipsLoading;
+    searchButton.classList.toggle("hidden", clipsLoading);
     if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
   }
+  const progressPanel = document.getElementById("clipsProgressPanel");
+  progressPanel?.classList.toggle("hidden", !clipsLoading);
   renderClipsResults();
 }
 function renderClipsResults() {
@@ -741,6 +744,8 @@ function renderClipsResults() {
   const maxViewsInput = document.getElementById("clipsMaxViews");
   const minViewsLabel = document.getElementById("clipsMinViewsLabel");
   const maxViewsLabel = document.getElementById("clipsMaxViewsLabel");
+  const minViewsNumber = document.getElementById("clipsMinViewsNumber");
+  const maxViewsNumber = document.getElementById("clipsMaxViewsNumber");
   const rangeTrack = document.getElementById("clipsViewsRangeTrack");
   const clipViewCounts = clipsData.map(clip => Math.max(0, Number(clip.viewCount) || 0));
   const minAvailableViews = clipViewCounts.length ? Math.min(...clipViewCounts) : 0;
@@ -760,6 +765,18 @@ function renderClipsResults() {
   maxViewsInput.value = String(clipsMaxViewsValue);
   if (minViewsLabel) minViewsLabel.textContent = "От " + clipsMinViewsValue.toLocaleString("ru-RU");
   if (maxViewsLabel) maxViewsLabel.textContent = "До " + clipsMaxViewsValue.toLocaleString("ru-RU");
+  if (minViewsNumber) {
+    minViewsNumber.min = String(minAvailableViews);
+    minViewsNumber.max = String(maxAvailableViews);
+    minViewsNumber.value = String(clipsMinViewsValue);
+    minViewsNumber.disabled = clipsLoading || clipsData.length === 0;
+  }
+  if (maxViewsNumber) {
+    maxViewsNumber.min = String(minAvailableViews);
+    maxViewsNumber.max = String(maxAvailableViews);
+    maxViewsNumber.value = String(clipsMaxViewsValue);
+    maxViewsNumber.disabled = clipsLoading || clipsData.length === 0;
+  }
   const span = maxAvailableViews - minAvailableViews || 1;
   const leftPercent = ((clipsMinViewsValue - minAvailableViews) / span) * 100;
   const rightPercent = ((clipsMaxViewsValue - minAvailableViews) / span) * 100;
@@ -812,22 +829,54 @@ function renderClipsResults() {
         link.replaceWith(player);
         card.classList.add("clip-card-playing");
         (async () => {
+          const showPlayerError = messageText => {
+            player.querySelector(".clip-player-error")?.remove();
+            const message = document.createElement("div");
+            message.className = "clip-player-error";
+            message.textContent = messageText + " ";
+            const fallback = document.createElement("a");
+            fallback.href = clipUrl;
+            fallback.target = "_blank";
+            fallback.rel = "noopener noreferrer";
+            fallback.textContent = "Открыть на Kick";
+            message.append(fallback);
+            player.append(message);
+          };
           try {
-            let playbackUrl = typeof clip.playbackUrl === "string" ? clip.playbackUrl : "";
+            let playbackUrl = "";
+            if (typeof clip.videoUrl === "string") {
+              try {
+                const candidate = new URL(clip.videoUrl);
+                if (candidate.protocol === "https:" &&
+                    ["clips.kick.com", "kick.com", "www.kick.com"].includes(candidate.hostname.toLowerCase()) &&
+                    /\\.(?:mp4|m3u8)(?:$|\\?)/i.test(candidate.pathname + candidate.search)) playbackUrl = candidate.href;
+              } catch {}
+            }
             if (!playbackUrl) {
+              let session = null;
+              try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "{}"); } catch {}
               const response = await fetch(TWITCH_CLIPS_FUNCTION_URL, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + (JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "{}").access_token || "") },
+                headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || "") },
                 body: JSON.stringify({ action: "resolve_kick_clip", clip_id: String(clip.id || "") })
               });
               const result = await response.json();
               if (!response.ok) throw new Error(result.error || "Не удалось получить видео клипа.");
               playbackUrl = result.playbackUrl || "";
             }
-            if (!/^https:\/\//i.test(playbackUrl)) throw new Error("Kick не предоставил ссылку на видео.");
-            if (/\.m3u8(?:$|\?)/i.test(playbackUrl)) {
+            const parsedPlayback = new URL(playbackUrl);
+            if (parsedPlayback.protocol !== "https:" ||
+                !["clips.kick.com", "kick.com", "www.kick.com"].includes(parsedPlayback.hostname.toLowerCase())) {
+              throw new Error("Kick вернул недопустимую ссылку на видео.");
+            }
+            video.crossOrigin = "anonymous";
+            video.addEventListener("error", () => {
+              if (video.error) showPlayerError("Не удалось загрузить видео Kick (ошибка " + video.error.code + ").");
+            }, { once: true });
+            if (/\\.m3u8(?:$|\\?)/i.test(parsedPlayback.pathname + parsedPlayback.search)) {
               if (video.canPlayType("application/vnd.apple.mpegurl")) {
                 video.src = playbackUrl;
+                video.addEventListener("loadedmetadata", () => video.play().catch(() => {}), { once: true });
               } else {
                 if (!window.Hls) {
                   await new Promise((resolve, reject) => {
@@ -838,29 +887,27 @@ function renderClipsResults() {
                     document.head.append(script);
                   });
                 }
-                if (!window.Hls.isSupported()) throw new Error("Браузер не поддерживает воспроизведение этого клипа.");
-                const hls = new window.Hls();
+                if (!window.Hls?.isSupported()) throw new Error("Браузер не поддерживает воспроизведение этого клипа.");
+                const hls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
                 hls.loadSource(playbackUrl);
                 hls.attachMedia(video);
+                hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+                  video.play().catch(() => showPlayerError("Нажми Play ещё раз, чтобы начать воспроизведение."));
+                });
                 hls.on(window.Hls.Events.ERROR, (_event, data) => {
-                  if (data.fatal) video.insertAdjacentText("afterend", " Не удалось воспроизвести клип. Попробуй открыть его на Kick.");
+                  if (!data.fatal) return;
+                  if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+                  else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+                  else showPlayerError("Kick не смог передать видео. Попробуй открыть клип на платформе.");
                 });
               }
             } else {
               video.src = playbackUrl;
+              video.load();
+              await video.play().catch(() => showPlayerError("Нажми Play, чтобы начать воспроизведение."));
             }
-            await video.play().catch(() => {});
           } catch (error) {
-            const message = document.createElement("div");
-            message.className = "clip-player-error";
-            message.textContent = (error.message || "Не удалось воспроизвести клип.") + " ";
-            const fallback = document.createElement("a");
-            fallback.href = clipUrl;
-            fallback.target = "_blank";
-            fallback.rel = "noopener noreferrer";
-            fallback.textContent = "Открыть на Kick";
-            message.append(fallback);
-            player.append(message);
+            showPlayerError(error.message || "Не удалось воспроизвести клип.");
           }
         })();
         return;
@@ -934,13 +981,20 @@ function renderClipsResults() {
     document.getElementById("clipsEmptyDescription").textContent = "Выбери стримеров и нажми «Найти клипы».";
     empty.classList.remove("hidden");
   }
-  document.getElementById("clipsMeta").textContent = clipsLoading
-    ? (clipsProgressMessage || "Ищем клипы на Twitch и Kick…")
-    : clipsErrorMessage
+  const clipsMeta = document.getElementById("clipsMeta");
+  if (clipsMeta) {
+    clipsMeta.classList.toggle("hidden", clipsLoading);
+    clipsMeta.textContent = clipsErrorMessage && !clipsData.length
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
         ? "Загрузка завершена: " + clipsData.length.toLocaleString("ru-RU") + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
-        : "Выбери стримеров и нажми «Найти клипы». ";
+        : "Выбери стримера и нажми «Загрузить клипы».";
+  }
+  const progressFill = document.getElementById("clipsProgressFill");
+  const progressPanel = document.getElementById("clipsProgressPanel");
+  const progressValue = clipsLoading ? Math.min(95, Math.max(2, clipsData.length / 1000 * 100)) : 100;
+  if (progressFill) progressFill.style.width = progressValue + "%";
+  if (progressPanel) progressPanel.setAttribute("aria-valuenow", String(Math.round(progressValue)));
   const moreButton = document.getElementById("clipsLoadMore");
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
   const picker = document.getElementById("clipsPickerPanel");
@@ -971,9 +1025,13 @@ async function searchStreamerClips() {
   clipsData = [];
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
-  button.disabled = true;
-  button.textContent = "Загружено 0";
-  renderClipsResults();
+  button.classList.add("hidden");
+  const progressPanel = document.getElementById("clipsProgressPanel");
+  progressPanel?.classList.remove("hidden");
+  const progressFill = document.getElementById("clipsProgressFill");
+  if (progressFill) progressFill.style.width = "2%";
+  progressPanel?.setAttribute("aria-valuenow", "2");
+  renderClipsPanel();
   try {
     let session = null;
     try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
@@ -990,8 +1048,7 @@ async function searchStreamerClips() {
       const seenCursors = new Set();
       while (true) {
         if (requestId !== clipsRequestId || clipsData.length >= maxClips) break;
-        clipsProgressMessage = "Загружаем клипы…";
-        button.textContent = "Загружено " + clipsData.length.toLocaleString("ru-RU");
+        clipsProgressMessage = "";
         renderClipsResults();
         const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
           method: "POST",
@@ -1058,8 +1115,9 @@ async function searchStreamerClips() {
       clipsLoading = false;
       clipsProgressMessage = "";
       clipsHasLoaded = clipsData.length > 0 || !clipsErrorMessage;
-      button.disabled = true;
-      button.textContent = "Загрузить клипы";
+      button.disabled = false;
+      button.classList.remove("hidden");
+      progressPanel?.classList.add("hidden");
       renderClipsPanel();
     }
   }
@@ -1083,6 +1141,16 @@ document.getElementById("clipsMinViews").addEventListener("input", event => {
 });
 document.getElementById("clipsMaxViews").addEventListener("input", event => {
   clipsMaxViewsValue = Math.max(Number(event.target.value) || 0, clipsMinViewsValue ?? 0);
+  renderClipsResults();
+});
+document.getElementById("clipsMinViewsNumber").addEventListener("change", event => {
+  const min = Number(event.target.value);
+  clipsMinViewsValue = Math.max(Number(event.target.min) || 0, Math.min(Number.isFinite(min) ? min : 0, clipsMaxViewsValue ?? 0));
+  renderClipsResults();
+});
+document.getElementById("clipsMaxViewsNumber").addEventListener("change", event => {
+  const max = Number(event.target.value);
+  clipsMaxViewsValue = Math.min(Number(event.target.max) || 0, Math.max(Number.isFinite(max) ? max : 0, clipsMinViewsValue ?? 0));
   renderClipsResults();
 });
 document.getElementById("clipsLoadMore")?.addEventListener("click", () => {
