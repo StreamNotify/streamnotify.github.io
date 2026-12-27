@@ -22,6 +22,7 @@ const translations = appAndTranslations.pop();
 const coreApp = appAndTranslations[0];
 const translationTable = translations.match(/const translations = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
@@ -260,7 +261,7 @@ test("notification icon remains accessible when its mobile text label is hidden"
 });
 
 test("Twitch profile descriptions are fetched independently and rendered for offline channels", () => {
-  const edge = appAndTranslations[7];
+  const edge = edgeFunction;
   assert.match(edge, /api\.ivr\.fi\/v2\/twitch\/user\?login=/);
   assert.match(edge, /description:\s*profileDescription/);
   assert.match(coreApp, /details\?\.description/);
