@@ -189,4 +189,6 @@
   const nativeConfirm = window.confirm.bind(window);
   window.alert = message => nativeAlert(translate(String(message)));
   window.confirm = message => nativeConfirm(translate(String(message)));
+  const nativeSetCustomValidity = HTMLInputElement.prototype.setCustomValidity;
+  HTMLInputElement.prototype.setCustomValidity = function(message) { return nativeSetCustomValidity.call(this, translate(String(message))); };
 })();
