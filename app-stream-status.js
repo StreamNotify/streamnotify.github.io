@@ -129,10 +129,17 @@ async function checkStreamDetails() {
     for (const channel of targets) {
       const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
       const detail = result.details?.[channel.platform + ":" + slug];
-      if (detail && typeof detail === "object") channelDetails.set(channel.url, detail);
-      else channelDetails.delete(channel.url);
+      if (detail && typeof detail === "object") {
+        channelDetails.set(channel.url, detail);
+        channelStatuses.set(String(channel.id), detail.isLive === true ? "online" : "offline");
+      } else {
+        channelDetails.delete(channel.url);
+        channelStatuses.set(String(channel.id), "error");
+      }
     }
+    persistStreamDataCache();
     render();
+    renderClipsPanel();
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Stream details refresh failed:", error);
