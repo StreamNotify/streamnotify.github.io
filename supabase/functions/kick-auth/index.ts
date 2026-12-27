@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
           // DecAPI endpoints fail independently. Keep any metadata that did arrive.
           if (!uptime && viewers === null && !category && !title && !profileDescription) return;
           const detail: Record<string, any> = {
-            isLive: !offline,
+            isLive: uptime ? !offline : null,
             viewers,
             category,
             title,
