@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
       const channel = owned[index];
       try {
         const page = channel.platform === "Twitch"
-          ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit, cursor)
+          ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit, cursor, requestedSort)
           : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit, cursor, requestedSort);
         if (page === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
         else {
