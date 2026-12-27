@@ -43,7 +43,15 @@ test("CSS typography uses shared design-system tokens", () => {
   for (const value of declarations("font-family")) {
     assert.match(value, /^var\(--sh-font-[\w-]+\)$/, "font-family must use an approved font token");
   }
-  assert.doesNotMatch(allStyles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css must not contain hardcoded hex colors");
+  assert.doesNotMatch(allStyles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css and clips.css must not contain hardcoded hex colors");
+
+  const colorValues = [...allStyles.matchAll(/(?:^|[;{])\s*(?:color|background|background-color|border-color|outline-color)\s*:\s*([^;}]+)/g)]
+    .map((match) => match[1].trim());
+  const unapprovedColors = colorValues.filter((value) =>
+    !value.includes("var(--sh-") &&
+    !/^(?:transparent|currentColor|inherit|initial|unset|none)(?:\s*!important)?$/i.test(value)
+  );
+  assert.deepEqual(unapprovedColors, [], "CSS color declarations must use design-system tokens");
 });
 
 test("translation keys are unique", () => {
