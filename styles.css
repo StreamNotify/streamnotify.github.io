@@ -786,3 +786,17 @@ html.logged-out body main > .view-tabs .stats {
   .view-tab{padding-left:8px;padding-right:8px}
   .view-tabs .stats{width:100%;justify-content:flex-end;gap:16px}
 }
+
+
+/* The counters live inside the navigation now, so keep them visible in every view. */
+body.multi-view .view-tabs .stats,
+body.clips-view .view-tabs .stats{
+  max-height:none!important;
+  min-height:0;
+  overflow:visible!important;
+  margin:0 0 0 auto!important;
+  padding:0!important;
+  border:0!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
