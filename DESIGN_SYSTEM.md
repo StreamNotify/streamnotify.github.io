@@ -16,7 +16,18 @@ This file is the source of truth for visual decisions in StreamHub. Preserve the
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamHub logo, headings, card names/titles, and large numeric indicators.
 
-Use the existing numeric `--sh-font-size-*` tokens and semantic aliases. The current component-specific scale and responsive exceptions are intentional; do not normalize or resize them as part of color-token work.
+Use the canonical `--sh-type-*` scale in `design-system.css`. It is grouped into compact UI (8–11px), supporting text and controls (12–17px), titles and section headings (19–27px), and display typography (31–58px). Prefer semantic role tokens such as `--sh-font-size-base`, `--sh-font-size-control`, `--sh-font-size-card-title`, and `--sh-font-size-page-heading` when they match the component role. Numeric `--sh-font-size-*` aliases remain only for backward compatibility. Do not introduce one-off font sizes or change established component sizes without an explicit redesign decision.
+
+## Typography scale
+
+| Group | Canonical tokens | Existing size range | Typical use |
+|---|---|---:|---|
+| Compact UI | `--sh-type-08` to `--sh-type-11` | 8–11px | Tiny metadata, labels, badges |
+| Supporting text and controls | `--sh-type-12` to `--sh-type-17` | 12–17px | Body copy, controls, card names |
+| Titles and section headings | `--sh-type-19` to `--sh-type-27` | 19–27px | Subheadings, modal and section titles |
+| Display and hero | `--sh-type-31` to `--sh-type-58` | 31–58px | Large metrics and hero headings |
+
+The scale preserves the current rendered sizes. The canonical `--sh-type-*` tokens are the source of truth; old numeric `--sh-font-size-*` names are compatibility aliases only. Prefer semantic role tokens for new UI instead of selecting a number without considering its role.
 
 ## Color system
 
