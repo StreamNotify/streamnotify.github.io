@@ -644,3 +644,15 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 /* Clip loading state: keep the empty player placeholder visible with animated dots. */
 #clipsEmpty.is-loading #clipsEmptyDescription::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:clips-loading-dots 1.2s steps(4,end) infinite;}
 @keyframes clips-loading-dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+
+
+/* Landing view for visitors; authenticated users go straight to their workspace. */
+body.logged-in .hero{display:none!important}
+body.logged-out main>.stats,
+body.logged-out main>.view-tabs,
+body.logged-out main>.directory,
+body.logged-out main>.multi-stream-section,
+body.logged-out main>.clips-section,
+body.logged-out footer{display:none!important}
+body.logged-out main>.hero{min-height:calc(100vh - 76px);max-height:none;}
+@media(max-width:760px){body.logged-out main>.hero{min-height:calc(100vh - 65px)}}
