@@ -89,43 +89,42 @@
         <div class="empty-state" id="multiStreamEmpty"><div class="empty-icon">+</div><h3>Мультистрим пока пуст</h3><p>Нажми «+» на карточках стримеров, чтобы добавить их сюда.</p><button class="button button-secondary" type="button" id="goToStreamers">Выбрать стримеров</button></div>
       </section>
       <section class="clips-section hidden" id="clipsSection">
-        <div class="clips-workspace">
-          <aside class="clips-streamer-sidebar">
-            <div class="clips-sidebar-title">СТРИМЕРЫ</div>
+        <div class="section-heading clips-heading">
+          <div><div class="eyebrow">TWITCH + KICK CLIPS</div><h2>Поиск клипов</h2></div>
+          <div class="clips-heading-action">
+            <button class="button button-primary" id="clipsSearchButton" type="button" disabled>Найти клипы</button>
+            <div class="clips-progress-panel hidden" id="clipsProgressPanel" role="progressbar" aria-label="Загрузка клипов" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="clips-progress-track"><div class="clips-progress-fill" id="clipsProgressFill"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="clips-layout">
+          <aside class="clips-sidebar">
+            <div class="clips-sidebar-heading"><strong>Твои стримеры</strong><span id="clipsSelectedCount">0 выбрано</span></div>
             <div class="clips-channel-list" id="clipsChannelList"></div>
+            <p class="clips-sidebar-note">Выбери одного стримера, чтобы загрузить его клипы.</p>
           </aside>
           <div class="clips-main">
-            <div class="clips-top-controls">
-              <label class="clips-filter-field clips-period-field"><span>Период</span><select id="clipsPeriod" disabled></select></label>
-              <button class="button button-primary" id="clipsSearchButton" type="button" disabled>Загрузить клипы</button>
-              <div class="clips-progress-panel hidden" id="clipsProgressPanel" role="progressbar" aria-label="Загрузка клипов" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div class="clips-progress-track"><div class="clips-progress-fill" id="clipsProgressFill"></div></div>
-              </div>
-            </div>
-            <div class="clips-results-panel" id="clipsResultsPanel">
-              <div class="clips-results-heading">
-                <div><div class="eyebrow">TWITCH + KICK CLIPS</div><h2 id="clipsResultsTitle">Выберите стримера и загрузите клипы</h2></div>
-              </div>
-              <div class="clips-filters clips-results-filters">
-                <label class="clips-filter-field clips-title-filter"><span>Поиск по описанию</span><input id="clipsQuery" type="search" placeholder="Поиск по описанию клипа…" autocomplete="off" disabled></label>
-                <div class="clips-filter-field clips-min-filter clips-range-filter">
-                  <div class="clips-range-labels"><span>Просмотры</span></div>
-                  <div class="clips-range-control">
-                    <div class="clips-range-track" id="clipsViewsRangeTrack"></div>
-                    <input id="clipsMinViews" class="clips-range-input clips-range-min" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Минимум просмотров">
-                    <input id="clipsMaxViews" class="clips-range-input clips-range-max" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Максимум просмотров">
-                  </div>
-                  <div class="clips-range-numbers">
-                    <label><span>От</span><input id="clipsMinViewsNumber" type="number" min="0" value="0" disabled aria-label="Минимум просмотров"></label>
-                    <label><span>До</span><input id="clipsMaxViewsNumber" type="number" min="0" value="0" disabled aria-label="Максимум просмотров"></label>
-                  </div>
+            <div class="clips-filters">
+              <label class="clips-filter-field"><span>Период</span><select id="clipsPeriod" disabled></select></label>
+              <label class="clips-filter-field clips-title-filter"><span>Поиск по описанию</span><input id="clipsQuery" type="search" placeholder="Например, лучший момент…" autocomplete="off" disabled></label>
+              <div class="clips-filter-field clips-min-filter clips-range-filter">
+                <div class="clips-range-labels"><span>Просмотры</span></div>
+                <div class="clips-range-control">
+                  <div class="clips-range-track" id="clipsViewsRangeTrack"></div>
+                  <input id="clipsMinViews" class="clips-range-input clips-range-min" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Минимум просмотров">
+                  <input id="clipsMaxViews" class="clips-range-input clips-range-max" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Максимум просмотров">
+                </div>
+                <div class="clips-range-numbers">
+                  <label><span>От</span><input id="clipsMinViewsNumber" type="number" min="0" value="0" disabled aria-label="Минимум просмотров"></label>
+                  <label><span>До</span><input id="clipsMaxViewsNumber" type="number" min="0" value="0" disabled aria-label="Максимум просмотров"></label>
                 </div>
               </div>
-              <div class="clips-meta" id="clipsMeta">Клипы появятся здесь после загрузки.</div>
-              <div class="clips-grid" id="clipsGrid"></div>
-              <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
-              <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени локальные фильтры.</p></div>
             </div>
+            <div class="clips-meta" id="clipsMeta">Выбери стримера и нажми «Найти клипы».</div>
+            <div class="clips-grid" id="clipsGrid"></div>
+            <div class="clips-more-wrap"><button class="button button-quiet hidden" id="clipsLoadMore" type="button">Показать ещё 100 клипов</button></div>
+            <div class="clips-empty hidden" id="clipsEmpty"><div class="empty-icon">▶</div><h3 id="clipsEmptyTitle">Клипы не найдены</h3><p id="clipsEmptyDescription">Измени фильтры или выбери другого стримера.</p></div>
           </div>
         </div>
       </section>
