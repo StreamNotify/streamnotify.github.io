@@ -25,7 +25,14 @@ async function checkTwitchChannel(channel, generation) {
     const result = (await response.text()).trim();
     if (generation !== channelPollingGeneration) return;
     if (!result || /error|bad request|not found/i.test(result)) throw new Error(result || "Пустой ответ");
-    channelStatuses.set(id, /STREAMHUB_OFFLINE| is offline|offline/i.test(result) ? "offline" : "online");
+    if (/STREAMHUB_OFFLINE|\bis offline\b|offline/i.test(result)) {
+      channelStatuses.set(id, "offline");
+    } else if (/\d+\s*(days?|hours?|minutes?|seconds?)\b/i.test(result)) {
+      channelStatuses.set(id, "online");
+    } else {
+      // Unknown or malformed upstream responses are not proof that a channel is live.
+      channelStatuses.set(id, "error");
+    }
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
     console.error("Twitch status check failed:", login, error);
