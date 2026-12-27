@@ -39,13 +39,14 @@ Use the existing numeric `--sh-font-size-*` tokens and semantic aliases. The cur
 | `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
 
 ### Semantic states
-- `--sh-danger` and its soft/border variants — destructive and error states.
-- `--sh-warning` — warning and pending states.
-- `--sh-success` — successful status feedback.
+- `--sh-danger`, `--sh-danger-soft`, and `--sh-danger-border` — destructive and error states.
+- `--sh-warning`, `--sh-warning-soft`, and `--sh-warning-border` — warning and pending states.
+- `--sh-success`, `--sh-success-soft`, and `--sh-success-border` — successful status feedback.
 
 ### Platform identity
 - `--sh-platform-twitch` — Twitch identity only.
 - `--sh-platform-kick` — Kick identity only.
+- `--sh-platform-kick-mark` — exact bright Kick mark color retained for the existing platform icon.
 
 ### Compatibility and technical tokens
 Existing component-specific shades, translucent colors, shadows, and compatibility aliases remain centralized in `design-system.css` while referenced by the current styles. They are implementation details, not additional palette colors. Consolidate them only when exact visual equivalence has been verified and all references can be safely migrated.
