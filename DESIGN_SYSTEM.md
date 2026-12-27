@@ -23,6 +23,8 @@ Use the existing font tokens:
 - `--sh-font-body`
 - `--sh-font-display`
 
+All font sizes already used by the current stylesheet are represented by numeric tokens (for example, `--sh-font-size-10`, `--sh-font-size-14`, and `--sh-font-size-27`). Use these tokens instead of literal pixel values. Semantic aliases are available for common roles.
+
 Approved shared size tokens:
 | Token | Size | Intended use |
 |---|---:|---|
@@ -53,7 +55,7 @@ Large hero/display text and responsive exceptions should keep the existing compo
 | `--sh-danger` | `#bd4653` | Destructive/error states |
 | `--sh-warning` | `#e5b65c` | Warning/pending states |
 
-Platform colors are exceptions for platform logos and identity only; they are not general UI colors.
+Repeated legacy colors have also been centralized as `--sh-*` tokens in `design-system.css`. Use those tokens rather than retyping hex values. Platform colors are exceptions for platform logos and identity only; they are not general UI colors.
 
 ## Change checklist
 Before committing UI work:
