@@ -128,24 +128,37 @@ Deno.serve(async (req) => {
       await Promise.all(twitch.map(async (channel: any) => {
         const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
         try {
-          const endpoints = ["viewercount", "game", "title", "uptime"];
-          const values = await Promise.all(endpoints.map(async endpoint => {
-            const response = await fetch("https://decapi.me/twitch/" + endpoint + "/" + encodeURIComponent(slug), { headers: { "Cache-Control": "no-cache" } });
-            if (!response.ok) throw new Error("Twitch metadata request failed");
-            return (await response.text()).trim();
-          }));
-          const offline = /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(values[0]) || /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(values[3]);
-          const viewers = offline ? null : Number(values[0].replace(/[^0-9]/g, ""));
-          const clean = (value: string) => !value || /^(error|not found|unknown|none|null)$/i.test(value) ? null : value;
+          const fetchText = async (endpoint: string) => {
+            try {
+              const response = await fetch("https://decapi.me/twitch/" + endpoint + "/" + encodeURIComponent(slug), { headers: { "Cache-Control": "no-cache" } });
+              if (!response.ok) throw new Error("Twitch " + endpoint + " HTTP " + response.status);
+              const value = (await response.text()).trim();
+              if (!value || /^(error|not found|unknown|none|null)$/i.test(value)) throw new Error("Twitch " + endpoint + " returned no data");
+              return value;
+            } catch (error) {
+              console.warn("Twitch optional metadata unavailable:", slug, endpoint, error);
+              return null;
+            }
+          };
+          // Uptime is the primary live/offline signal. Viewer count, category and title
+          // are independent optional fields and must not invalidate that signal.
+          const [uptime, viewersText, categoryText, titleText] = await Promise.all([
+            fetchText("uptime"), fetchText("viewercount"), fetchText("game"), fetchText("title")
+          ]);
+          if (!uptime) throw new Error("Twitch uptime check unavailable");
+          const offline = /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime);
+          const parsedViewers = viewersText ? Number(viewersText.replace(/[^0-9]/g, "")) : NaN;
+          const viewers = offline || !Number.isFinite(parsedViewers) ? null : parsedViewers;
+          const clean = (value: string | null) => !value || /^(error|not found|unknown|none|null)$/i.test(value) ? null : value;
           const detail: Record<string, any> = {
-            isLive: !offline && Number.isFinite(viewers),
-            viewers: !offline && Number.isFinite(viewers) ? viewers : null,
-            category: offline ? null : clean(values[1]),
-            title: offline ? null : clean(values[2]),
+            isLive: !offline,
+            viewers,
+            category: offline ? null : clean(categoryText),
+            title: offline ? null : clean(titleText),
             startedAt: null
           };
           if (!offline) {
-            const uptimeMatches = [...values[3].matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
+            const uptimeMatches = [...uptime.matchAll(/(\d+)\s*(days?|hours?|minutes?|seconds?)\b/gi)];
             const unitSeconds: Record<string, number> = { day: 86400, days: 86400, hour: 3600, hours: 3600, minute: 60, minutes: 60, second: 1, seconds: 1 };
             if (uptimeMatches.length) {
               const uptimeSeconds = uptimeMatches.reduce((total, match) => total + Number(match[1]) * unitSeconds[match[2].toLowerCase()], 0);
