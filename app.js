@@ -800,7 +800,7 @@ function renderClipsResults() {
   const span = maxAvailableViews - minAvailableViews || 1;
   const leftPercent = ((clipsMinViewsValue - minAvailableViews) / span) * 100;
   const rightPercent = ((clipsMaxViewsValue - minAvailableViews) / span) * 100;
-  if (rangeTrack) rangeTrack.style.background = "linear-gradient(to right, #e5ece7 0%, #e5ece7 " + leftPercent + "%, #35c96b " + leftPercent + "%, #35c96b " + rightPercent + "%, #e5ece7 " + rightPercent + "%, #e5ece7 100%)";
+  if (rangeTrack) rangeTrack.style.background = "linear-gradient(to right, var(--sh-color-e5ece7) 0%, var(--sh-color-e5ece7) " + leftPercent + "%, var(--sh-accent) " + leftPercent + "%, var(--sh-accent) " + rightPercent + "%, var(--sh-color-e5ece7) " + rightPercent + "%, var(--sh-color-e5ece7) 100%)";
   const queryInput = document.getElementById("clipsQuery");
   if (queryInput) queryInput.disabled = clipsLoading || clipsData.length === 0;
   minViewsInput.disabled = maxViewsInput.disabled = clipsLoading || clipsData.length === 0;
