@@ -4,7 +4,20 @@ const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
 const TWITCH_CLIPS_FUNCTION_URL = SUPABASE_URL + "/functions/v1/twitch-clips";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
-let kickProfileData = null;
+const KICK_PROFILE_CACHE_KEY = "streamhub.kick.profile.v1";
+let kickProfileData = (() => {
+  try { return JSON.parse(localStorage.getItem(KICK_PROFILE_CACHE_KEY) || "null"); }
+  catch { return null; }
+})();
+function cacheKickProfile(profile) {
+  kickProfileData = profile || null;
+  try {
+    if (kickProfileData) localStorage.setItem(KICK_PROFILE_CACHE_KEY, JSON.stringify(kickProfileData));
+    else localStorage.removeItem(KICK_PROFILE_CACHE_KEY);
+  } catch (error) {
+    console.warn("Could not cache the Kick profile:", error);
+  }
+}
 const kickLoginButton = document.getElementById("kickLoginButton");
 const kickLogoutButton = document.getElementById("kickLogoutButton");
 const kickProfile = document.getElementById("kickProfile");
@@ -81,7 +94,7 @@ async function finishKickLogin() {
       code, code_verifier: verifier, redirect_uri: KICK_REDIRECT_URI
     });
     const result = await readSupabaseFunctionJson(response, "Ошибка авторизации");
-    kickProfileData = result.user;
+    cacheKickProfile(result.user);
     localStorage.setItem(KICK_SESSION_KEY, JSON.stringify({
       access_token: result.access_token,
       refresh_token: result.refresh_token,
