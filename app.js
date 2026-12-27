@@ -59,6 +59,11 @@ function restoreStreamDataCache() {
         channelStatuses.set(id, state);
       }
     }
+    for (const [url, picture] of Object.entries(cached.avatars || {})) {
+      if (validUrls.has(url) && typeof picture === "string" && picture.startsWith("https://")) {
+        channelAvatars.set(url, picture);
+      }
+    }
   } catch (error) {
     console.warn("Stream data cache could not be restored:", error);
   }
@@ -67,9 +72,12 @@ function persistStreamDataCache() {
   try {
     const details = {};
     const statuses = {};
+    const avatars = {};
     for (const channel of channels) {
       const detail = channelDetails.get(channel.url);
       if (detail) details[channel.url] = detail;
+      const avatar = channelAvatars.get(channel.url);
+      if (avatar) avatars[channel.url] = avatar;
       const state = channelStatuses.get(String(channel.id));
       if (state === "online" || state === "offline") statuses[String(channel.id)] = state;
     }
@@ -77,7 +85,8 @@ function persistStreamDataCache() {
       savedAt: Date.now(),
       channels: channels.map(({ id, name, url, platform }) => ({ id: String(id), name, url, platform })),
       details,
-      statuses
+      statuses,
+      avatars
     }));
   } catch (error) {
     console.warn("Stream data cache could not be saved:", error);
@@ -227,6 +236,7 @@ async function loadChannelAvatars() {
     for (const [url, picture] of Object.entries(result.avatars || {})) {
       if (typeof picture === "string" && picture.startsWith("https://")) channelAvatars.set(url, picture);
     }
+    persistStreamDataCache();
     render();
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
