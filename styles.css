@@ -481,3 +481,27 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
     max-height:300px;
   }
 }
+
+
+/* Place the clip search action immediately to the right of the period selector. */
+.clips-filter-search-action{
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-start;
+  min-width:0;
+  align-self:end;
+  min-height:38px;
+}
+.clips-filter-search-action .button{
+  min-width:170px;
+  min-height:38px;
+  white-space:nowrap;
+}
+.clips-filter-search-action .clips-progress-panel{
+  width:min(190px,100%);
+  margin:0;
+}
+@media(max-width:650px){
+  .clips-filter-search-action{width:100%}
+  .clips-filter-search-action .button{width:100%;min-width:0}
+}
