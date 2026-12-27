@@ -170,7 +170,7 @@
       if (meta) meta.content = language === "en" ? "StreamHub — all your favorite streamers in one place." : "StreamHub — единый список стримеров с разных платформ.";
     }
     const button = document.getElementById("languageSwitch");
-    if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "Switch to Russian" : "Переключить на английский"); }
+    if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "RU — Switch to Russian" : "EN — Переключить на английский"); }
   }
   function setLanguage(next) {
     language = next === "ru" ? "ru" : "en";
