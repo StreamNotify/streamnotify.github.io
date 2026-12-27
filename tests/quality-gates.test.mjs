@@ -19,6 +19,7 @@ const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
 const translations = appAndTranslations.pop();
+const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
@@ -54,4 +55,22 @@ test("translation keys are unique", () => {
 test("clip workspace styles are isolated from the shared stylesheet", () => {
   assert.match(clips, /\.clips-section/);
   assert.doesNotMatch(styles, /\.clips-section\s*\{/);
+});
+
+
+test("application feature scripts load in dependency order", () => {
+  const expected = [
+    "app.js",
+    "app-multistream.js",
+    "app-clips.js",
+    "app-views.js",
+    "app-stream-status.js",
+    "app-channel-management.js",
+    "app-notifications.js",
+    "app-kick-auth.js"
+  ];
+  const actual = [...index.matchAll(/<script src="([^"]+\\.js)(?:\\?[^"]*)?"><\\/script>/g)]
+    .map((match) => match[1])
+    .filter((path) => path.startsWith("app"));
+  assert.deepEqual(actual, expected, "shared classic scripts must retain their dependency order");
 });
