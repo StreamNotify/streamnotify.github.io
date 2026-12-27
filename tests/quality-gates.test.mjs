@@ -166,6 +166,28 @@ test("polling responses from an expired session are ignored", () => {
   assert.match(app, /generation !== channelPollingGeneration/);
 });
 
+test("Supabase requests are centralized, refresh is single-flight, and account data is cancellable", () => {
+  assert.equal((app.match(/function supabaseFunctionFetch\(/g) || []).length, 1);
+  assert.equal((app.match(/async function readSupabaseFunctionJson\(/g) || []).length, 1);
+  assert.match(app, /async function refreshKickSession\(/);
+  assert.match(app, /kickRefreshPromise/);
+  assert.match(app, /channelPollingController\?\.abort\(\)/);
+  assert.match(app, /signal: signal/);
+  assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL|TWITCH_CLIPS_FUNCTION_URL)/);
+  assert.match(app, /function abortableDelay\(/);
+  assert.match(app, /abortableDelay\(450, requestController\.signal\)/);
+});
+
+test("shared fonts load as document stylesheets and clip range controls have one canonical base rule", () => {
+  assert.doesNotMatch(styles, /@import\s+url\([^)]*fonts\.googleapis\.com/i);
+  assert.match(index, /rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/);
+  assert.match(index, /rel="preconnect" href="https:\/\/fonts\.gstatic\.com"/);
+  assert.equal((clips.match(/\.clips-range-input\s*\{/g) || []).length, 1);
+  assert.equal((clips.match(/\.clips-range-input::-webkit-slider-runnable-track\s*\{/g) || []).length, 1);
+  assert.equal((clips.match(/\.clips-range-input::-moz-range-track\s*\{/g) || []).length, 1);
+});
+
+
 test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
