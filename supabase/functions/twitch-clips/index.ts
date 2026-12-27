@@ -124,7 +124,7 @@ async function fetchTwitchClips(login: string, period: string, limit: number, cu
       : "",
   };
 }
-async function fetchKickClips(slug: string, period: string, limit: number, cursor: string) {
+async function fetchKickClips(slug: string, period: string, limit: number, cursor: string, sort: string) {
   const kickTime: Record<string, string> = {
     last_day: "day",
     last_week: "week",
@@ -132,7 +132,7 @@ async function fetchKickClips(slug: string, period: string, limit: number, curso
     all_time: "all",
   };
   const url = new URL("https://kick.com/api/v2/channels/" + encodeURIComponent(slug) + "/clips");
-  url.searchParams.set("sort", "view");
+  url.searchParams.set("sort", sort === "date" ? "date" : "view");
   url.searchParams.set("time", kickTime[period] || "all");
   if (cursor) url.searchParams.set("cursor", cursor);
   const response = await fetch(url.href, {
@@ -238,9 +238,11 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Выбери ровно одного стримера." }, 400);
     }
     const ids = [...new Set(body.channel_ids as string[])];
-    const periodKey = String(body.period || "last_week");
+    const periodKey = String(body.period || "all_time");
     const twitchPeriod = PERIODS[periodKey];
     if (!twitchPeriod) return json({ error: "Некорректный период поиска." }, 400);
+    const requestedSort = String(body.sort || "views");
+    if (!["views", "date"].includes(requestedSort)) return json({ error: "Некорректная сортировка клипов." }, 400);
     const limit = 100;
     const cursor = typeof body.cursor === "string" ? body.cursor.slice(0, 2048) : "";
     const owned = await db("channels?select=id,name,url,platform&id=in.(" +
@@ -248,7 +250,7 @@ Deno.serve(async (req: Request) => {
     if (!Array.isArray(owned) || owned.length !== ids.length ||
         owned.some((channel: any) =>
           !["Twitch", "Kick"].includes(channel.platform) ||
-          (channel.platform === "Twitch" ? !getTwitchLogin(channel.url) : !getKickSlug(channel.url)))) {
+          (channel.platform === "Twitch" ? (!getTwitchLogin(channel.url) || requestedSort !== "views") : !getKickSlug(channel.url)))) {
       return json({ error: "В списке есть чужой, удалённый или некорректный канал." }, 403);
     }
     const clips: any[] = [];
@@ -258,7 +260,7 @@ Deno.serve(async (req: Request) => {
       try {
         const page = channel.platform === "Twitch"
           ? await fetchTwitchClips(getTwitchLogin(channel.url)!, twitchPeriod, limit, cursor)
-          : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit, cursor);
+          : await fetchKickClips(getKickSlug(channel.url)!, periodKey, limit, cursor, requestedSort);
         if (page === null) errors.push({ channel: channel.name, platform: channel.platform, error: "Канал не найден на платформе." });
         else {
           clips.push(...page.clips.map((clip: any) => ({ ...clip, channelName: channel.name })));
