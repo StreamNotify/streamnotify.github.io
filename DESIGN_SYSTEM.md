@@ -73,6 +73,10 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 ### Compatibility and technical tokens
 Existing component-specific shades, translucent colors, shadows, and compatibility aliases remain centralized in `design-system.css` where the current styles or scripts use them. Unused legacy root aliases were removed after checking the full repository. They are implementation details, not additional palette colors. Consolidate them only when exact visual equivalence has been verified and all references can be safely migrated.
 
+### Accessibility contrast refinements
+
+The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's accessible name is derived from its visible `RU`/`EN` text rather than a conflicting fixed `aria-label`. Keep these role assignments when adjusting the guest hero.
+
 ## Change checklist
 - Does the page render exactly as before?
 - Are shared colors taken from the six base colors, four green roles, semantic states, or platform identity tokens?
