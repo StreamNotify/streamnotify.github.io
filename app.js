@@ -698,14 +698,12 @@ function renderClipsPanel() {
     list.append(option);
   }
   const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
-  const selectedCount = document.getElementById("clipsSelectedCount");
-  if (selectedCount) selectedCount.textContent = clipsSelectedChannelIds.size + " выбрано";
   renderClipRequestFilters(selectedChannel);
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
     searchButton.disabled = !selectedChannel || clipsLoading;
     searchButton.classList.toggle("hidden", clipsLoading);
-    if (!clipsLoading) searchButton.textContent = "Найти клипы";
+    if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
   }
   const progressPanel = document.getElementById("clipsProgressPanel");
   progressPanel?.classList.toggle("hidden", !clipsLoading);
@@ -964,12 +962,12 @@ function renderClipsResults() {
   }
   const clipsMeta = document.getElementById("clipsMeta");
   if (clipsMeta) {
-    clipsMeta.classList.toggle("hidden", clipsLoading);
+    clipsMeta.classList.toggle("hidden", clipsLoading || (!clipsData.length && !clipsErrorMessage));
     clipsMeta.textContent = clipsErrorMessage && !clipsData.length
       ? "Ошибка поиска: " + clipsErrorMessage
       : clipsData.length
         ? "Загрузка завершена: " + clipsData.length.toLocaleString("ru-RU") + (clipsData.length >= 1000 ? " (достигнут лимит 1 000)" : "") + " · показано: " + displayed.length + (clipsErrorCount ? " · ошибок каналов: " + clipsErrorCount + (clipsErrorMessage ? " · " + clipsErrorMessage : "") : "")
-        : "Выбери стримера и нажми «Загрузить клипы».";
+        : "";
   }
   const progressFill = document.getElementById("clipsProgressFill");
   const progressPanel = document.getElementById("clipsProgressPanel");
