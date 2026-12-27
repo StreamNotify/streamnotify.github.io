@@ -117,7 +117,7 @@ async function refreshKickSession(session, signal) {
   return kickRefreshPromise;
 }
 
-async function kickApi(action, payload = {}, { signal } = {}) {
+async function kickApi(action, payload = {}, { signal = channelPollingController?.signal } = {}) {
   let session = null;
   try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
   if (!session?.access_token) throw new Error("Войди через Kick, чтобы работать со своим списком.");
