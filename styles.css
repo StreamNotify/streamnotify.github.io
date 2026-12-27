@@ -505,3 +505,31 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
   .clips-filter-search-action{width:100%}
   .clips-filter-search-action .button{width:100%;min-width:0}
 }
+
+
+/* Clips header action and disabled/active search button states. */
+.clips-heading{justify-content:space-between;gap:16px}
+.clips-heading-action{display:flex;align-items:center;justify-content:flex-end;min-width:190px}
+.clips-heading-action .button{min-width:170px;min-height:38px;white-space:nowrap}
+.clips-heading-action .clips-progress-panel{width:190px;margin:0}
+#clipsSearchButton:disabled{
+  background:#f4f6f4!important;
+  border:1px solid #e3e9e3!important;
+  color:#a3ada5!important;
+  opacity:1!important;
+  cursor:not-allowed!important;
+  box-shadow:none!important;
+}
+#clipsSearchButton:not(:disabled){
+  background:#35c96b!important;
+  border-color:#35c96b!important;
+  color:#102317!important;
+  opacity:1!important;
+  cursor:pointer!important;
+}
+#clipsSearchButton:not(:disabled):hover{background:#28b85d!important}
+@media(max-width:500px){
+  .clips-heading{align-items:center}
+  .clips-heading-action{min-width:0}
+  .clips-heading-action .button{min-width:145px}
+}
