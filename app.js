@@ -38,6 +38,41 @@ const channelStatuses = new Proxy(new Map(), {
 });
 const channelAvatars = new Map();
 const channelDetails = new Map();
+
+const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
+function restoreStreamDataCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
+    if (!cached || Date.now() - cached.savedAt > 30 * 60 * 1000) return;
+    const validUrls = new Set(channels.map(channel => channel.url));
+    for (const [url, detail] of Object.entries(cached.details || {})) {
+      if (validUrls.has(url) && detail && typeof detail === "object") channelDetails.set(url, detail);
+    }
+    for (const [id, state] of Object.entries(cached.statuses || {})) {
+      if (channels.some(channel => String(channel.id) === id) && ["online", "offline"].includes(state)) {
+        channelStatuses.set(id, state);
+      }
+    }
+  } catch (error) {
+    console.warn("Stream data cache could not be restored:", error);
+  }
+}
+function persistStreamDataCache() {
+  try {
+    const details = {};
+    const statuses = {};
+    for (const channel of channels) {
+      const detail = channelDetails.get(channel.url);
+      if (detail) details[channel.url] = detail;
+      const state = channelStatuses.get(String(channel.id));
+      if (state === "online" || state === "offline") statuses[String(channel.id)] = state;
+    }
+    localStorage.setItem(STREAM_DATA_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), details, statuses }));
+  } catch (error) {
+    console.warn("Stream data cache could not be saved:", error);
+  }
+}
+
 let detailsCheckTimer = null;
 let detailsCheckRunning = false;
 let twitchCheckRunning = false;
@@ -72,6 +107,7 @@ function stopChannelPolling() {
 
 function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
+  localStorage.removeItem(STREAM_DATA_CACHE_KEY);
   kickProfileData = null;
   channels = [];
   multiStreamIds = [];
@@ -238,6 +274,7 @@ async function loadRemoteChannels() {
   }
 
   if (!isCurrentSession()) return;
+  restoreStreamDataCache();
   render();
   renderClipsPanel();
 
@@ -251,8 +288,6 @@ async function loadRemoteChannels() {
     loadMultiStreamPreferences({ signal, generation }),
     loadChannelStates({ signal, generation }),
     loadChannelAvatars(),
-    checkTwitchStatuses(),
-    checkKickStatuses(),
     checkStreamDetails()
   ];
   if (!channelStatesTimer && channels.length) channelStatesTimer = setInterval(loadChannelStates, 60000);
