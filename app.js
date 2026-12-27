@@ -51,7 +51,7 @@ const channelDetails = new Map();
 
 const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
 const CHANNEL_AVATAR_CACHE_KEY = "streamhub.channel-avatars.v1";
-const STREAM_DETAILS_CACHE_TTL = 30 * 60 * 1000;
+const STREAM_DETAILS_CACHE_TTL = 2 * 60 * 1000;
 const channelDetailsUpdatedAt = new Map();
 function channelAvatarCacheKey(channel) {
   try {
