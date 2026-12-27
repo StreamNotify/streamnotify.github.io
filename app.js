@@ -292,6 +292,7 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   restoreStreamDataCache();
+  persistStreamDataCache();
   render();
   renderClipsPanel();
 
