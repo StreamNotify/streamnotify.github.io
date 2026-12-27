@@ -53,8 +53,15 @@ async function kickUser(accessToken: string) {
   const u = data.data[0];
   return { user_id: String(u.user_id), name: u.name, profile_picture: u.profile_picture, email: u.email ?? null };
 }
+let cachedAppToken: { value: string; expiresAt: number } | null = null;
 async function appToken() {
-  return (await kickToken({ grant_type: "client_credentials" })).access_token as string;
+  if (cachedAppToken && cachedAppToken.expiresAt > Date.now() + 60_000) return cachedAppToken.value;
+  const token = await kickToken({ grant_type: "client_credentials" });
+  cachedAppToken = {
+    value: token.access_token as string,
+    expiresAt: Date.now() + Math.max(60, Number(token.expires_in) || 3600) * 1000
+  };
+  return cachedAppToken.value;
 }
 async function db(path: string, init: RequestInit = {}) {
   const response = await fetch(supabaseUrl + "/rest/v1/" + path, {
@@ -162,33 +169,7 @@ Deno.serve(async (req) => {
             }
           }
 
-          // Twitch web GraphQL lookup: public read-only client, no user OAuth token.
-          // Keep this optional so a GQL outage never breaks stream status/details.
-          try {
-            const gqlResponse = await fetch("https://gql.twitch.tv/gql", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Client-ID": "kimne78kx3ncx6brgo4mv6wki5h1ko"
-              },
-              body: JSON.stringify({
-                query: "query UserByLogin($login: String!) { user(login: $login) { login displayName } }",
-                variables: { login: slug }
-              }),
-            });
-            if (gqlResponse.ok) {
-              const gqlData = await gqlResponse.json();
-              const displayName = gqlData?.data?.user?.displayName;
-              if (typeof displayName === "string" && displayName.trim()) {
-                detail.displayName = displayName.trim();
-              }
-            } else {
-              console.warn("Twitch GQL display-name lookup returned", gqlResponse.status, slug);
-            }
-          } catch (gqlError) {
-            console.warn("Twitch GQL display-name lookup failed:", slug, gqlError);
-          }
-
+          // Use the channel name already stored by StreamHub; avoid a second Twitch lookup.
           details["Twitch:" + slug] = detail;
         } catch (error) {
           console.error("Twitch stream details failed:", slug, error);
