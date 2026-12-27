@@ -17,6 +17,25 @@ function cancelClipSearch() {
   clipsProgressMessage = "";
 }
 
+function abortableDelay(milliseconds, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason || new DOMException("Request aborted", "AbortError"));
+      return;
+    }
+    const abort = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+      reject(signal.reason || new DOMException("Request aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    }, milliseconds);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
+
 function renderClipRequestFilters(channel) {
   const period = document.getElementById("clipsPeriod");
   if (!period) return;
@@ -233,13 +252,11 @@ function renderClipsResults() {
             if (!playbackUrl) {
               let session = null;
               try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "{}"); } catch {}
-              const response = await fetch(TWITCH_CLIPS_FUNCTION_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || "") },
-                body: JSON.stringify({ action: "resolve_kick_clip", clip_id: String(clip.id || "") })
-              });
-              const result = await response.json();
-              if (!response.ok) throw new Error(result.error || "Не удалось получить видео клипа.");
+              const response = await supabaseFunctionFetch(TWITCH_CLIPS_FUNCTION_URL, {
+                action: "resolve_kick_clip",
+                clip_id: String(clip.id || "")
+              }, { token: session?.access_token });
+              const result = await readSupabaseFunctionJson(response, "Не удалось получить видео клипа.");
               playbackUrl = result.playbackUrl || "";
             }
             const parsedPlayback = new URL(playbackUrl);
@@ -436,18 +453,13 @@ async function searchStreamerClips() {
         if (requestId !== clipsRequestId || clipsData.length >= maxClips) break;
         clipsProgressMessage = "";
         renderClipsResults();
-        const send = token => fetch(TWITCH_CLIPS_FUNCTION_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + token },
-          body: JSON.stringify({
-            action: "search_clips",
-            channel_ids: [String(channel.id)],
-            period: selectedPeriod,
-            cursor,
-            sort
-          }),
-          signal: requestController.signal
-        });
+        const send = token => supabaseFunctionFetch(TWITCH_CLIPS_FUNCTION_URL, {
+          action: "search_clips",
+          channel_ids: [String(channel.id)],
+          period: selectedPeriod,
+          cursor,
+          sort
+        }, { token, signal: requestController.signal });
         let response = await send(session?.access_token);
         if (requestId !== clipsRequestId) return;
         if (response.status === 401) {
@@ -456,8 +468,7 @@ async function searchStreamerClips() {
           try { session = JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch {}
           response = await send(session?.access_token);
         }
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Не удалось получить клипы");
+        const result = await readSupabaseFunctionJson(response, "Не удалось получить клипы");
         if (requestId !== clipsRequestId) return;
         if (result.errors?.length) {
           clipsErrorCount += result.errors.length;
@@ -482,7 +493,7 @@ async function searchStreamerClips() {
         if (clipsData.length >= maxClips || result.hasMore !== true || !nextCursor || seenCursors.has(nextCursor) || pageClips.length === 0) break;
         seenCursors.add(nextCursor);
         cursor = nextCursor;
-        await new Promise(resolve => setTimeout(resolve, 450));
+        await abortableDelay(450, requestController.signal);
       }
       if (requestId !== clipsRequestId) return;
     }
@@ -495,7 +506,7 @@ async function searchStreamerClips() {
     }
     renderClipsResults();
   } catch (error) {
-    if (requestId === clipsRequestId) {
+    if (requestId === clipsRequestId && error.name !== "AbortError") {
       clipsErrorMessage = [clipsErrorMessage, error.message].filter(Boolean).join(" · ").slice(0, 500);
       clipsProgressMessage = "";
     }
