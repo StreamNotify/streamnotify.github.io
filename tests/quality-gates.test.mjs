@@ -190,6 +190,11 @@ test("shared fonts load as document stylesheets and clip range controls have one
 });
 
 
+test("language switch accessible label includes its visible language code", () => {
+  assert.match(translations, /RU — Switch to Russian/);
+  assert.match(translations, /EN — Переключить на английский/);
+});
+
 test("guest landing text uses approved high-contrast color tokens", () => {
   assert.match(styles, /\.brand-accent\{[^}]*color:var\(--sh-accent-contrast\)/);
   assert.match(styles, /\.eyebrow\{[^}]*color:var\(--sh-text-label\)/);
