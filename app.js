@@ -38,7 +38,6 @@ const channelStatuses = new Proxy(new Map(), {
       }
       target.set(key, status);
       if ((status === "online" || status === "offline") && previousStatus !== status) {
-        persistStreamDataCache();
       }
       return channelStatuses;
     };
@@ -48,127 +47,6 @@ const channelStatuses = new Proxy(new Map(), {
 });
 const channelAvatars = new Map();
 const channelDetails = new Map();
-
-const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
-const CHANNEL_AVATAR_CACHE_KEY = "streamhub.channel-avatars.v1";
-const STREAM_DETAILS_CACHE_TTL = 2 * 60 * 1000;
-const channelDetailsUpdatedAt = new Map();
-function channelAvatarCacheKey(channel) {
-  try {
-    const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
-    return slug ? channel.platform.toLowerCase() + ":" + slug : null;
-  } catch { return null; }
-}
-function restoreChannelAvatarCache() {
-  try {
-    const cached = JSON.parse(localStorage.getItem(CHANNEL_AVATAR_CACHE_KEY) || "{}");
-    for (const channel of channels) {
-      const key = channelAvatarCacheKey(channel);
-      const picture = key ? cached[key] : null;
-      if (picture && typeof picture === "string" && picture.startsWith("https://")) {
-        channelAvatars.set(channel.url, picture);
-      }
-    }
-  } catch (error) {
-    console.warn("Channel avatar cache could not be restored:", error);
-  }
-}
-function persistChannelAvatarCache() {
-  try {
-    const cached = {};
-    for (const channel of channels) {
-      const key = channelAvatarCacheKey(channel);
-      const picture = channelAvatars.get(channel.url);
-      if (key && picture) cached[key] = picture;
-    }
-    localStorage.setItem(CHANNEL_AVATAR_CACHE_KEY, JSON.stringify(cached));
-  } catch (error) {
-    console.warn("Channel avatar cache could not be saved:", error);
-  }
-}
-function restoreStreamDataCache() {
-  try {
-    const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
-    if (!cached || !Array.isArray(cached.channels)) return;
-    if (!channels.length && Array.isArray(cached.channels)) {
-      channels = cached.channels.filter(channel =>
-        channel && typeof channel.id === "string" &&
-        platforms.includes(channel.platform) && validatedChannelUrl(channel.url, channel.platform)
-      ).map(channel => ({
-        ...channel,
-        // The channel URL is authoritative; never restore a stale display name from an old cache.
-        name: new URL(channel.url).pathname.split("/").filter(Boolean)[0]
-      }));
-    }
-    const validUrls = new Set(channels.map(channel => channel.url));
-    const detailsTimestamps = cached.detailsUpdatedAt && typeof cached.detailsUpdatedAt === "object"
-      ? cached.detailsUpdatedAt
-      : {};
-    const legacyTimestamp = Number.isFinite(cached.savedAt) ? cached.savedAt : 0;
-    for (const [url, detail] of Object.entries(cached.details || {})) {
-      const updatedAt = Number(detailsTimestamps[url] || legacyTimestamp);
-      const isFresh = updatedAt > 0 && Date.now() - updatedAt <= STREAM_DETAILS_CACHE_TTL;
-      if (validUrls.has(url) && isFresh && detail && typeof detail === "object") {
-        channelDetails.set(url, detail);
-        channelDetailsUpdatedAt.set(url, updatedAt);
-      }
-    }
-    for (const [id, timestamp] of Object.entries(cached.offlineTimes || {})) {
-      if (channels.some(channel => String(channel.id) === id) && Number.isFinite(timestamp)) {
-        channelOfflineTimes.set(id, timestamp);
-      }
-    }
-    for (const [id, state] of Object.entries(cached.statuses || {})) {
-      if (channels.some(channel => String(channel.id) === id) && ["online", "offline"].includes(state)) {
-        channelStatuses.set(id, state);
-      }
-    }
-    for (const [url, picture] of Object.entries(cached.avatars || {})) {
-      if (validUrls.has(url) && typeof picture === "string" && picture.startsWith("https://")) {
-        channelAvatars.set(url, picture);
-      }
-    }
-    // A separate slug-keyed cache survives canonical URL changes returned by the API.
-    restoreChannelAvatarCache();
-    // Migrate any avatar URLs from the original stream-data cache on this first load.
-    persistChannelAvatarCache();
-  } catch (error) {
-    console.warn("Stream data cache could not be restored:", error);
-  }
-}
-function persistStreamDataCache() {
-  try {
-    const details = {};
-    const detailsUpdatedAt = {};
-    const statuses = {};
-    const offlineTimes = {};
-    const avatars = {};
-    for (const channel of channels) {
-      const detail = channelDetails.get(channel.url);
-      if (detail) details[channel.url] = detail;
-      const detailsTimestamp = channelDetailsUpdatedAt.get(channel.url);
-      if (Number.isFinite(detailsTimestamp)) detailsUpdatedAt[channel.url] = detailsTimestamp;
-      const avatar = channelAvatars.get(channel.url);
-      if (avatar) avatars[channel.url] = avatar;
-      const id = String(channel.id);
-      const state = channelStatuses.get(id);
-      if (state === "online" || state === "offline") statuses[id] = state;
-      const offlineAt = channelOfflineTimes.get(id);
-      if (Number.isFinite(offlineAt)) offlineTimes[id] = offlineAt;
-    }
-    localStorage.setItem(STREAM_DATA_CACHE_KEY, JSON.stringify({
-      savedAt: Date.now(),
-      channels: channels.map(({ id, name, url, platform }) => ({ id: String(id), name, url, platform })),
-      details,
-      detailsUpdatedAt,
-      statuses,
-      offlineTimes,
-      avatars
-    }));
-  } catch (error) {
-    console.warn("Stream data cache could not be saved:", error);
-  }
-}
 
 let detailsCheckTimer = null;
 let detailsCheckRunning = false;
@@ -205,7 +83,6 @@ function stopChannelPolling() {
 function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
   localStorage.removeItem("streamhub.kick.profile.v1");
-  localStorage.removeItem(STREAM_DATA_CACHE_KEY);
   localStorage.removeItem("streamhub.multi-stream.v1");
   localStorage.removeItem("streamhub.notification-preferences.v1");
   localStorage.removeItem("streamhub.clips-workspace.v1");
@@ -223,7 +100,6 @@ function expireKickSession() {
   lastConfirmedStatuses.clear();
   channelAvatars.clear();
   channelDetails.clear();
-  channelDetailsUpdatedAt.clear();
   notificationPreferences.clear();
   deleteSelectionMode = false;
   selectedDeleteIds.clear();
@@ -319,8 +195,6 @@ async function loadChannelAvatars() {
     for (const [url, picture] of Object.entries(result.avatars || {})) {
       if (typeof picture === "string" && picture.startsWith("https://")) channelAvatars.set(url, picture);
     }
-    persistChannelAvatarCache();
-    persistStreamDataCache();
     render();
   } catch (error) {
     if (generation !== channelPollingGeneration || error.name === "AbortError") return;
@@ -344,7 +218,6 @@ async function loadRemoteChannels() {
   }
 
   stopChannelPolling();
-  restoreStreamDataCache();
   if (channels.length) {
     remoteReady = true;
     render();
@@ -390,8 +263,6 @@ async function loadRemoteChannels() {
   }
 
   if (!isCurrentSession()) return;
-  restoreStreamDataCache();
-  restoreChannelAvatarCache();
   render();
   document.documentElement.classList.remove("workspace-hydrating");
   renderClipsPanel();
@@ -600,9 +471,7 @@ function render() {
       avatarImage.onerror = () => {
         avatarImage.remove();
         channelAvatars.delete(channel.url);
-        persistChannelAvatarCache();
-        persistStreamDataCache();
-      };
+          };
       avatar.append(avatarImage);
     }
     const info = document.createElement("div");
