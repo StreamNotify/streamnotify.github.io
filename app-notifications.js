@@ -21,7 +21,7 @@ async function updateNotificationsLabel() {
   }
 }
 const PUSH_FUNCTION_URL = SUPABASE_URL + "/functions/v1/streamhub-push";
-async function pushAccountAction(action, payload = {}, { signal } = {}) {
+async function pushAccountAction(action, payload = {}, { signal = channelPollingController?.signal } = {}) {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) throw new Error("Войди через Kick.");
   const response = await supabaseFunctionFetch(PUSH_FUNCTION_URL, { action, ...payload }, {
@@ -131,7 +131,7 @@ async function enablePushNotifications() {
     const response = await supabaseFunctionFetch(PUSH_FUNCTION_URL, {
       action: "subscribe",
       subscription: subscription.toJSON()
-    }, { token: session.access_token });
+    }, { token: session.access_token, signal: channelPollingController?.signal });
     await readSupabaseFunctionJson(response, "Не удалось сохранить Push-подписку");
     label.textContent = "Уведомления включены";
   } catch (error) {
