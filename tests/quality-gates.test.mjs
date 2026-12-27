@@ -19,6 +19,7 @@ const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
 const translations = appAndTranslations.pop();
+const translationTable = translations.match(/const translations = \\{([\\s\\S]*?)\\n  \\};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
