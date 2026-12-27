@@ -114,9 +114,6 @@
   --sh-white: var(--sh-surface);
   --sh-accent-contrast: #102317;
   --sh-live: #20c45a;
-  --sh-accent-root: #36c96b;
-  --sh-accent-2-root: #20a852;
-  --sh-green-root: #20b85b;
 
   /* Existing component-specific shades retained to preserve exact rendering */
   --sh-divider-soft: #edf1ed;
