@@ -80,6 +80,12 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 - Are typography, spacing, component dimensions, and responsive behavior unchanged?
 
 
+## Stylesheet architecture
+
+- `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles.
+- `clips.css` contains the complete clips workspace, its filters, channel picker, loading states, and responsive rules. It loads after `styles.css` so existing cascade behavior is preserved.
+- Keep new clip-only styles in `clips.css`; shared components and page-shell styles belong in `styles.css`. Both files must use tokens from `design-system.css`.
+
 ## Automated quality gates
 
 The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The design-system tests ensure that:
