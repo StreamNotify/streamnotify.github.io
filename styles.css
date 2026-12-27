@@ -712,7 +712,7 @@ html.logged-in body main > .hero {
   white-space: nowrap;
 }
 .view-tabs .stat-value {
-  font: 800 var(--sh-type-17) var(--sh-font-display), sans-serif;
+  font:var(--sh-weight-extrabold) var(--sh-type-17) var(--sh-font-display), sans-serif;
   letter-spacing: -.5px;
 }
 .view-tabs .stat-label {
