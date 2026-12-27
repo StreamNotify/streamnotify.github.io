@@ -10,6 +10,7 @@ let clipsErrorCount = 0;
 let clipsProgressMessage = "";
 let clipsDisplayLimit = 100;
 let clipsMinViewsValue = null;
+let clipsHasLoaded = false;
 let clipsRequestId = 0;
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -635,41 +636,75 @@ function formatClipDuration(value) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 function renderClipsPanel() {
+  const picker = document.getElementById("clipsPickerPanel");
+  const results = document.getElementById("clipsResultsPanel");
+  const progress = document.getElementById("clipsProgressPanel");
+  picker?.classList.toggle("hidden", clipsHasLoaded);
+  results?.classList.toggle("hidden", !clipsHasLoaded);
+  progress?.classList.toggle("hidden", !clipsLoading);
   const list = document.getElementById("clipsChannelList");
   if (!list) return;
-  const clipChannels = channels;
   list.replaceChildren();
   if (!localStorage.getItem(KICK_SESSION_KEY)) {
     document.getElementById("clipsSidebarNote").textContent = "Войди через Kick, чтобы открыть свой список стримеров.";
-  } else if (!clipChannels.length) {
+  } else if (!channels.length) {
     document.getElementById("clipsSidebarNote").textContent = "В твоём списке пока нет каналов. Добавь стримеров во вкладке «Стримеры».";
   } else {
-    document.getElementById("clipsSidebarNote").textContent = "Список берётся из добавленных тобой каналов с Twitch и Kick.";
+    document.getElementById("clipsSidebarNote").textContent = "Выбери одного стримера, чтобы загрузить его клипы.";
   }
-  for (const channel of clipChannels) {
+  for (const channel of channels) {
     const label = document.createElement("label");
-    label.className = "clips-channel-option";
+    label.className = "clips-channel-option streamer-card" + (channel.platform === "Kick" ? " platform-kick" : " platform-twitch");
+    label.classList.toggle("clips-channel-selected", clipsSelectedChannelIds.has(String(channel.id)));
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = clipsSelectedChannelIds.has(String(channel.id));
-    checkbox.disabled = clipsLoading;
+    checkbox.disabled = clipsLoading || clipsHasLoaded;
+    checkbox.setAttribute("aria-label", "Выбрать " + channel.name);
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) clipsSelectedChannelIds = new Set([String(channel.id)]);
       else clipsSelectedChannelIds.delete(String(channel.id));
       renderClipsPanel();
     });
-    const name = document.createElement("span");
-    name.textContent = channel.name + (channel.platform === "Kick" ? " · Kick" : " · Twitch");
-    label.append(checkbox, name);
+    const avatar = document.createElement("div");
+    avatar.className = "avatar clips-picker-avatar";
+    const avatarImage = document.createElement("img");
+    avatarImage.className = "avatar-image";
+    avatarImage.alt = "";
+    avatarImage.loading = "lazy";
+    avatarImage.src = channelAvatars.get(channel.url) || ("https://unavatar.io/" + channel.platform.toLowerCase() + "/" + encodeURIComponent(channel.name.trim()));
+    avatarImage.onerror = () => {
+      avatarImage.remove();
+      avatar.textContent = channel.name.slice(0, 1).toLocaleUpperCase("ru");
+    };
+    avatar.append(avatarImage);
+    const info = document.createElement("div");
+    info.className = "streamer-info";
+    const name = document.createElement("div");
+    name.className = "streamer-name";
+    name.textContent = channel.name;
+    const platform = document.createElement("div");
+    platform.className = "streamer-platform";
+    platform.textContent = channel.platform;
+    info.append(name, platform);
+    const platformIcon = document.createElement("span");
+    platformIcon.className = "platform-link " + (channel.platform === "Kick" ? "platform-link-kick" : "platform-link-twitch");
+    platformIcon.setAttribute("aria-hidden", "true");
+    platformIcon.innerHTML = channel.platform === "Kick"
+      ? '<svg viewBox="0 0 24 24"><path d="M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z"></path></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"></path></svg>';
+    label.append(checkbox, avatar, info, platformIcon);
     list.append(label);
   }
-  updateClipsSelectedCount();
-  renderClipsResults();
-}
-function updateClipsSelectedCount() {
   const count = clipsSelectedChannelIds.size;
-  const node = document.getElementById("clipsSelectedCount");
-  if (node) node.textContent = count + " выбрано";
+  const countNode = document.getElementById("clipsSelectedCount");
+  if (countNode) countNode.textContent = count === 1 ? "1 стример выбран" : "Выбери одного стримера";
+  const searchButton = document.getElementById("clipsSearchButton");
+  if (searchButton) {
+    searchButton.disabled = count !== 1 || clipsLoading;
+    if (!clipsLoading) searchButton.textContent = "Загрузить клипы";
+  }
+  renderClipsResults();
 }
 function renderClipsResults() {
   const grid = document.getElementById("clipsGrid");
@@ -882,6 +917,21 @@ function renderClipsResults() {
         : "Выбери стримеров и нажми «Найти клипы». ";
   const moreButton = document.getElementById("clipsLoadMore");
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
+  const picker = document.getElementById("clipsPickerPanel");
+  const results = document.getElementById("clipsResultsPanel");
+  const progress = document.getElementById("clipsProgressPanel");
+  picker?.classList.toggle("hidden", clipsHasLoaded);
+  results?.classList.toggle("hidden", !clipsHasLoaded);
+  progress?.classList.toggle("hidden", !clipsLoading);
+  const loaded = clipsData.length;
+  const progressCount = document.getElementById("clipsProgressCount");
+  const progressRemaining = document.getElementById("clipsProgressRemaining");
+  const progressBar = document.getElementById("clipsProgressBar");
+  const progressStatus = document.getElementById("clipsProgressStatus");
+  if (progressCount) progressCount.textContent = "Загружено " + loaded.toLocaleString("ru-RU") + " из 1 000";
+  if (progressRemaining) progressRemaining.textContent = "Осталось " + Math.max(0, 1000 - loaded).toLocaleString("ru-RU");
+  if (progressBar) progressBar.style.width = Math.min(100, loaded / 10) + "%";
+  if (progressStatus) progressStatus.textContent = clipsProgressMessage || "Загружаем клипы…";
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
@@ -896,6 +946,7 @@ async function searchStreamerClips() {
   }
   const channel = selected[0];
   clipsLoading = true;
+  clipsHasLoaded = false;
   clipsErrorMessage = "";
   clipsErrorCount = 0;
   clipsProgressMessage = "";
@@ -990,19 +1041,21 @@ async function searchStreamerClips() {
     if (requestId === clipsRequestId) {
       clipsLoading = false;
       clipsProgressMessage = "";
-      button.disabled = false;
-      button.textContent = "Найти клипы";
-      renderClipsResults();
+      clipsHasLoaded = clipsData.length > 0 || !clipsErrorMessage;
+      button.disabled = true;
+      button.textContent = "Загрузить клипы";
+      renderClipsPanel();
     }
   }
 }
 document.getElementById("clipsSearchButton").addEventListener("click", searchStreamerClips);
-document.getElementById("clipsSelectAll").addEventListener("click", () => {
+document.getElementById("clipsChangeStreamer").addEventListener("click", () => {
+  clipsHasLoaded = false;
+  clipsData = [];
+  clipsMinViewsValue = null;
+  clipsErrorMessage = "";
   clipsSelectedChannelIds.clear();
-  renderClipsPanel();
-});
-document.getElementById("clipsClearAll").addEventListener("click", () => {
-  clipsSelectedChannelIds.clear();
+  clipsDisplayLimit = 100;
   renderClipsPanel();
 });
 document.getElementById("clipsQuery").addEventListener("input", renderClipsResults);
