@@ -1,3 +1,13 @@
+self.addEventListener("install", event => {
+  event.waitUntil(self.skipWaiting());
+});
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    await caches.delete("streamhub-stream-images-v1");
+    await self.clients.claim();
+  })());
+});
+
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
