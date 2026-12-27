@@ -433,13 +433,26 @@ function render() {
     (activePlatform === "all" || channel.platform === activePlatform) &&
     ((channelDetails.get(channel.url)?.displayName || channel.name).toLocaleLowerCase("ru").includes(query) || channel.platform.toLocaleLowerCase("ru").includes(query))
   ).sort((a, b) => {
-    const isOnline = channel => {
+    const getDisplayedStatus = channel => {
       const id = String(channel.id);
       const currentStatus = channelStatuses.get(id);
-      const displayedStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
-      return displayedStatus === "online";
+      return currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
     };
-    return Number(isOnline(b)) - Number(isOnline(a));
+    const aOnline = getDisplayedStatus(a) === "online";
+    const bOnline = getDisplayedStatus(b) === "online";
+
+    // Live channels stay first and are ranked by viewer count, highest first.
+    if (aOnline !== bOnline) return Number(bOnline) - Number(aOnline);
+    if (aOnline) {
+      const aViewers = Number(channelDetails.get(a.url)?.viewers) || 0;
+      const bViewers = Number(channelDetails.get(b.url)?.viewers) || 0;
+      if (aViewers !== bViewers) return bViewers - aViewers;
+    }
+
+    // Alphabetical fallback for equal live viewer counts and all offline channels.
+    const aName = channelDetails.get(a.url)?.displayName || a.name;
+    const bName = channelDetails.get(b.url)?.displayName || b.name;
+    return aName.localeCompare(bName, activeLocale(), { sensitivity: "base", numeric: true });
   });
   const existingCards = new Map(
     Array.from(grid.children, card => [card.dataset.channelId, card])
