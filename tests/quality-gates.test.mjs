@@ -267,3 +267,10 @@ test("Twitch profile descriptions are fetched independently and rendered for off
   assert.match(coreApp, /streamer-description/);
   assert.match(styles, /\.streamer-description/);
 });
+
+test("Twitch profile-only metadata never forces an unknown stream status to offline", () => {
+  const edge = appAndTranslations[7];
+  const status = appAndTranslations[4];
+  assert.match(edge, /isLive:\s*uptime \? !offline : null/);
+  assert.match(status, /if \(typeof detail\.isLive === "boolean"\)/);
+});
