@@ -563,25 +563,19 @@ function render() {
     avatarImage.loading = "eager";
     avatarImage.fetchPriority = "high";
     avatarImage.decoding = "async";
-    const avatarSlug = channel.name.trim();
-    const provider = channel.platform.toLowerCase();
-    avatarImage.src = channelAvatars.get(channel.url) || ("https://unavatar.io/" + provider + "/" + encodeURIComponent(avatarSlug));
-    avatarImage.onerror = () => {
-      avatarImage.remove();
-      const svgNS = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(svgNS, "svg");
-      const path = document.createElementNS(svgNS, "path");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("aria-hidden", "true");
-      path.setAttribute("fill", channel.platform === "Kick" ? "var(--sh-platform-kick-mark)" : "currentColor");
-      path.setAttribute("d", channel.platform === "Twitch"
-        ? "M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"
-        : "M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z");
-      svg.append(path);
-      avatar.append(svg);
-      avatar.classList.add("platform-avatar");
-    };
-    avatar.append(avatarImage);
+    const avatarUrl = channelAvatars.get(channel.url);
+    // Never show unavatar's generic face or a platform glyph while the real profile
+    // picture is still resolving. Render an image only when we have the real URL.
+    if (typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
+      avatarImage.src = avatarUrl;
+      avatarImage.onerror = () => {
+        avatarImage.remove();
+        channelAvatars.delete(channel.url);
+        persistChannelAvatarCache();
+        persistStreamDataCache();
+      };
+      avatar.append(avatarImage);
+    }
     const info = document.createElement("div");
     info.className = "streamer-info";
     const name = document.createElement("div");
