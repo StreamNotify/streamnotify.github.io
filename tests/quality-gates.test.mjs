@@ -260,13 +260,11 @@ test("notification icon remains accessible when its mobile text label is hidden"
   assert.match(styles, /@media\(max-width:470px\)\s*\{\s*#notificationsLabel\{display:none\}\s*\}/);
 });
 
-test("Twitch profile descriptions are fetched independently and rendered for offline channels", () => {
-  const edge = edgeFunction;
-  assert.match(edge, /api\.ivr\.fi\/v2\/twitch\/user\?login=/);
-  assert.match(edge, /description:\s*profileDescription/);
-  assert.match(coreApp, /details\?\.description/);
-  assert.match(coreApp, /streamer-description/);
-  assert.match(styles, /\.streamer-description/);
+test("Twitch streamer cards show the saved channel nickname without profile descriptions", () => {
+  assert.match(coreApp, /nameLabel\.textContent = channel\.name/);
+  assert.doesNotMatch(coreApp, /details\?\.displayName\s*\|\|\s*channel\.name/);
+  assert.doesNotMatch(coreApp, /streamer-description/);
+  assert.doesNotMatch(coreApp, /details\?\.description/);
 });
 
 test("Twitch profile-only metadata never forces an unknown stream status to offline", () => {
