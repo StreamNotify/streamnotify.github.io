@@ -964,8 +964,8 @@ function renderClipsResults() {
     const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id)));
     const channelName = selectedChannel?.name || "стримера";
     empty.classList.add("is-loading");
-    document.getElementById("clipsEmptyTitle").textContent = "Клипы канала " + channelName + " загружаются";
-    document.getElementById("clipsEmptyDescription").textContent = "";
+    document.getElementById("clipsEmptyTitle").textContent = "Клипы пока не загружены";
+    document.getElementById("clipsEmptyDescription").textContent = "Клипы канала " + channelName + " загружаются";
     empty.classList.remove("hidden");
   } else {
     empty.classList.remove("is-loading");
