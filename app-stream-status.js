@@ -31,11 +31,19 @@ async function checkTwitchChannel(channel) {
 }
 
 async function checkTwitchStatuses() {
-  const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
-  await Promise.all(twitchChannels.map(checkTwitchChannel));
-  render();
-  renderClipsPanel();
-  if (!twitchCheckTimer) twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
+  if (twitchCheckRunning) return;
+  twitchCheckRunning = true;
+  try {
+    const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
+    await Promise.all(twitchChannels.map(checkTwitchChannel));
+    render();
+    renderClipsPanel();
+    if (remoteReady && twitchChannels.length && !twitchCheckTimer) {
+      twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
+    }
+  } finally {
+    twitchCheckRunning = false;
+  }
 }
 
 function getKickSlug(channel) {
@@ -49,43 +57,51 @@ function getKickSlug(channel) {
 }
 
 async function checkKickStatuses() {
-  const kickChannels = channels.filter(channel => channel.platform === "Kick");
-  const groups = [];
-  for (let i = 0; i < kickChannels.length; i += 50) groups.push(kickChannels.slice(i, i + 50));
+  if (kickCheckRunning) return;
+  kickCheckRunning = true;
+  try {
+    const kickChannels = channels.filter(channel => channel.platform === "Kick");
+    const groups = [];
+    for (let i = 0; i < kickChannels.length; i += 50) groups.push(kickChannels.slice(i, i + 50));
 
-  for (const group of groups) {
-    const entries = group.map(channel => ({ channel, slug: getKickSlug(channel) }));
-    entries.forEach(({ channel, slug }) => {
-      if (!slug) channelStatuses.set(String(channel.id), "error");
-      else channelStatuses.set(String(channel.id), "checking");
-    });
-    const valid = entries.filter(item => item.slug);
-    if (!valid.length) continue;
-
-    try {
-      const response = await fetch(KICK_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY
-        },
-        body: JSON.stringify({ action: "check_statuses", slugs: valid.map(item => item.slug) })
+    for (const group of groups) {
+      const entries = group.map(channel => ({ channel, slug: getKickSlug(channel) }));
+      entries.forEach(({ channel, slug }) => {
+        if (!slug) channelStatuses.set(String(channel.id), "error");
+        else channelStatuses.set(String(channel.id), "checking");
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Kick status request failed");
-      for (const item of valid) {
-        const status = result.statuses?.[item.slug];
-        channelStatuses.set(String(item.channel.id), status === "online" ? "online" : status === "offline" ? "offline" : "error");
+      const valid = entries.filter(item => item.slug);
+      if (!valid.length) continue;
+
+      try {
+        const response = await fetch(KICK_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: "Bearer " + SUPABASE_KEY
+          },
+          body: JSON.stringify({ action: "check_statuses", slugs: valid.map(item => item.slug) })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Kick status request failed");
+        for (const item of valid) {
+          const status = result.statuses?.[item.slug];
+          channelStatuses.set(String(item.channel.id), status === "online" ? "online" : status === "offline" ? "offline" : "error");
+        }
+      } catch (error) {
+        console.error("Kick status check failed:", error);
+        valid.forEach(item => channelStatuses.set(String(item.channel.id), "error"));
       }
-    } catch (error) {
-      console.error("Kick status check failed:", error);
-      valid.forEach(item => channelStatuses.set(String(item.channel.id), "error"));
     }
+    render();
+    renderClipsPanel();
+    if (remoteReady && kickChannels.length && !kickCheckTimer) {
+      kickCheckTimer = setInterval(checkKickStatuses, 60000);
+    }
+  } finally {
+    kickCheckRunning = false;
   }
-  render();
-  renderClipsPanel();
-  if (!kickCheckTimer) kickCheckTimer = setInterval(checkKickStatuses, 60000);
 }
 
 
@@ -113,6 +129,6 @@ async function checkStreamDetails() {
     console.error("Stream details refresh failed:", error);
   } finally {
     detailsCheckRunning = false;
-    if (!detailsCheckTimer) detailsCheckTimer = setInterval(checkStreamDetails, 60000);
+    if (remoteReady && targets.length && !detailsCheckTimer) detailsCheckTimer = setInterval(checkStreamDetails, 60000);
   }
 }
