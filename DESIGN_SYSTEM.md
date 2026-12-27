@@ -15,8 +15,9 @@ This file is the source of truth for visual decisions in StreamHub. Preserve the
 9. When consolidating legacy hard-coded CSS values, replace them with matching tokens without changing the rendered appearance. Do not do a broad visual cleanup in the same commit as a functional change.
 
 ## Typography
-The site uses one font family throughout:
-- **Inter** — body copy, controls, descriptions, brand wordmark, display headings, and all interface text.
+The site uses two font families with distinct roles:
+- **Inter** — body copy, controls, descriptions, and standard interface text.
+- **Manrope** — accent/display type for the StreamHub logo, headings, card names/titles, and large numeric indicators.
 
 Use the existing font tokens:
 - `--sh-font-body`
