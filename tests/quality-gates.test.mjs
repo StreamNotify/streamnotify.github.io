@@ -146,6 +146,13 @@ test("dynamic Russian messages have translation patterns", () => {
   }
 });
 
+test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
+  assert.match(app, /const existingCards = new Map\(/);
+  assert.match(app, /card\.dataset\.renderSignature = renderSignature/);
+  assert.match(app, /grid\.insertBefore\(card, current\)/);
+  assert.doesNotMatch(app, /grid\.replaceChildren\(\)/);
+});
+
 test("stream duration polling exists only while duration elements are rendered", () => {
   assert.match(app, /function syncStreamDurationTimer\(\)/);
   assert.match(app, /directory\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
