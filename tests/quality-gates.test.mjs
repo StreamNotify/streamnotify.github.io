@@ -2,13 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [tokens, styles, clips, app, translations] = await Promise.all([
+const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
   readFile(new URL("../styles.css", import.meta.url), "utf8"),
   readFile(new URL("../clips.css", import.meta.url), "utf8"),
-  readFile(new URL("../app.js", import.meta.url), "utf8"),
+  ...[
+    readFile(new URL("../app.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-multistream.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-views.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-kick-auth.js", import.meta.url), "utf8")
+  ],
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
+const translations = appAndTranslations.pop();
+const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
   const definitions = [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
@@ -43,4 +55,22 @@ test("translation keys are unique", () => {
 test("clip workspace styles are isolated from the shared stylesheet", () => {
   assert.match(clips, /\.clips-section/);
   assert.doesNotMatch(styles, /\.clips-section\s*\{/);
+});
+
+
+test("application feature scripts load in dependency order", () => {
+  const expected = [
+    "app.js",
+    "app-multistream.js",
+    "app-clips.js",
+    "app-views.js",
+    "app-stream-status.js",
+    "app-channel-management.js",
+    "app-notifications.js",
+    "app-kick-auth.js"
+  ];
+  const actual = [...index.matchAll(/<script[^>]+src="([^"]+)"/g)]
+    .map((match) => match[1].split("?")[0])
+    .filter((path) => path.startsWith("app"));
+  assert.deepEqual(actual, expected, "shared classic scripts must retain their dependency order");
 });

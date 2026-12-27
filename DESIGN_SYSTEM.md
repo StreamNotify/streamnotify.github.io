@@ -80,6 +80,21 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 - Are typography, spacing, component dimensions, and responsive behavior unchanged?
 
 
+## JavaScript architecture
+
+The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact:
+
+1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering.
+2. `app-multistream.js` — multistream preferences and player rendering.
+3. `app-clips.js` — clip search, filtering, playback, and rendering.
+4. `app-views.js` — top-level view switching.
+5. `app-stream-status.js` — Twitch/Kick status and stream detail polling.
+6. `app-channel-management.js` — channel selection, deletion, and add-channel dialog.
+7. `app-notifications.js` — Push subscription and notification preferences.
+8. `app-kick-auth.js` — Kick OAuth login, session lifecycle, and startup.
+
+These are deliberately classic scripts, not isolated ES modules: the existing app shares state across features. Do not add `type="module"`, reorder these scripts, or move shared state without first migrating the relevant dependencies explicitly. The quality workflow syntax-checks every script, while regression tests read the combined application source.
+
 ## Stylesheet architecture
 
 - `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles.

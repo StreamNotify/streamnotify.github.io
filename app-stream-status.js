@@ -1,0 +1,118 @@
+function getTwitchLogin(channel) {
+  try {
+    const url = new URL(channel.url);
+    if (!/(^|\.)twitch\.tv$/i.test(url.hostname)) return null;
+    return url.pathname.split("/").filter(Boolean)[0]?.toLowerCase() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function checkTwitchChannel(channel) {
+  const login = getTwitchLogin(channel);
+  const id = String(channel.id);
+  if (!login) {
+    channelStatuses.set(id, "error");
+    return;
+  }
+
+  try {
+    const endpoint = "https://decapi.me/twitch/uptime/" + encodeURIComponent(login)
+      + "?offline_msg=STREAMHUB_OFFLINE";
+    const response = await fetch(endpoint, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const result = (await response.text()).trim();
+    if (!result || /error|bad request|not found/i.test(result)) throw new Error(result || "Пустой ответ");
+    channelStatuses.set(id, /STREAMHUB_OFFLINE| is offline|offline/i.test(result) ? "offline" : "online");
+  } catch (error) {
+    console.error("Twitch status check failed:", login, error);
+    channelStatuses.set(id, "error");
+  }
+}
+
+async function checkTwitchStatuses() {
+  const twitchChannels = channels.filter(channel => channel.platform === "Twitch");
+  await Promise.all(twitchChannels.map(checkTwitchChannel));
+  render();
+  renderClipsPanel();
+  if (!twitchCheckTimer) twitchCheckTimer = setInterval(checkTwitchStatuses, 60000);
+}
+
+function getKickSlug(channel) {
+  try {
+    const url = new URL(channel.url);
+    if (!["kick.com", "www.kick.com"].includes(url.hostname.toLowerCase())) return null;
+    return url.pathname.split("/").filter(Boolean)[0]?.toLowerCase() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function checkKickStatuses() {
+  const kickChannels = channels.filter(channel => channel.platform === "Kick");
+  const groups = [];
+  for (let i = 0; i < kickChannels.length; i += 50) groups.push(kickChannels.slice(i, i + 50));
+
+  for (const group of groups) {
+    const entries = group.map(channel => ({ channel, slug: getKickSlug(channel) }));
+    entries.forEach(({ channel, slug }) => {
+      if (!slug) channelStatuses.set(String(channel.id), "error");
+      else channelStatuses.set(String(channel.id), "checking");
+    });
+    const valid = entries.filter(item => item.slug);
+    if (!valid.length) continue;
+
+    try {
+      const response = await fetch(KICK_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({ action: "check_statuses", slugs: valid.map(item => item.slug) })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Kick status request failed");
+      for (const item of valid) {
+        const status = result.statuses?.[item.slug];
+        channelStatuses.set(String(item.channel.id), status === "online" ? "online" : status === "offline" ? "offline" : "error");
+      }
+    } catch (error) {
+      console.error("Kick status check failed:", error);
+      valid.forEach(item => channelStatuses.set(String(item.channel.id), "error"));
+    }
+  }
+  render();
+  renderClipsPanel();
+  if (!kickCheckTimer) kickCheckTimer = setInterval(checkKickStatuses, 60000);
+}
+
+
+async function checkStreamDetails() {
+  if (detailsCheckRunning) return;
+  const targets = channels.filter(channel => ["Kick", "Twitch"].includes(channel.platform));
+  if (!targets.length) return;
+  detailsCheckRunning = true;
+  try {
+    const response = await fetch(KICK_FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+      body: JSON.stringify({ action: "stream_details", channels: targets.map(channel => ({ platform: channel.platform, url: channel.url })) })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Stream details request failed");
+    for (const channel of targets) {
+      const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
+      const detail = result.details?.[channel.platform + ":" + slug];
+      if (detail && typeof detail === "object") channelDetails.set(channel.url, detail);
+      else channelDetails.delete(channel.url);
+    }
+    render();
+  } catch (error) {
+    console.error("Stream details refresh failed:", error);
+  } finally {
+    detailsCheckRunning = false;
+    if (!detailsCheckTimer) detailsCheckTimer = setInterval(checkStreamDetails, 60000);
+  }
+}
