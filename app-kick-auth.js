@@ -114,11 +114,8 @@ kickLogoutButton.addEventListener("click", () => {
   clipsData = [];
   clipsRequestId++;
   channelOfflineTimes.clear();
-  if (channelStatesTimer) {
-    clearInterval(channelStatesTimer);
-    channelStatesTimer = null;
-  }
   remoteReady = false;
+  stopChannelPolling();
   channelStatuses.clear();
   renderKickProfile();
   render();
