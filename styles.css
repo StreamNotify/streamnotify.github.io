@@ -646,35 +646,25 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 @keyframes clips-loading-dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
 
 
-/* Landing view for visitors; authenticated users go straight to their workspace. */
-body.logged-in .hero{display:none!important}
-body.logged-out main>.stats,
-body.logged-out main>.view-tabs,
-body.logged-out main>.directory,
-body.logged-out main>.multi-stream-section,
-body.logged-out main>.clips-section,
-body.logged-out footer{display:none!important}
-body.logged-out main>.hero{min-height:calc(100vh - 76px);max-height:none;}
-@media(max-width:760px){body.logged-out main>.hero{min-height:calc(100vh - 65px)}}
-
-
-/* Guest landing page: hide every workspace section, including the statistics row. */
-html.logged-out body main .stats,
-html.logged-out body main .view-tabs,
-html.logged-out body main .directory,
-html.logged-out body main .multi-stream-section,
-html.logged-out body main .clips-section,
+/* Guest landing layout: hide the workspace before app.js finishes loading. */
+html.logged-out body main > .stats,
+html.logged-out body main > .view-tabs,
+html.logged-out body main > .directory,
+html.logged-out body main > .multi-stream-section,
+html.logged-out body main > .clips-section,
 html.logged-out body footer {
   display: none !important;
 }
-html.logged-out body main .hero {
+html.logged-out body main > .hero {
   display: flex !important;
   min-height: calc(100vh - 76px);
   max-height: none;
 }
-html.logged-in body main .hero {
+html.logged-in body main > .hero {
   display: none !important;
 }
 @media (max-width: 760px) {
-  html.logged-out body main .hero { min-height: calc(100vh - 65px); }
+  html.logged-out body main > .hero {
+    min-height: calc(100vh - 65px);
+  }
 }
