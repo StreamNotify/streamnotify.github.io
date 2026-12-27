@@ -15,34 +15,6 @@
       document.documentElement.classList.toggle("logged-out", !loggedIn);
       document.documentElement.classList.toggle("workspace-hydrating", loggedIn);
 
-      // Start fetching saved Twitch profile pictures before the app scripts render cards.
-      try {
-        const streamCache = JSON.parse(localStorage.getItem("streamhub.stream-data.v1") || "null");
-        const avatarCache = JSON.parse(localStorage.getItem("streamhub.channel-avatars.v1") || "{}");
-        const preloaded = new Set();
-        for (const channel of streamCache?.channels || []) {
-          if (channel?.platform !== "Twitch" || typeof channel.url !== "string") continue;
-          let login = "";
-          try {
-            const channelUrl = new URL(channel.url);
-            if (!/(^|\.)twitch\.tv$/i.test(channelUrl.hostname)) continue;
-            login = channelUrl.pathname.split("/").filter(Boolean)[0]?.toLowerCase() || "";
-          } catch { continue; }
-          if (!login) continue;
-          const picture = avatarCache["twitch:" + login] || streamCache?.avatars?.[channel.url];
-          if (typeof picture !== "string" || !picture.startsWith("https://") || preloaded.has(picture)) continue;
-          let pictureHost = "";
-          try { pictureHost = new URL(picture).hostname.toLowerCase(); } catch { continue; }
-          if (!(pictureHost === "jtvnw.net" || pictureHost.endsWith(".jtvnw.net") ||
-                pictureHost === "twitch.tv" || pictureHost.endsWith(".twitch.tv"))) continue;
-          preloaded.add(picture);
-          const preload = document.createElement("link");
-          preload.rel = "preload";
-          preload.as = "image";
-          preload.href = picture;
-          document.head.append(preload);
-        }
-      } catch {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
