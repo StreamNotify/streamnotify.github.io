@@ -4,31 +4,73 @@
 :root {
   color-scheme: light;
 
+  /* Canonical type scale — exact existing sizes, grouped by role. */
+  /* Micro and compact UI */
+  --sh-type-08: 8px;
+  --sh-type-09: 9px;
+  --sh-type-10: 10px;
+  --sh-type-11: 11px;
+
+  /* Supporting text and controls */
+  --sh-type-12: 12px;
+  --sh-type-13: 13px;
+  --sh-type-14: 14px;
+  --sh-type-15: 15px;
+  --sh-type-16: 16px;
+  --sh-type-17: 17px;
+
+  /* Titles and section headings */
+  --sh-type-19: 19px;
+  --sh-type-20: 20px;
+  --sh-type-22: 22px;
+  --sh-type-23: 23px;
+  --sh-type-24: 24px;
+  --sh-type-25: 25px;
+  --sh-type-27: 27px;
+
+  /* Display and hero typography */
+  --sh-type-31: 31px;
+  --sh-type-37: 37px;
+  --sh-type-38: 38px;
+  --sh-type-43: 43px;
+  --sh-type-58: 58px;
+
+  /* Legacy numeric aliases — keep for compatibility with older components. */
+  --sh-font-size-8: var(--sh-type-08);
+  --sh-font-size-9: var(--sh-type-09);
+  --sh-font-size-10: var(--sh-type-10);
+  --sh-font-size-11: var(--sh-type-11);
+  --sh-font-size-12: var(--sh-type-12);
+  --sh-font-size-13: var(--sh-type-13);
+  --sh-font-size-14: var(--sh-type-14);
+  --sh-font-size-15: var(--sh-type-15);
+  --sh-font-size-16: var(--sh-type-16);
+  --sh-font-size-17: var(--sh-type-17);
+  --sh-font-size-19: var(--sh-type-19);
+  --sh-font-size-20: var(--sh-type-20);
+  --sh-font-size-22: var(--sh-type-22);
+  --sh-font-size-23: var(--sh-type-23);
+  --sh-font-size-24: var(--sh-type-24);
+  --sh-font-size-25: var(--sh-type-25);
+  --sh-font-size-27: var(--sh-type-27);
+  --sh-font-size-31: var(--sh-type-31);
+  --sh-font-size-37: var(--sh-type-37);
+  --sh-font-size-38: var(--sh-type-38);
+  --sh-font-size-43: var(--sh-type-43);
+  --sh-font-size-58: var(--sh-type-58);
+
+  /* Semantic roles — use these for new components whenever the role fits. */
+  --sh-font-size-micro: var(--sh-type-10);
+  --sh-font-size-xs: var(--sh-type-11);
+  --sh-font-size-sm: var(--sh-type-12);
+  --sh-font-size-control: var(--sh-type-13);
+  --sh-font-size-base: var(--sh-type-14);
+  --sh-font-size-card-title: var(--sh-type-16);
+  --sh-font-size-subheading: var(--sh-type-20);
+  --sh-font-size-page-heading: var(--sh-type-27);
   /* Typography */
   --sh-font-body: "Inter", sans-serif;
   --sh-font-display: "Manrope", sans-serif;
-  --sh-font-size-8: 8px;
-  --sh-font-size-9: 9px;
-  --sh-font-size-10: 10px;
-  --sh-font-size-11: 11px;
-  --sh-font-size-12: 12px;
-  --sh-font-size-13: 13px;
-  --sh-font-size-14: 14px;
-  --sh-font-size-15: 15px;
-  --sh-font-size-16: 16px;
-  --sh-font-size-17: 17px;
-  --sh-font-size-19: 19px;
-  --sh-font-size-20: 20px;
-  --sh-font-size-22: 22px;
-  --sh-font-size-23: 23px;
-  --sh-font-size-24: 24px;
-  --sh-font-size-25: 25px;
-  --sh-font-size-27: 27px;
-  --sh-font-size-31: 31px;
-  --sh-font-size-37: 37px;
-  --sh-font-size-38: 38px;
-  --sh-font-size-43: 43px;
-  --sh-font-size-58: 58px;
   --sh-font-size-micro: var(--sh-font-size-10);
   --sh-font-size-xs: var(--sh-font-size-11);
   --sh-font-size-sm: var(--sh-font-size-12);
