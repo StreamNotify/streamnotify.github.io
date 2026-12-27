@@ -229,6 +229,7 @@ Deno.serve(async (req) => {
             title,
             description: twitchProfile?.description || null,
             profilePicture: twitchProfile?.profilePicture || null,
+            displayName: twitchDisplayName || null,
             startedAt: null
           };
           if (!offline && uptime) {
