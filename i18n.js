@@ -17,7 +17,7 @@
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
     "Режим просмотра":"View mode","Стримеры":"Streamers","Мультистрим":"Multistream","Клипы":"Clips","Статистика":"Statistics",
     "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…",
-    "Добавить стримера":"Add streamer","Выбрать стримеров для удаления":"Select streamers to remove",
+    "Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
     "ТВОЯ ЛЕНТА":"YOUR FEED","Фильтр по платформе":"Filter by platform","Все":"All","Здесь пока пусто":"Nothing here yet",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
@@ -124,9 +124,11 @@
   ];
   function translate(value) {
     if (language === "ru") return value;
-    if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
-    for (const [ru, en] of Object.entries(translations)) if (value.includes(ru)) value = value.replaceAll(ru, en);
-    for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
+    const leading = value.match(/^\\s*/)?.[0] || "";
+    const trailing = value.match(/\\s*$/)?.[0] || "";
+    const core = value.slice(leading.length, value.length - trailing.length);
+    if (Object.prototype.hasOwnProperty.call(translations, core)) return leading + translations[core] + trailing;
+    for (const [pattern, replacement] of patterns) if (pattern.test(core)) return leading + core.replace(pattern, replacement) + trailing;
     return value;
   }
   function applyText(node) {
