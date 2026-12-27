@@ -642,5 +642,5 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 }
 
 /* Clip loading state: keep the empty player placeholder visible with animated dots. */
-#clipsEmpty.is-loading #clipsEmptyTitle::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:clips-loading-dots 1.2s steps(4,end) infinite;}
+#clipsEmpty.is-loading #clipsEmptyDescription::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:clips-loading-dots 1.2s steps(4,end) infinite;}
 @keyframes clips-loading-dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
