@@ -674,20 +674,12 @@ function renderClipRequestFilters(channel) {
 function renderClipsPanel() {
   const picker = document.getElementById("clipsPickerPanel");
   const results = document.getElementById("clipsResultsPanel");
-  const progress = document.getElementById("clipsProgressPanel");
   picker?.classList.toggle("hidden", clipsHasLoaded);
   results?.classList.toggle("hidden", !clipsHasLoaded);
-  progress?.classList.toggle("hidden", !clipsLoading);
   const list = document.getElementById("clipsChannelList");
   if (!list) return;
   list.replaceChildren();
-  if (!localStorage.getItem(KICK_SESSION_KEY)) {
-    document.getElementById("clipsSidebarNote").textContent = "Войди через Kick, чтобы открыть свой список стримеров.";
-  } else if (!channels.length) {
-    document.getElementById("clipsSidebarNote").textContent = "В твоём списке пока нет каналов. Добавь стримеров во вкладке «Стримеры».";
-  } else {
-    document.getElementById("clipsSidebarNote").textContent = "Выбери одного стримера, чтобы загрузить его клипы.";
-  }
+  
   for (const channel of channels) {
     const label = document.createElement("label");
     label.className = "clips-channel-option streamer-card" + (channel.platform === "Kick" ? " platform-kick" : " platform-twitch");
@@ -720,10 +712,7 @@ function renderClipsPanel() {
     name.className = "streamer-name";
     const channelDisplay = channelDetails.get(channel.url);
     name.textContent = channelDisplay?.displayName || channel.name;
-    const platform = document.createElement("div");
-    platform.className = "streamer-platform";
-    platform.textContent = channel.platform;
-    info.append(name, platform);
+    info.append(name);
     const platformIcon = document.createElement("span");
     platformIcon.className = "platform-link " + (channel.platform === "Kick" ? "platform-link-kick" : "platform-link-twitch");
     platformIcon.setAttribute("aria-hidden", "true");
@@ -736,8 +725,6 @@ function renderClipsPanel() {
   const selectedChannel = channels.find(channel => clipsSelectedChannelIds.has(String(channel.id))) || null;
   renderClipRequestFilters(selectedChannel);
   const count = clipsSelectedChannelIds.size;
-  const countNode = document.getElementById("clipsSelectedCount");
-  if (countNode) countNode.textContent = count === 1 ? "1 стример выбран" : "Выбери одного стримера";
   const searchButton = document.getElementById("clipsSearchButton");
   if (searchButton) {
     searchButton.disabled = count !== 1 || clipsLoading;
@@ -921,7 +908,7 @@ function renderClipsResults() {
     title.addEventListener("click", playClip);
     const channel = document.createElement("div");
     channel.className = "clip-channel";
-    channel.textContent = (clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "") + (clip.platform === "Kick" ? " · Kick" : " · Twitch");
+    channel.textContent = clip.channelName || clip.broadcaster?.displayName || clip.broadcaster?.login || "";
     const meta = document.createElement("div");
     meta.className = "clip-meta";
     const views = document.createElement("span");
@@ -958,19 +945,8 @@ function renderClipsResults() {
   if (moreButton) moreButton.classList.toggle("hidden", clipsLoading || visible.length <= displayed.length);
   const picker = document.getElementById("clipsPickerPanel");
   const results = document.getElementById("clipsResultsPanel");
-  const progress = document.getElementById("clipsProgressPanel");
   picker?.classList.toggle("hidden", clipsHasLoaded);
   results?.classList.toggle("hidden", !clipsHasLoaded);
-  progress?.classList.toggle("hidden", !clipsLoading);
-  const loaded = clipsData.length;
-  const progressCount = document.getElementById("clipsProgressCount");
-  const progressRemaining = document.getElementById("clipsProgressRemaining");
-  const progressBar = document.getElementById("clipsProgressBar");
-  const progressStatus = document.getElementById("clipsProgressStatus");
-  if (progressCount) progressCount.textContent = "Загружено " + loaded.toLocaleString("ru-RU") + " из 1 000";
-  if (progressRemaining) progressRemaining.textContent = "Осталось " + Math.max(0, 1000 - loaded).toLocaleString("ru-RU");
-  if (progressBar) progressBar.style.width = Math.min(100, loaded / 10) + "%";
-  if (progressStatus) progressStatus.textContent = clipsProgressMessage || "Загружаем клипы…";
 }
 async function searchStreamerClips() {
   if (clipsLoading) return;
@@ -996,7 +972,7 @@ async function searchStreamerClips() {
   const requestId = ++clipsRequestId;
   const button = document.getElementById("clipsSearchButton");
   button.disabled = true;
-  button.textContent = "Ищем…";
+  button.textContent = "Загружено 0";
   renderClipsResults();
   try {
     let session = null;
