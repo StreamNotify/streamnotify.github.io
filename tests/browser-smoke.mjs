@@ -108,7 +108,20 @@ try {
   await workspace.locator('[data-view="clips"]').click();
   const dimensions = await workspace.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth
+    content: document.documentElement.scrollWidth,
+    offenders: [...document.querySelectorAll("body *")].map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id,
+        className: typeof element.className === "string" ? element.className : "",
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width)
+      };
+    }).filter(element => element.right > window.innerWidth + 1 || element.left < -1)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 12)
   }));
   assert.ok(
     dimensions.content <= dimensions.viewport + 1,
