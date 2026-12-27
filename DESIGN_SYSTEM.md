@@ -82,7 +82,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ## JavaScript architecture
 
-The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. Status polling uses a session-generation guard so responses started before logout cannot repaint the signed-out or next session. The one-second stream-duration updater runs only while at least one duration label is in the DOM. Clip pagination requests use `AbortController` and are cancelled on logout.
+The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. All Supabase Edge Function calls use the shared `supabaseFunctionFetch` and `readSupabaseFunctionJson` helpers in `app.js`. Kick token refresh is single-flight. The authenticated channel-load cycle owns an `AbortController`; logout, a new account load, or an expired session aborts outstanding account requests. Polling also uses a session-generation guard so stale responses cannot repaint the signed-out or next session. The one-second stream-duration updater runs only while the streamer directory is visible. Clip pagination requests and their inter-page delay are both cancellable.
 
 
 1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering.
@@ -98,19 +98,21 @@ These are deliberately classic scripts, not isolated ES modules: the existing ap
 
 ## Stylesheet architecture
 
-- `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles.
-- `clips.css` contains the complete clips workspace, its filters, channel picker, loading states, and responsive rules. It loads after `styles.css` so existing cascade behavior is preserved.
+- `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles. Inter and Manrope are declared as document stylesheets in `index.html` with preconnect hints rather than a blocking CSS `@import`.
+- `clips.css` contains the complete clips workspace, its filters, channel picker, loading states, and responsive rules. It loads after `styles.css` so existing cascade behavior is preserved. The dual-range slider's final track, thumb, input, and numeric-control values are consolidated into their base selectors; only state-specific and higher-specificity compatibility rules remain.
 - Keep new clip-only styles in `clips.css`; shared components and page-shell styles belong in `styles.css`. Both files must use tokens from `design-system.css`.
 
 ## Automated quality gates
 
-The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The quality workflow runs dependency-free Node regression checks plus a Playwright Chromium smoke test against a local static server with isolated API stubs. The checks ensure that:
+The GitHub Actions quality workflow runs on every push and on pull requests targeting `main`. It checks application syntax, storage and stream-duration regressions, and the shared design system. The workflow runs dependency-free Node regression checks plus a Playwright Chromium smoke test against a local static server with isolated API stubs. The browser test also runs Axe across WCAG 2.0/2.1 A/AA tags on guest and authenticated views and Lighthouse categories for performance, accessibility, best practices, and SEO. The checks ensure that:
 - every CSS custom property referenced by the application is defined exactly once;
 - CSS font families, sizes, and weights use approved design tokens;
 - `styles.css` contains no hardcoded hexadecimal colors;
 - Russian source phrases have unique English translation entries and static page copy has matching translations.
 - Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic clip status is announced, and keyboard focus remains visible.
 - The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and a narrow mobile viewport.
+- Axe reports no WCAG 2.0/2.1 A/AA or best-practice violations on the tested guest and authenticated states.
+- Lighthouse runs against the guest page and prints performance, accessibility, best-practice, and SEO scores in the workflow log. Scores are recorded rather than hidden behind a brittle pass threshold.
 
 Run the checks locally with:
 
@@ -119,7 +121,7 @@ node --check app.js
 node tests/stream-duration.test.cjs
 node --test tests/storage.test.mjs
 node --test tests/quality-gates.test.mjs
-npm install --no-save --no-package-lock playwright
+npm install --no-save --no-package-lock playwright @axe-core/playwright lighthouse chrome-launcher
 npx playwright install --with-deps chromium
 node tests/browser-smoke.mjs
 ```
