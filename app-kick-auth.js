@@ -76,17 +76,10 @@ async function finishKickLogin() {
   kickLoginButton.disabled = true;
   kickLoginButton.textContent = "Подключение…";
   try {
-    const response = await fetch(KICK_FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({ code, code_verifier: verifier, redirect_uri: KICK_REDIRECT_URI })
+    const response = await supabaseFunctionFetch(KICK_FUNCTION_URL, {
+      code, code_verifier: verifier, redirect_uri: KICK_REDIRECT_URI
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Ошибка авторизации");
+    const result = await readSupabaseFunctionJson(response, "Ошибка авторизации");
     kickProfileData = result.user;
     localStorage.setItem(KICK_SESSION_KEY, JSON.stringify({
       access_token: result.access_token,
