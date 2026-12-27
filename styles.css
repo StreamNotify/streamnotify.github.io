@@ -279,3 +279,15 @@ body.clips-view .view-tabs .stats{
   opacity:1!important;
   pointer-events:auto!important;
 }
+
+
+/* Visible keyboard focus for navigation, controls, links, and dialogs. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.field:focus-visible {
+  outline: 2px solid var(--sh-accent-strong);
+  outline-offset: 2px;
+}
