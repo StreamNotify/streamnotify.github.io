@@ -261,9 +261,12 @@ test("notification icon remains accessible when its mobile text label is hidden"
   assert.match(styles, /@media\(max-width:470px\)\s*\{\s*#notificationsLabel\{display:none\}\s*\}/);
 });
 
-test("Twitch streamer cards show the saved channel nickname without profile descriptions", () => {
-  assert.match(coreApp, /nameLabel\.textContent = channel\.name/);
-  assert.doesNotMatch(coreApp, /details\?\.displayName\s*\|\|\s*channel\.name/);
+test("streamer cards show canonical Twitch and Kick display names with URL-login fallback", () => {
+  assert.match(coreApp, /nameLabel\.textContent = details\?\.displayName \|\| channel\.name/);
+  assert.match(edgeFunction, /gql\.twitch\.tv\/gql/);
+  assert.match(edgeFunction, /user\(login: \$login\) \{ login displayName \}/);
+  assert.match(edgeFunction, /api\.kick\.com\/public\/v1\/users/);
+  assert.match(edgeFunction, /details\["Kick:" \+ slug\]\.displayName = displayName/);
   assert.doesNotMatch(coreApp, /streamer-description/);
   assert.doesNotMatch(coreApp, /details\?\.description/);
 });
