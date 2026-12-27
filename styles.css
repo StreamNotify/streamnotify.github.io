@@ -759,3 +759,30 @@ html.logged-in body main > .hero {
 html.logged-out body main > .view-tabs .stats {
   display: none !important;
 }
+
+
+/* Restore the navigation panel below the site header and keep it clear of the logo. */
+.view-tabs{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:18px;min-height:64px;margin:22px 0 30px;padding:12px 18px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 4px 16px #1a332008;
+}
+.topbar{position:relative;z-index:2}
+.view-tab-buttons{display:flex;align-items:center;gap:8px;min-width:0}
+.view-tabs .stats{
+  display:flex;align-items:center;justify-content:flex-end;gap:22px;width:auto;
+  margin:0 0 0 auto;padding:0;border:0;border-radius:0;background:transparent;
+  box-shadow:none;flex:0 0 auto;
+}
+.view-tabs .stat{display:flex;flex-direction:row;align-items:baseline;gap:5px;border:0;white-space:nowrap}
+@media(max-width:760px){
+  .view-tabs{flex-wrap:wrap;row-gap:12px;margin-top:18px;padding:12px 14px}
+  .view-tabs .stats{margin-left:auto;gap:14px}
+}
+@media(max-width:470px){
+  .view-tabs{gap:8px;margin-bottom:24px}
+  .view-tab-buttons{gap:3px}
+  .view-tab{padding-left:8px;padding-right:8px}
+  .view-tabs .stats{width:100%;justify-content:flex-end;gap:16px}
+}
