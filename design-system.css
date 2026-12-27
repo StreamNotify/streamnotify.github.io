@@ -160,6 +160,11 @@
   --sh-color-e8eee8: #e8eee8;
   --sh-color-1a332008: #1a332008;
 
+  /* Exact legacy root-variable values retained for pixel-level compatibility */
+  --sh-accent-root: #36c96b;
+  --sh-accent-2-root: #20a852;
+  --sh-green-root: #20b85b;
+
   /* Existing StreamHub light palette */
   --sh-bg: #f7f8f7;
   --sh-surface: #ffffff;
