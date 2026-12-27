@@ -50,6 +50,40 @@ const channelAvatars = new Map();
 const channelDetails = new Map();
 
 const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
+const CHANNEL_AVATAR_CACHE_KEY = "streamhub.channel-avatars.v1";
+function channelAvatarCacheKey(channel) {
+  try {
+    const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    return slug ? channel.platform.toLowerCase() + ":" + slug : null;
+  } catch { return null; }
+}
+function restoreChannelAvatarCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CHANNEL_AVATAR_CACHE_KEY) || "{}");
+    for (const channel of channels) {
+      const key = channelAvatarCacheKey(channel);
+      const picture = key ? cached[key] : null;
+      if (picture && typeof picture === "string" && picture.startsWith("https://")) {
+        channelAvatars.set(channel.url, picture);
+      }
+    }
+  } catch (error) {
+    console.warn("Channel avatar cache could not be restored:", error);
+  }
+}
+function persistChannelAvatarCache() {
+  try {
+    const cached = {};
+    for (const channel of channels) {
+      const key = channelAvatarCacheKey(channel);
+      const picture = channelAvatars.get(channel.url);
+      if (key && picture) cached[key] = picture;
+    }
+    localStorage.setItem(CHANNEL_AVATAR_CACHE_KEY, JSON.stringify(cached));
+  } catch (error) {
+    console.warn("Channel avatar cache could not be saved:", error);
+  }
+}
 function restoreStreamDataCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
@@ -79,6 +113,8 @@ function restoreStreamDataCache() {
         channelAvatars.set(url, picture);
       }
     }
+    // A separate slug-keyed cache survives canonical URL changes returned by the API.
+    restoreChannelAvatarCache();
   } catch (error) {
     console.warn("Stream data cache could not be restored:", error);
   }
@@ -257,6 +293,7 @@ async function loadChannelAvatars() {
     for (const [url, picture] of Object.entries(result.avatars || {})) {
       if (typeof picture === "string" && picture.startsWith("https://")) channelAvatars.set(url, picture);
     }
+    persistChannelAvatarCache();
     persistStreamDataCache();
     render();
   } catch (error) {
@@ -325,6 +362,7 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   restoreStreamDataCache();
+  restoreChannelAvatarCache();
   render();
   document.documentElement.classList.remove("workspace-hydrating");
   renderClipsPanel();
