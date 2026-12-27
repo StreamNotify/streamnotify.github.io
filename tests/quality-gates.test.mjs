@@ -19,6 +19,7 @@ const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../i18n.js", import.meta.url), "utf8")
 ]);
 const translations = appAndTranslations.pop();
+const coreApp = appAndTranslations[0];
 const translationTable = translations.match(/const translations = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
@@ -147,10 +148,10 @@ test("dynamic Russian messages have translation patterns", () => {
 });
 
 test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
-  const renderStart = app.indexOf("function render() {");
-  const renderEnd = app.indexOf("function setActiveView", renderStart);
+  const renderStart = coreApp.indexOf("function render() {");
+  const renderEnd = coreApp.indexOf("function setActiveView", renderStart);
   assert.ok(renderStart >= 0 && renderEnd > renderStart, "streamer render function must be present");
-  const renderFunction = app.slice(renderStart, renderEnd);
+  const renderFunction = coreApp.slice(renderStart, renderEnd);
   assert.match(renderFunction, /const existingCards = new Map\(/);
   assert.match(renderFunction, /card\.dataset\.renderSignature = renderSignature/);
   assert.match(renderFunction, /grid\.insertBefore\(card, current\)/);
