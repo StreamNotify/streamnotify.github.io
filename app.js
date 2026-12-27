@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://srzyvxhmdrobxaeesgna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f8kiErzZozUhnKy1Ml_emw_BGKeE5uf";
 const platforms = ["Twitch", "Kick"];
-const activeLocale = () => window.StreamHubI18n?.language === "ru" ? activeLocale() : "en-US";
+const activeLocale = () => window.StreamHubI18n?.language === "ru" ? "ru-RU" : "en-US";
 let channels = [];
 let clipsSelectedChannelIds = new Set();
 let clipsData = [];
