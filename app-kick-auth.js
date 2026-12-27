@@ -97,22 +97,7 @@ async function finishKickLogin() {
   }
 }
 kickLoginButton.addEventListener("click", () => startKickLogin().catch(error => alert("Не удалось начать вход: " + error.message)));
-kickLogoutButton.addEventListener("click", () => {
-  kickProfileData = null;
-  localStorage.removeItem(KICK_SESSION_KEY);
-  channels = [];
-  multiStreamIds = [];
-  clipsSelectedChannelIds.clear();
-  clipsData = [];
-  cancelClipSearch();
-  channelOfflineTimes.clear();
-  remoteReady = false;
-  stopChannelPolling();
-  channelStatuses.clear();
-  renderKickProfile();
-  render();
-  renderClipsPanel();
-});
+kickLogoutButton.addEventListener("click", expireKickSession);
 renderKickProfile();
 
 finishKickLogin();
