@@ -37,7 +37,9 @@ const channelStatuses = new Proxy(new Map(), {
         }
       }
       target.set(key, status);
-      if (previousStatus === "online" && status === "offline") persistStreamDataCache();
+      if ((status === "online" || status === "offline") && previousStatus !== status) {
+        persistStreamDataCache();
+      }
       return channelStatuses;
     };
     const value = Reflect.get(target, property, target);
