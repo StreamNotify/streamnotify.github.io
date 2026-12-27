@@ -668,3 +668,82 @@ html.logged-in body main > .hero {
     min-height: calc(100vh - 65px);
   }
 }
+
+
+/* Compact personal stats aligned to the right of the view navigation. */
+.view-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.view-tab-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.view-tabs .stats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 22px;
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  flex: 0 0 auto;
+}
+.view-tabs .stat {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  border: 0;
+  white-space: nowrap;
+}
+.view-tabs .stat-value {
+  font: 800 17px Manrope, sans-serif;
+  letter-spacing: -.5px;
+}
+.view-tabs .stat-label {
+  font-size: 9px;
+  letter-spacing: .8px;
+}
+@media (max-width: 760px) {
+  .view-tabs {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .view-tabs .stats {
+    margin-left: auto;
+    gap: 14px;
+  }
+}
+@media (max-width: 470px) {
+  .view-tabs {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .view-tab-buttons {
+    gap: 3px;
+  }
+  .view-tab {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .view-tabs .stats {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+  .view-tabs .stat-value {
+    font-size: 15px;
+  }
+  .view-tabs .stat-label {
+    font-size: 8px;
+  }
+}
