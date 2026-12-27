@@ -55,7 +55,7 @@ Large hero/display text and responsive exceptions should keep the existing compo
 | `--sh-danger` | `#bd4653` | Destructive/error states |
 | `--sh-warning` | `#e5b65c` | Warning/pending states |
 
-Repeated legacy colors have also been centralized as `--sh-*` tokens in `design-system.css`. Use those tokens rather than retyping hex values. Platform colors are exceptions for platform logos and identity only; they are not general UI colors.
+Every color currently used by `styles.css` is centralized in `design-system.css`: prefer semantic `--sh-*` tokens for the core palette and the documented `--sh-color-<hex>` tokens for existing component-specific shades, shadows, and translucent variants. Do not add raw hex colors to `styles.css`. Platform colors are exceptions for platform logos and identity only; they are not general UI colors.
 
 ## Change checklist
 Before committing UI work:
