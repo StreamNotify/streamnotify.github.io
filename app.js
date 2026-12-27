@@ -277,6 +277,9 @@ function updateStreamDurations() {
 }
 
 function render() {
+  const loggedIn = !!localStorage.getItem(KICK_SESSION_KEY);
+  document.body.classList.toggle("logged-in", loggedIn);
+  document.body.classList.toggle("logged-out", !loggedIn);
   const query = searchInput.value.trim().toLocaleLowerCase("ru");
   const visible = channels.filter(channel =>
     (activePlatform === "all" || channel.platform === activePlatform) &&
