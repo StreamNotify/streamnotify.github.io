@@ -41,7 +41,7 @@
 .clip-channel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:7px;color:var(--sh-accent-strong);font-size:var(--sh-type-10);font-weight:var(--sh-weight-bold)}
 .clip-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:9px;color:var(--sh-text-muted-alt);font-size:var(--sh-type-09)}
 .clips-empty h3{margin:0 0 6px;font-size:var(--sh-type-14)}
-.clips-empty p{margin:0;color:var(--sh-text-muted-ui);font-size:var(--sh-type-11)}
+.clips-empty p{margin:0;color:var(--sh-text-label);font-size:var(--sh-type-11)}
 body.clips-view .hero{min-height:0;max-height:0;padding-top:0;padding-bottom:0;margin:0;opacity:0;pointer-events:none}
 body.clips-view .stats{max-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0;opacity:0;pointer-events:none}
 body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
