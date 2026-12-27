@@ -34,10 +34,10 @@ const channelStatuses = new Proxy(new Map(), {
         } else if (previousStatus === "online" && status === "offline") {
           // Record the first confirmed offline transition and retain it across reloads.
           channelOfflineTimes.set(key, Date.now());
-          persistStreamDataCache();
         }
       }
       target.set(key, status);
+      if (previousStatus === "online" && status === "offline") persistStreamDataCache();
       return channelStatuses;
     };
     const value = Reflect.get(target, property, target);
