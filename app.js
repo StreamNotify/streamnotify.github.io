@@ -53,7 +53,7 @@ const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
 function restoreStreamDataCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
-    if (!cached || Date.now() - cached.savedAt > 30 * 60 * 1000) return;
+    if (!cached || !Array.isArray(cached.channels)) return;
     if (!channels.length && Array.isArray(cached.channels)) {
       channels = cached.channels.filter(channel =>
         channel && typeof channel.id === "string" && typeof channel.name === "string" &&
