@@ -51,6 +51,8 @@ const channelDetails = new Map();
 
 const STREAM_DATA_CACHE_KEY = "streamhub.stream-data.v1";
 const CHANNEL_AVATAR_CACHE_KEY = "streamhub.channel-avatars.v1";
+const STREAM_DETAILS_CACHE_TTL = 30 * 60 * 1000;
+const channelDetailsUpdatedAt = new Map();
 function channelAvatarCacheKey(channel) {
   try {
     const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
@@ -89,14 +91,25 @@ function restoreStreamDataCache() {
     const cached = JSON.parse(localStorage.getItem(STREAM_DATA_CACHE_KEY) || "null");
     if (!cached || !Array.isArray(cached.channels)) return;
     if (!channels.length && Array.isArray(cached.channels)) {
-      channels = cached.channels.filter(channel =>
-        channel && typeof channel.id === "string" && typeof channel.name === "string" &&
-        platforms.includes(channel.platform) && validatedChannelUrl(channel.url, channel.platform)
-      );
+      channels = cached.channels.filter(channel => {
+        if (!channel || typeof channel.id !== "string" || typeof channel.name !== "string" ||
+            !platforms.includes(channel.platform) || !validatedChannelUrl(channel.url, channel.platform)) return false;
+        const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+        return slug && channel.name.toLowerCase() === slug;
+      });
     }
     const validUrls = new Set(channels.map(channel => channel.url));
+    const detailsTimestamps = cached.detailsUpdatedAt && typeof cached.detailsUpdatedAt === "object"
+      ? cached.detailsUpdatedAt
+      : {};
+    const legacyTimestamp = Number.isFinite(cached.savedAt) ? cached.savedAt : 0;
     for (const [url, detail] of Object.entries(cached.details || {})) {
-      if (validUrls.has(url) && detail && typeof detail === "object") channelDetails.set(url, detail);
+      const updatedAt = Number(detailsTimestamps[url] || legacyTimestamp);
+      const isFresh = updatedAt > 0 && Date.now() - updatedAt <= STREAM_DETAILS_CACHE_TTL;
+      if (validUrls.has(url) && isFresh && detail && typeof detail === "object") {
+        channelDetails.set(url, detail);
+        channelDetailsUpdatedAt.set(url, updatedAt);
+      }
     }
     for (const [id, timestamp] of Object.entries(cached.offlineTimes || {})) {
       if (channels.some(channel => String(channel.id) === id) && Number.isFinite(timestamp)) {
@@ -124,12 +137,15 @@ function restoreStreamDataCache() {
 function persistStreamDataCache() {
   try {
     const details = {};
+    const detailsUpdatedAt = {};
     const statuses = {};
     const offlineTimes = {};
     const avatars = {};
     for (const channel of channels) {
       const detail = channelDetails.get(channel.url);
       if (detail) details[channel.url] = detail;
+      const detailsTimestamp = channelDetailsUpdatedAt.get(channel.url);
+      if (Number.isFinite(detailsTimestamp)) detailsUpdatedAt[channel.url] = detailsTimestamp;
       const avatar = channelAvatars.get(channel.url);
       if (avatar) avatars[channel.url] = avatar;
       const id = String(channel.id);
@@ -142,6 +158,7 @@ function persistStreamDataCache() {
       savedAt: Date.now(),
       channels: channels.map(({ id, name, url, platform }) => ({ id: String(id), name, url, platform })),
       details,
+      detailsUpdatedAt,
       statuses,
       offlineTimes,
       avatars
@@ -204,6 +221,7 @@ function expireKickSession() {
   lastConfirmedStatuses.clear();
   channelAvatars.clear();
   channelDetails.clear();
+  channelDetailsUpdatedAt.clear();
   notificationPreferences.clear();
   deleteSelectionMode = false;
   selectedDeleteIds.clear();

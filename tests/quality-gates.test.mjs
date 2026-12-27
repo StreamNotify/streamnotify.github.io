@@ -268,6 +268,23 @@ test("Twitch streamer cards show the saved channel nickname without profile desc
   assert.doesNotMatch(coreApp, /details\?\.description/);
 });
 
+test("cached channel names are URL-validated and cached stream details expire independently", () => {
+  assert.match(coreApp, /const STREAM_DETAILS_CACHE_TTL = 30 \* 60 \* 1000/);
+  assert.match(coreApp, /channel\.name\.toLowerCase\(\) === slug/);
+  assert.match(coreApp, /cached\.detailsUpdatedAt/);
+  assert.match(coreApp, /Date\.now\(\) - updatedAt <= STREAM_DETAILS_CACHE_TTL/);
+  assert.match(coreApp, /detailsUpdatedAt\[channel\.url\] = detailsTimestamp/);
+});
+
+test("Twitch profile-only and partial responses preserve the last confirmed live details", () => {
+  const status = appAndTranslations[4];
+  assert.match(status, /const previousDetail = channelDetails\.get\(channel\.url\)/);
+  assert.match(status, /typeof detail\.isLive !== "boolean"/);
+  assert.match(status, /isLive: previousDetail\?\.isLive \?\? null/);
+  assert.match(status, /detail\[field\] == null && previousDetail\?\.\[field\] != null/);
+  assert.match(status, /channelDetailsUpdatedAt\.set\(channel\.url, Date\.now\(\)\)/);
+});
+
 test("Twitch profile pictures are preloaded and only swapped after successful decoding", () => {
   const edge = edgeFunction;
   const status = appAndTranslations[4];

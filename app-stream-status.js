@@ -162,7 +162,29 @@ async function checkStreamDetails() {
       const slug = new URL(channel.url).pathname.split("/").filter(Boolean)[0].toLowerCase();
       const detail = result.details?.[channel.platform + ":" + slug];
       if (detail && typeof detail === "object") {
-        channelDetails.set(channel.url, detail);
+        const previousDetail = channelDetails.get(channel.url);
+        let nextDetail = detail;
+        if (channel.platform === "Twitch") {
+          if (typeof detail.isLive !== "boolean") {
+            nextDetail = { ...previousDetail, ...detail, isLive: previousDetail?.isLive ?? null };
+            for (const field of ["viewers", "category", "title", "startedAt"]) {
+              if (detail[field] == null && previousDetail?.[field] != null) {
+                nextDetail[field] = previousDetail[field];
+              }
+            }
+          } else if (detail.isLive) {
+            nextDetail = { ...previousDetail, ...detail };
+            for (const field of ["viewers", "category", "title", "startedAt"]) {
+              if (detail[field] == null && previousDetail?.[field] != null) {
+                nextDetail[field] = previousDetail[field];
+              }
+            }
+          }
+        }
+        channelDetails.set(channel.url, nextDetail);
+        const hasConfirmedStreamData = typeof detail.isLive === "boolean" ||
+          ["viewers", "category", "title"].some(field => detail[field] != null);
+        if (hasConfirmedStreamData) channelDetailsUpdatedAt.set(channel.url, Date.now());
         if (channel.platform === "Twitch" && typeof detail.profilePicture === "string" &&
             detail.profilePicture.startsWith("https://")) {
           const previousPicture = channelAvatars.get(channel.url) || null;
