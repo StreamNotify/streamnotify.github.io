@@ -60,7 +60,11 @@ document.getElementById("filters").addEventListener("click", event => {
   const button = event.target.closest("[data-platform]");
   if (!button) return;
   activePlatform = button.dataset.platform;
-  document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
+  document.querySelectorAll(".filter").forEach(item => {
+    const active = item === button;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
   render();
 });
 function detectChannel(value) {
@@ -108,7 +112,11 @@ form.addEventListener("submit", async event => {
   form.reset();
   closeDialog();
   activePlatform = "all";
-  document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item.dataset.platform === "all"));
+  document.querySelectorAll(".filter").forEach(item => {
+    const active = item.dataset.platform === "all";
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
   render();
   checkTwitchStatuses();
   checkKickStatuses();
