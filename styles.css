@@ -298,3 +298,6 @@ textarea:focus-visible,
 @media(max-width:470px){
   #notificationsLabel{display:none}
 }
+
+/* Prevent the logged-in page from briefly showing the login action before auth UI initializes. */
+html.logged-in #kickLoginButton{display:none!important}
