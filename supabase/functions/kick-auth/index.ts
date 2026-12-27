@@ -54,14 +54,20 @@ async function kickUser(accessToken: string) {
   return { user_id: String(u.user_id), name: u.name, profile_picture: u.profile_picture, email: u.email ?? null };
 }
 let cachedAppToken: { value: string; expiresAt: number } | null = null;
+let appTokenPromise: Promise<string> | null = null;
 async function appToken() {
   if (cachedAppToken && cachedAppToken.expiresAt > Date.now() + 60_000) return cachedAppToken.value;
-  const token = await kickToken({ grant_type: "client_credentials" });
-  cachedAppToken = {
-    value: token.access_token as string,
-    expiresAt: Date.now() + Math.max(60, Number(token.expires_in) || 3600) * 1000
-  };
-  return cachedAppToken.value;
+  if (!appTokenPromise) {
+    appTokenPromise = (async () => {
+      const token = await kickToken({ grant_type: "client_credentials" });
+      cachedAppToken = {
+        value: token.access_token as string,
+        expiresAt: Date.now() + Math.max(60, Number(token.expires_in) || 3600) * 1000
+      };
+      return cachedAppToken.value;
+    })().finally(() => { appTokenPromise = null; });
+  }
+  return appTokenPromise;
 }
 async function db(path: string, init: RequestInit = {}) {
   const response = await fetch(supabaseUrl + "/rest/v1/" + path, {
