@@ -242,6 +242,9 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   render();
+  // Reveal the workspace as soon as the primary channel request has settled.
+  // Auxiliary status, notification, and avatar requests must never block startup.
+  document.documentElement.classList.remove("workspace-hydrating");
 
   if (!remoteReady) {
     await profilePromise;
