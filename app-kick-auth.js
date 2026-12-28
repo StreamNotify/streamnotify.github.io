@@ -1,4 +1,4 @@
-const KICK_CLIENT_ID = "01MAY6DRM4HZ1HZXF8S2BJEN8Q";
+const KICK_CLIENT_ID = window.KICK_CLIENT_ID || "";
 const KICK_REDIRECT_URI = "https://streamnotify.github.io/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
@@ -25,7 +25,7 @@ const kickProfile = document.getElementById("kickProfile");
 function base64Url(bytes) {
   let binary = "";
   bytes.forEach(byte => binary += String.fromCharCode(byte));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
 }
 function randomString(length = 64) {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
@@ -63,6 +63,10 @@ function renderKickProfile() {
   }
 }
 async function startKickLogin() {
+  if (!KICK_CLIENT_ID) {
+    alert("Не настроен Kick Client ID.");
+    return;
+  }
   const verifier = randomString(64);
   const state = randomString(32);
   const challenge = await sha256Base64Url(verifier);
