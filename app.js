@@ -5,7 +5,7 @@ try {
   localStorage.removeItem("streamhub.stream-data.v1");
   localStorage.removeItem("streamhub.channel-avatars.v1");
 } catch {}
-const activeLocale = () => window.StreamHubI18n?.language === "ru" ? "ru-RU" : "en-US";
+const activeLocale = () => window.StreamNotifyI18n?.language === "ru" ? "ru-RU" : "en-US";
 let channels = [];
 const notificationPreferences = new Map();
 let activePlatform = "all";
