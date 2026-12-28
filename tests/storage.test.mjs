@@ -29,7 +29,7 @@ test("inline streamer player URLs are generated for supported platforms", () => 
   assert.match(app, /expandedStreamId/);
   assert.match(appFiles[1], /player\.twitch\.tv/);
   assert.match(appFiles[1], /player\.kick\.com/);
-  assert.doesNotMatch(app, /multiStreamIds|renderMultiStream|multi_stream_get|multi_stream_save/);
+  assert.doesNotMatch(app, /multiStreamIds|renderMultiStream|multi_stream_get|multi_stream_save|app-multistream/);
 });
 
 test("server validates channel ownership", () => {
