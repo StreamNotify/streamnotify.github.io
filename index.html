@@ -14,7 +14,8 @@
       document.documentElement.classList.toggle("logged-in", loggedIn);
       document.documentElement.classList.toggle("logged-out", !loggedIn);
       document.documentElement.classList.toggle("workspace-hydrating", loggedIn);
-
+      // Fail open if a saved Kick session or network request gets stuck.
+      if (loggedIn) window.setTimeout(() => document.documentElement.classList.remove("workspace-hydrating"), 10000);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
