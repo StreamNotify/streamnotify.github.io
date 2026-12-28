@@ -169,7 +169,7 @@
       if (meta) meta.content = language === "en" ? "Follow streamers on Twitch and Kick. Get live notifications on the web and in Telegram with StreamNotify." : "Отслеживай стримеров на Twitch и Kick. Получай уведомления о начале эфиров на сайте и в Telegram с StreamNotify.";
     }
     const button = document.getElementById("languageSwitch");
-    if (button) { button.innerHTML = language === "en" ? '<svg viewBox="0 0 30 20" role="img" aria-label="English language" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#012169"/><path d="M0 0 30 20M30 0 0 20" stroke="#fff" stroke-width="4.4"/><path d="M0 0 30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.8"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="7"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.5"/></svg>' : '<svg viewBox="0 0 30 20" role="img" aria-label="Русский язык" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.66" fill="#2455a4"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>'; button.setAttribute("aria-label", language === "en" ? "Current language: English" : "Текущий язык: русский"); }
+    if (button) { button.replaceChildren(Object.assign(document.createElement("img"), { src: language === "en" ? "./assets/flag-en.svg" : "./assets/flag-ru.svg", alt: "" })); button.setAttribute("aria-label", language === "en" ? "Current language: English" : "Текущий язык: русский"); }
   }
   function setLanguage(next) {
     language = next === "ru" ? "ru" : "en";
