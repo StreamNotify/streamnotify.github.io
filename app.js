@@ -209,7 +209,7 @@ async function loadChannelAvatars() {
 async function loadRemoteChannels() {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
-    expandedStreamId = null;
+    expandedStreamIds.clear();
     channels = [];
     clipsSelectedChannelIds.clear();
     clipsData = [];
