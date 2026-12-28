@@ -93,7 +93,7 @@ try {
       : payload.action === "channels_list"
         ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] }
         : payload.action === "stream_details"
-          ? { details: { "Twitch:testchannel": { isLive: false }, "Twitch:secondchannel": { isLive: true } } }
+          ? { details: { "Twitch:testchannel": { isLive: false }, "Twitch:secondchannel": { isLive: true, startedAt: "2026-12-28T12:34:56.000Z" } } }
           : {};
     await route.fulfill({
       status: 200,
@@ -108,6 +108,18 @@ try {
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
   await workspace.locator(".streamer-card").first().waitFor({ state: "visible" });
   await workspace.waitForFunction(() => document.getElementById("twitchLiveCount")?.textContent === "1");
+  const streamDuration = workspace.locator(".streamer-duration").first();
+  await streamDuration.waitFor();
+  await workspace.waitForFunction(() => document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" в "));
+  assert.match(await streamDuration.getAttribute("title"), / в /);
+  await workspace.locator("#languageSwitch").click();
+  await workspace.waitForFunction(() => document.documentElement.lang === "en" && document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" at "));
+  assert.match(await streamDuration.getAttribute("title"), / at /);
+  assert.doesNotMatch(await streamDuration.getAttribute("title"), / в /);
+  await workspace.locator("#languageSwitch").click();
+  await workspace.waitForFunction(() => document.documentElement.lang === "ru" && document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" в "));
+  assert.match(await streamDuration.getAttribute("title"), / в /);
+
   assert.equal(await workspace.locator("#twitchLiveCount").innerText(), "1");
   assert.equal(await workspace.locator("#kickLiveCount").innerText(), "0");
   await workspace.locator("#twitchLiveButton").click();
