@@ -1,4 +1,4 @@
--- StreamHub: private channels owned by a verified Kick account.
+-- StreamNotify: private channels owned by a verified Kick account.
 -- Browser clients never access this table directly. The kick-auth Edge Function
 -- verifies the Kick access token and uses the server-side service_role key.
 
