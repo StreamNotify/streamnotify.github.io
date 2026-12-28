@@ -526,7 +526,7 @@ function render() {
     name.append(platformLink);
     info.append(name);
     const liveDetails = document.createElement("div");
-    liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " hidden");
+    liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " is-offline");
     const detailMeta = document.createElement("div");
     detailMeta.className = "streamer-live-meta";
     const viewers = document.createElement("span");
