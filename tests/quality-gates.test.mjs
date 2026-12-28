@@ -116,8 +116,6 @@ test("application feature scripts load in dependency order", () => {
   const expected = [
     "app.js",
     "app-stream-players.js",
-    "app-clips.js",
-    "app-views.js",
     "app-stream-status.js",
     "app-channel-management.js",
     "app-notifications.js",
@@ -236,7 +234,6 @@ test("guest landing text uses approved high-contrast color tokens", () => {
 test("authenticated workspace keeps a page heading and high-contrast labels", () => {
   assert.match(index, /<h1 class="sr-only app-page-title">StreamHub<\/h1>/);
   assert.match(index, /<h2 class="sr-only">Стримеры<\/h2>/);
-  assert.match(index, /<h2 class="sr-only">Клипы<\/h2>/);
   assert.match(styles, /html\.logged-out \.app-page-title\{display:none!important\}/);
   assert.match(styles, /\.view-tab\.active\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.stat-label\{[^}]*color:var\(--sh-text-label\)/);
@@ -249,7 +246,6 @@ test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
-  assert.match(index, /id="clipsMeta"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(index, /data-view="list"[^>]*aria-pressed="true"/);
   assert.match(index, /data-platform="all"[^>]*aria-pressed="true"/);
 });
@@ -338,7 +334,7 @@ test("service worker caches Twitch and Kick remote images on ordinary page visit
 
 test("streamer cards expose an expandable inline player and preserve its iframe during refreshes", () => {
   assert.match(index, /data-view="list"/);
-  assert.match(index, /data-view="clips"/);
+  assert.doesNotMatch(index, /data-view="clips"|clipsSection|clips-section|clipsMeta/);
   assert.doesNotMatch(index, /data-view="multi"|multiStreamSection|app-multistream/);
   assert.match(coreApp, /expandedStreamIds\.has\(id\)/);
   assert.match(coreApp, /expandedStreamIds\.add\(id\)/);
