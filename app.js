@@ -495,7 +495,7 @@ function render() {
     card.dataset.channelId = id;
     card.dataset.renderSignature = renderSignature;
     card.className = "streamer-card";
-    card.draggable = loggedIn && !deleteSelectionMode;
+    card.draggable = false;
     card.classList.toggle("reorder-enabled", loggedIn && !deleteSelectionMode);
     card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
     let avatar = document.createElement("div");
@@ -680,6 +680,15 @@ function render() {
     } else {
       actions.append(link);
     }
+    const dragHandle = loggedIn && !deleteSelectionMode ? document.createElement("span") : null;
+    if (dragHandle) {
+      dragHandle.className = "card-drag-handle";
+      dragHandle.draggable = true;
+      dragHandle.title = "Перетащить карточку";
+      dragHandle.setAttribute("role", "img");
+      dragHandle.setAttribute("aria-label", "Перетащить карточку");
+      dragHandle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3m16-3-3-3m3 3-3 3"/></svg>';
+    }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
       if (existingPlayer) {
@@ -687,13 +696,14 @@ function render() {
           if (child !== existingPlayer) child.remove();
         }
         card.append(avatar, info, statusWrap, actions);
+        if (dragHandle) card.append(dragHandle);
       } else {
-        card.replaceChildren(avatar, info, statusWrap, actions);
+        card.replaceChildren(avatar, info, statusWrap, actions, ...(dragHandle ? [dragHandle] : []));
         card.prepend(createStreamerInlinePlayer(channel));
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
-      card.replaceChildren(avatar, info, statusWrap, actions);
+      card.replaceChildren(avatar, info, statusWrap, actions, ...(dragHandle ? [dragHandle] : []));
     }
     orderedCards.push(card);
   });
@@ -773,8 +783,9 @@ async function saveChannelOrder() {
 }
 
 grid.addEventListener("dragstart", event => {
-  const card = event.target.closest(".streamer-card");
-  if (!card || !card.draggable || event.target.closest(".streamer-actions, button, a, input, details")) {
+  const handle = event.target.closest(".card-drag-handle");
+  const card = handle?.closest(".streamer-card");
+  if (!handle || !card || !handle.draggable) {
     event.preventDefault();
     return;
   }
