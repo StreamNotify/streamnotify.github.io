@@ -318,7 +318,6 @@ test("streamer cards update in place and preserve unchanged avatar image nodes",
   assert.ok(renderFunction.includes('const previousAvatar = existing?.querySelector(".avatar")'));
   assert.ok(renderFunction.includes("previousAvatarUrl === desiredAvatarUrl"));
   assert.ok(renderFunction.includes("const desiredAvatarUrl = typeof avatarUrl === \"string\""));
-  assert.ok(renderFunction.includes("card.replaceChildren(avatar, info, statusWrap, actions, ...(dragHandle ? [dragHandle] : []))"));
   assert.ok(renderFunction.includes("if (!existing) {"));
   assert.ok(!renderFunction.includes("existing.remove()"));
 });
@@ -361,18 +360,9 @@ test("clip search shows its loading placeholder and blocks controls during refre
 
 
 
-test("streamer cards can be dragged directly and their order is saved automatically per account", () => {
-  assert.match(coreApp, /function getDefaultChannelOrderIds\(\)/);
-  assert.match(coreApp, /const sortedChannels = channelOrderIds\s*\?\s*channels\.slice\(\)\.sort/);
-  assert.match(coreApp, /card\.draggable = false/);
-  assert.match(coreApp, /dragHandle\.className = "card-drag-handle"/);
-  assert.match(coreApp, /dragHandle\.draggable = true/);
-  assert.match(coreApp, /const handle = event\.target\.closest\("\.card-drag-handle"\)/);
-  assert.match(coreApp, /grid\.addEventListener\("dragstart"/);
-  assert.match(coreApp, /grid\.addEventListener\("drop"/);
-  assert.match(coreApp, /void saveChannelOrder\(\)/);
-  assert.match(coreApp, /kickApi\("channels_order_save", \{ channel_ids: completeOrder \}\)/);
-  assert.match(edgeFunction, /streamhub_channel_order_preferences/);
-  assert.match(edgeFunction, /action === "channels_order_save"/);
-  assert.doesNotMatch(index, /reorderToggle|reorderSave|reorderCancel/);
+test("streamer cards retain automatic default sorting without manual reorder or saved order", () => {
+  assert.match(coreApp, /const sortedChannels = getDefaultSortedChannels\(\)/);
+  assert.match(coreApp, /function getDefaultSortedChannels\(\)/);
+  assert.doesNotMatch(coreApp, /channelOrderIds|saveChannelOrder|card-drag-handle|channels_order_save|addEventListener\("drag(start|over|end)"|addEventListener\("drop"/);
+  assert.doesNotMatch(styles, /card-drag-handle|reorder-enabled|\.streamer-card\.dragging/);
 });
