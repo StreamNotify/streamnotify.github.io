@@ -82,10 +82,10 @@
     "Не удалось удалить канал":"Couldn't delete channel","Ошибка поиска":"Search error",
     "Стрим":"Stream","Клип Kick":"Kick clip","Клип Twitch":"Twitch clip","Воспроизвести клип":"Play clip"
   };
-  let language = "en";
+  let language = "ru";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    language = saved === "ru" ? "ru" : "en";
+    language = saved === "en" ? "en" : "ru";
   } catch {}
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
