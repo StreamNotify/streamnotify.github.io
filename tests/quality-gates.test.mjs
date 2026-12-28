@@ -8,7 +8,7 @@ const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../clips.css", import.meta.url), "utf8"),
   ...[
     readFile(new URL("../app.js", import.meta.url), "utf8"),
-    readFile(new URL("../app-multistream.js", import.meta.url), "utf8"),
+    readFile(new URL("../app-stream-players.js", import.meta.url), "utf8"),
     readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
     readFile(new URL("../app-views.js", import.meta.url), "utf8"),
     readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
@@ -115,7 +115,7 @@ test("status polling is single-flight and stops when the session ends", () => {
 test("application feature scripts load in dependency order", () => {
   const expected = [
     "app.js",
-    "app-multistream.js",
+    "app-stream-players.js",
     "app-clips.js",
     "app-views.js",
     "app-stream-status.js",
@@ -139,7 +139,6 @@ test("static Russian interface copy has English translations", () => {
 
 test("dynamic Russian messages have translation patterns", () => {
   const requiredPatterns = [
-    "[/^Не удалось сохранить мультистрим в Supabase: (.+)$/",
     "[/^Удалить канал «(.+)» из твоего списка\\?$/",
     "[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/",
     "[/^Загрузка завершена: (.+)$/"
@@ -236,7 +235,6 @@ test("guest landing text uses approved high-contrast color tokens", () => {
 test("authenticated workspace keeps a page heading and high-contrast labels", () => {
   assert.match(index, /<h1 class="sr-only app-page-title">StreamHub<\/h1>/);
   assert.match(index, /<h2 class="sr-only">Стримеры<\/h2>/);
-  assert.match(index, /<h2 class="sr-only">Мультистрим<\/h2>/);
   assert.match(index, /<h2 class="sr-only">Клипы<\/h2>/);
   assert.match(styles, /html\.logged-out \.app-page-title\{display:none!important\}/);
   assert.match(styles, /\.view-tab\.active\{[^}]*color:var\(--sh-text-label\)/);
@@ -338,11 +336,15 @@ test("service worker caches Twitch and Kick remote images on ordinary page visit
   assert.ok(serviceWorker.includes("self.clients.claim()"));
 });
 
-test("multistream selection hydrates before remote preferences load and survives request errors", () => {
-  const multi = appAndTranslations[1];
-  assert.ok(multi.includes("restoreMultiStreamPreferencesCache()"));
-  assert.ok(multi.includes("persistMultiStreamPreferencesCache()"));
-  assert.ok(!multi.includes('console.error("Multi-stream preferences load failed:", error);\n    multiStreamIds = [];'));
+test("streamer cards expose an expandable inline player and preserve its iframe during refreshes", () => {
+  assert.match(index, /data-view="list"/);
+  assert.match(index, /data-view="clips"/);
+  assert.doesNotMatch(index, /data-view="multi"|multiStreamSection|app-multistream/);
+  assert.match(coreApp, /expandedStreamId === id/);
+  assert.match(coreApp, /const existingPlayer = existing\?\.querySelector\("\.streamer-inline-player"\)/);
+  assert.match(coreApp, /playerToggle\.setAttribute\("aria-expanded"/);
+  assert.match(appAndTranslations[1], /player\.twitch\.tv/);
+  assert.match(appAndTranslations[1], /player\.kick\.com/);
 });
 
 test("clip search results and selection hydrate from cache and remain visible during refresh", () => {
@@ -358,7 +360,6 @@ test("clip search results and selection hydrate from cache and remain visible du
 
 test("last selected workspace view is restored before first paint", () => {
   const views = appAndTranslations[3];
-  assert.ok(index.includes('savedView === "multi") document.body.classList.add("multi-view")'));
   assert.ok(index.includes('savedView === "clips") document.body.classList.add("clips-view")'));
   assert.ok(views.includes("setActiveView(restoredView, false)"));
 });
