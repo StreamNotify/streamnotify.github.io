@@ -67,7 +67,6 @@
       <nav class="view-tabs" aria-label="Режим просмотра">
         <div class="view-tab-buttons">
           <button class="view-tab active" data-view="list" type="button" aria-pressed="true">Стримеры</button>
-          <button class="view-tab" data-view="multi" type="button" aria-pressed="false">Мультистрим</button>
           <button class="view-tab" data-view="clips" type="button" aria-pressed="false">Клипы</button>
         </div>
         <section class="stats" aria-label="Статистика">
@@ -111,12 +110,6 @@
           <p id="emptyDescription">Добавь первого стримера — соберём все каналы в одной ленте.</p>
           <button class="button button-secondary" id="emptyAddButton" type="button">Добавить канал</button>
         </div>
-      </section>
-      <section class="multi-stream-section hidden" id="multiStreamSection">
-        <h2 class="sr-only">Мультистрим</h2>
-        <div class="section-heading"><div><div class="eyebrow">СМОТРИ НЕСКОЛЬКО ЭФИРОВ</div></div></div>
-        <div class="multi-stream-grid" id="multiStreamGrid"></div>
-        <div class="empty-state" id="multiStreamEmpty"><div class="empty-icon">+</div><h3>Мультистрим пока пуст</h3><p>Нажми «+» на карточках стримеров, чтобы добавить их сюда.</p><button class="button button-secondary" type="button" id="goToStreamers">Выбрать стримеров</button></div>
       </section>
       <section class="clips-section hidden" id="clipsSection">
         <h2 class="sr-only">Клипы</h2>
@@ -173,14 +166,13 @@
   </dialog>
   <script src="i18n.js?v=20261227-startup-loader2"></script>
   <script src="app.js?v=20261227-no-stale-clips-cache1"></script>
-  <script src="app-multistream.js?v=20261227-no-flicker2"></script>
+  <script src="app-stream-players.js?v=20261228-inline-players1"></script>
   <script src="app-clips.js?v=20261227-no-flicker2"></script>
   <script src="app-views.js?v=20261227-no-active-view-cache1"></script>
   <script src="app-stream-status.js?v=20261227-startup-loader1"></script>
   <script src="app-channel-management.js?v=20261227-final3"></script>
   <script src="app-notifications.js?v=20261227-no-flicker2"></script>
   <script src="app-kick-auth.js?v=20261227-no-flicker2"></script>
-  <script>document.getElementById("goToStreamers")?.addEventListener("click", () => document.querySelector('[data-view="list"]')?.click());</script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("./sw.js?v=20261227-no-stream-cache1", { scope: "./" })
