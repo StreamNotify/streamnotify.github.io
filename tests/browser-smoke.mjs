@@ -91,7 +91,10 @@ try {
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
-        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] } : {};
+        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] }
+        : payload.action === "stream_details"
+          ? { details: { "Twitch:testchannel": { isLive: false }, "Twitch:secondchannel": { isLive: true } } }
+          : {};
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -104,6 +107,14 @@ try {
   await workspace.locator("#addButton").waitFor({ state: "visible" });
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
   await workspace.locator(".streamer-card").first().waitFor({ state: "visible" });
+  await workspace.waitForFunction(() => document.getElementById("twitchLiveCount")?.textContent === "1");
+  assert.equal(await workspace.locator("#twitchLiveCount").innerText(), "1");
+  assert.equal(await workspace.locator("#kickLiveCount").innerText(), "0");
+  await workspace.locator("#twitchLiveButton").click();
+  assert.equal(await workspace.locator(".streamer-card").count(), 1);
+  assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
+  await workspace.locator("#totalCountButton").click();
+  assert.equal(await workspace.locator(".streamer-card").count(), 2);
   await workspace.locator(".streamer-player-toggle").nth(0).click();
   await workspace.locator(".streamer-inline-player iframe").nth(0).waitFor({ state: "attached" });
   assert.match(await workspace.locator(".streamer-inline-player iframe").nth(0).getAttribute("src"), /channel=secondchannel/);
