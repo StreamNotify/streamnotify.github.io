@@ -269,4 +269,4 @@ body.clips-view .view-tabs{position:relative;z-index:1;margin:18px 0 24px}
 .streamer-name{display:flex;align-items:baseline;gap:7px;min-width:0}
 .streamer-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .streamer-name-platform{flex:0 0 auto;text-decoration:none;white-space:nowrap}
-.streamer-name-platform:hover{text-decoration:underline}
+.streamer-name-platform:hover{text-decoration:none}
