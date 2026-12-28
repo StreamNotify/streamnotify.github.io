@@ -364,7 +364,10 @@ test("clip search shows its loading placeholder and blocks controls during refre
 test("streamer cards can be dragged directly and their order is saved automatically per account", () => {
   assert.match(coreApp, /function getDefaultChannelOrderIds\(\)/);
   assert.match(coreApp, /const sortedChannels = channelOrderIds\s*\?\s*channels\.slice\(\)\.sort/);
-  assert.match(coreApp, /card\.draggable = loggedIn && !deleteSelectionMode/);
+  assert.match(coreApp, /card\.draggable = false/);
+  assert.match(coreApp, /dragHandle\.className = "card-drag-handle"/);
+  assert.match(coreApp, /dragHandle\.draggable = true/);
+  assert.match(coreApp, /const handle = event\.target\.closest\("\.card-drag-handle"\)/);
   assert.match(coreApp, /grid\.addEventListener\("dragstart"/);
   assert.match(coreApp, /grid\.addEventListener\("drop"/);
   assert.match(coreApp, /void saveChannelOrder\(\)/);
