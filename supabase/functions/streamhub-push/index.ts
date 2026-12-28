@@ -43,7 +43,7 @@ async function ownerFromKick(req: Request) {
 }
 function configurePush() {
   if (!privateKey) throw new Error("VAPID_PRIVATE_KEY is missing");
-  webpush.setVapidDetails("mailto:admin@streamhub.app", VAPID_PUBLIC, privateKey);
+  webpush.setVapidDetails("mailto:admin@streamnotify.app", VAPID_PUBLIC, privateKey);
 }
 function validatePushEndpoint(value: unknown): string {
   if (typeof value !== "string" || value.length > 2048) {
@@ -295,9 +295,9 @@ Deno.serve(async (req: Request) => {
       const rows = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
       if (!rows.length) return json({ error: "Push-подписка не найдена" }, 404);
       const payload = JSON.stringify({
-        title: "StreamHub — тестовое уведомление",
+        title: "StreamNotify — тестовое уведомление",
         body: "Push работает! Уведомления о начале стримов готовы.",
-        url: "https://widbifs.github.io/streamhub/",
+        url: "https://streamnotify.github.io/",
         tag: "streamhub-test-" + Date.now()
       });
       const results = await Promise.all(rows.map(async row => {
