@@ -42,7 +42,7 @@
     "Не удалось загрузить клипы":"Couldn't load clips","По этим фильтрам ничего нет":"No clips match these filters",
     "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
     "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform doesn't provide a compatible embedded player.",
-    "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications",
+    "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications","Начал стрим!":"Went live!","StreamNotify — стримы Twitch и Kick с уведомлениями в Telegram":"StreamNotify — Twitch & Kick stream notifications",
     "Подключить Telegram":"Connect Telegram","Telegram подключён":"Telegram connected","Отключить Telegram":"Disconnect Telegram","Ожидаем Start…":"Waiting for Start…",
     "Уведомления включены":"Notifications enabled",
     "Уведомления выключены":"Notifications disabled","Сначала войди через Kick":"Log in with Kick first",
