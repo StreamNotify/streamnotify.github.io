@@ -361,3 +361,6 @@ html.workspace-hydrating body { overflow: hidden; }
 .streamer-description{min-width:0;margin-top:4px;color:var(--sh-text-muted-ui);font-size:var(--sh-type-10);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 /* Keep neighboring streamer cards at their own height when an inline player expands. */
 .streamer-grid{align-items:start}
+/* Expanded streamer players overlay above their card instead of increasing the grid row height. */
+.streamer-card:has(.streamer-inline-player){flex-wrap:nowrap;z-index:5}
+.streamer-inline-player{position:absolute;left:0;bottom:calc(100% + 11px);order:initial;z-index:6;width:100%;aspect-ratio:16/9}
