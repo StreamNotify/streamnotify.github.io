@@ -1,11 +1,11 @@
-# StreamHub Design System
+# StreamNotify Design System
 
 ## Purpose
-This file is the source of truth for visual decisions in StreamHub. Preserve the approved design. Token cleanup must not redesign pages, rearrange layouts, or change rendered component colors.
+This file is the source of truth for visual decisions in StreamNotify. Preserve the approved design. Token cleanup must not redesign pages, rearrange layouts, or change rendered component colors.
 
 ## Rules
 1. Reuse tokens from `design-system.css`; do not introduce arbitrary font families, font sizes, or UI colors.
-2. Keep the existing light interface and StreamHub green accent.
+2. Keep the existing light interface and StreamNotify green accent.
 3. Twitch purple and Kick green are reserved for their platform identity marks, not general interface accents.
 4. Red, amber, and semantic green are reserved for status feedback, errors, warnings, and success states.
 5. Preserve existing component dimensions, spacing, hierarchy, and responsive behavior.
@@ -14,7 +14,7 @@ This file is the source of truth for visual decisions in StreamHub. Preserve the
 
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
-- **Manrope** (`--sh-font-display`) — StreamHub logo, headings, card names/titles, and large numeric indicators.
+- **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
 
 Use the canonical `--sh-type-*` scale and shared `--sh-weight-*` tokens in `design-system.css`. It is grouped into compact UI (8–11px), supporting text and controls (12–17px), titles and section headings (19–27px), and display typography (31–58px). Prefer semantic role tokens such as `--sh-font-size-base`, `--sh-font-size-control`, `--sh-font-size-card-title`, and `--sh-font-size-page-heading` when they match the component role. Numeric `--sh-font-size-*` aliases remain only for backward compatibility. Use `--sh-weight-regular` (400), `--sh-weight-medium` (500), `--sh-weight-semibold` (600), `--sh-weight-bold` (700), `--sh-weight-strong` (750), and `--sh-weight-extrabold` (800) instead of hardcoded weights. Both font families are loaded as variable fonts over the 400–800 range, which includes the existing 750 weight without requesting an unsupported discrete style. Do not introduce one-off font sizes or hardcoded font weights, or change established component sizes without an explicit redesign decision.
 
@@ -52,7 +52,7 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 | `--sh-text` | `#171c19` | Main text |
 | `--sh-text-muted` | `#737d76` | Secondary text |
 
-### StreamHub green — 4 roles
+### StreamNotify green — 4 roles
 | Token | Value | Use |
 |---|---|---|
 | `--sh-accent` | `#35c96b` | Main brand accent |
