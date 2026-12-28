@@ -658,11 +658,26 @@ function render() {
       actions.append(link);
     }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
-    card.replaceChildren(avatar, info, statusWrap, actions);
-    if (expandedStreamId === id) card.prepend(existingPlayer || createStreamerInlinePlayer(channel));
+    if (expandedStreamId === id) {
+      if (existingPlayer) {
+        for (const child of Array.from(card.children)) {
+          if (child !== existingPlayer) child.remove();
+        }
+        card.append(avatar, info, statusWrap, actions);
+      } else {
+        card.replaceChildren(avatar, info, statusWrap, actions);
+        card.prepend(createStreamerInlinePlayer(channel));
+      }
+    } else {
+      existingPlayer?._resizeObserver?.disconnect();
+      card.replaceChildren(avatar, info, statusWrap, actions);
+    }
     orderedCards.push(card);
   });
-  for (const staleCard of existingCards.values()) staleCard.remove();
+  for (const staleCard of existingCards.values()) {
+    staleCard.querySelector(".streamer-inline-player")?._resizeObserver?.disconnect();
+    staleCard.remove();
+  }
   for (let index = 0; index < orderedCards.length; index += 1) {
     const card = orderedCards[index];
     const current = grid.children[index] || null;
