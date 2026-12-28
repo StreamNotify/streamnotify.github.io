@@ -33,7 +33,7 @@ async function pushAccountAction(action, payload = {}, { signal = channelPolling
   return readSupabaseFunctionJson(response, "Ошибка настроек уведомлений");
 }
 
-async function syncNotificationLanguage(language = window.StreamNotifyI18n?.language || "en") {
+async function syncNotificationLanguage(language = window.StreamNotifyI18n?.language || "ru") {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) return;
   try {
