@@ -7,7 +7,6 @@ try {
 } catch {}
 const activeLocale = () => window.StreamHubI18n?.language === "ru" ? "ru-RU" : "en-US";
 let channels = [];
-let channelOrderIds = null;
 let clipsSelectedChannelIds = new Set();
 let clipsData = [];
 let clipsLoading = false;
@@ -94,7 +93,6 @@ function expireKickSession() {
   kickProfileData = null;
   expandedStreamIds.clear();
   channels = [];
-  channelOrderIds = null;
   clipsSelectedChannelIds.clear();
   clipsData = [];
   cancelClipSearch();
@@ -213,8 +211,7 @@ async function loadRemoteChannels() {
   if (!session?.access_token) {
     expandedStreamIds.clear();
     channels = [];
-    channelOrderIds = null;
-    clipsSelectedChannelIds.clear();
+      clipsSelectedChannelIds.clear();
     clipsData = [];
     channelOfflineTimes.clear();
     remoteReady = false;
@@ -261,13 +258,6 @@ async function loadRemoteChannels() {
     clipsSelectedChannelIds = new Set(
       [...clipsSelectedChannelIds].filter(id => channels.some(channel => String(channel.id) === id))
     );
-    channelOrderIds = Array.isArray(result.order_ids)
-      ? [...new Set(result.order_ids.filter(id => typeof id === "string"))]
-      : null;
-    if (channelOrderIds) {
-      const availableIds = new Set(channels.map(channel => String(channel.id)));
-      channelOrderIds = channelOrderIds.filter(id => availableIds.has(id));
-    }
     // Clip workspace is intentionally not persisted in browser storage.
     remoteReady = true;
   } catch (error) {
@@ -317,7 +307,6 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
-    if (channelOrderIds) channelOrderIds = channelOrderIds.filter(id => id !== String(channel.id));
     expandedStreamIds.delete(String(channel.id));
     clipsSelectedChannelIds.delete(String(channel.id));
     channelStatuses.delete(String(channel.id));
@@ -456,14 +445,7 @@ function render() {
     const bName = channelDetails.get(b.url)?.displayName || b.name;
     return aName.localeCompare(bName, activeLocale(), { sensitivity: "base", numeric: true });
   });
-  const sortedChannels = channelOrderIds
-    ? channels.slice().sort((a, b) => {
-        const aIndex = channelOrderIds.indexOf(String(a.id));
-        const bIndex = channelOrderIds.indexOf(String(b.id));
-        return (aIndex < 0 ? Number.MAX_SAFE_INTEGER : aIndex) -
-          (bIndex < 0 ? Number.MAX_SAFE_INTEGER : bIndex);
-      })
-    : getDefaultSortedChannels();
+  const sortedChannels = getDefaultSortedChannels();
   const visible = sortedChannels.filter(channel =>
     (activePlatform === "all" || channel.platform === activePlatform) &&
     ((channelDetails.get(channel.url)?.displayName || channel.name).toLocaleLowerCase("ru").includes(query) || channel.platform.toLocaleLowerCase("ru").includes(query))
@@ -680,14 +662,6 @@ function render() {
     } else {
       actions.append(link);
     }
-    const dragHandle = loggedIn && !deleteSelectionMode ? document.createElement("span") : null;
-    if (dragHandle) {
-      dragHandle.className = "card-drag-handle";
-      dragHandle.draggable = true;
-      dragHandle.title = "Перетащить карточку";
-      dragHandle.setAttribute("aria-label", "Перетащить карточку");
-      dragHandle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3m16-3-3-3m3 3-3 3"/></svg>';
-    }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
       if (existingPlayer) {
@@ -695,14 +669,13 @@ function render() {
           if (child !== existingPlayer) child.remove();
         }
         card.append(avatar, info, statusWrap, actions);
-        if (dragHandle) card.append(dragHandle);
       } else {
-        card.replaceChildren(avatar, info, statusWrap, actions, ...(dragHandle ? [dragHandle] : []));
+        card.replaceChildren(avatar, info, statusWrap, actions);
         card.prepend(createStreamerInlinePlayer(channel));
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
-      card.replaceChildren(avatar, info, statusWrap, actions, ...(dragHandle ? [dragHandle] : []));
+      card.replaceChildren(avatar, info, statusWrap, actions);
     }
     orderedCards.push(card);
   });
@@ -746,76 +719,3 @@ function render() {
 }
 
 
-function getDefaultChannelOrderIds() {
-  const getDisplayedStatus = channel => {
-    const id = String(channel.id);
-    const currentStatus = channelStatuses.get(id);
-    return currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
-  };
-  return channels.slice().sort((a, b) => {
-    const aOnline = getDisplayedStatus(a) === "online";
-    const bOnline = getDisplayedStatus(b) === "online";
-    if (aOnline !== bOnline) return Number(bOnline) - Number(aOnline);
-    if (aOnline) {
-      const aViewers = Number(channelDetails.get(a.url)?.viewers) || 0;
-      const bViewers = Number(channelDetails.get(b.url)?.viewers) || 0;
-      if (aViewers !== bViewers) return bViewers - aViewers;
-    }
-    const aName = channelDetails.get(a.url)?.displayName || a.name;
-    const bName = channelDetails.get(b.url)?.displayName || b.name;
-    return aName.localeCompare(bName, activeLocale(), { sensitivity: "base", numeric: true });
-  }).map(channel => String(channel.id));
-}
-
-async function saveChannelOrder() {
-  const completeOrder = [
-    ...(channelOrderIds || []),
-    ...channels.map(channel => String(channel.id)).filter(id => !channelOrderIds?.includes(id))
-  ];
-  try {
-    const result = await kickApi("channels_order_save", { channel_ids: completeOrder });
-    if (Array.isArray(result.channel_ids)) channelOrderIds = result.channel_ids;
-  } catch (error) {
-    console.error("Channel order save failed:", error);
-    alert("Не удалось сохранить порядок: " + error.message);
-  }
-}
-
-grid.addEventListener("dragstart", event => {
-  const handle = event.target.closest(".card-drag-handle");
-  const card = handle?.closest(".streamer-card");
-  if (!handle || !card || !handle.draggable) {
-    event.preventDefault();
-    return;
-  }
-  event.dataTransfer.effectAllowed = "move";
-  event.dataTransfer.setData("text/plain", card.dataset.channelId);
-  card.classList.add("dragging");
-});
-grid.addEventListener("dragover", event => {
-  if (!event.target.closest(".streamer-card")) return;
-  event.preventDefault();
-  event.dataTransfer.dropEffect = "move";
-});
-grid.addEventListener("drop", event => {
-  const targetCard = event.target.closest(".streamer-card");
-  const sourceId = event.dataTransfer.getData("text/plain");
-  const targetId = targetCard?.dataset.channelId;
-  if (!targetId || !sourceId || sourceId === targetId) return;
-  event.preventDefault();
-  const nextOrder = channelOrderIds ? [...channelOrderIds] : getDefaultChannelOrderIds();
-  const sourceIndex = nextOrder.indexOf(sourceId);
-  const targetIndex = nextOrder.indexOf(targetId);
-  if (sourceIndex < 0 || targetIndex < 0) return;
-  nextOrder.splice(sourceIndex, 1);
-  const adjustedTargetIndex = nextOrder.indexOf(targetId);
-  const rect = targetCard.getBoundingClientRect();
-  const insertAfter = event.clientY > rect.top + rect.height / 2;
-  nextOrder.splice(adjustedTargetIndex + (insertAfter ? 1 : 0), 0, sourceId);
-  channelOrderIds = nextOrder;
-  render();
-  void saveChannelOrder();
-});
-grid.addEventListener("dragend", event => {
-  event.target.closest(".streamer-card")?.classList.remove("dragging");
-});
