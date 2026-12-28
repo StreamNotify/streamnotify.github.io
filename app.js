@@ -91,6 +91,7 @@ function expireKickSession() {
   localStorage.removeItem("streamhub.clips-workspace.v1");
   localStorage.removeItem("streamhub.active-view.v1");
   kickProfileData = null;
+  expandedStreamId = null;
   channels = [];
   clipsSelectedChannelIds.clear();
   clipsData = [];
@@ -208,6 +209,7 @@ async function loadChannelAvatars() {
 async function loadRemoteChannels() {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
+    expandedStreamId = null;
     channels = [];
     clipsSelectedChannelIds.clear();
     clipsData = [];
@@ -305,6 +307,7 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
+    if (expandedStreamId === String(channel.id)) expandedStreamId = null;
     clipsSelectedChannelIds.delete(String(channel.id));
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
