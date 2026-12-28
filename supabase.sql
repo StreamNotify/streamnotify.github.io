@@ -23,5 +23,5 @@ grant all on public.channels to service_role;
 
 -- Store each linked user's preferred language for Telegram notifications.
 alter table public.streamnotify_telegram_accounts
-  add column if not exists language text not null default 'en'
+  add column if not exists language text not null default 'ru'
   check (language in ('en', 'ru'));
