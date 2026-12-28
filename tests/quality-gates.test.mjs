@@ -141,6 +141,7 @@ test("dynamic Russian messages have translation patterns", () => {
   const requiredPatterns = [
     "[/^Удалить канал «(.+)» из твоего списка\\?$/",
     "[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/",
+    "[/^Не удалось сохранить порядок: (.+)$/",
     "[/^Загрузка завершена: (.+)$/"
   ];
   for (const requiredPattern of requiredPatterns) {
