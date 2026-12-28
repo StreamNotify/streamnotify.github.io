@@ -11,7 +11,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
-  const title = data.title || "StreamHub";
+  const title = data.title || "StreamNotify";
   const options = {
     body: data.body || "Your stream is live",
     icon: "./favicon.ico",
