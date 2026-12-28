@@ -1,6 +1,10 @@
 function setActiveView(view) {
   if (!["list", "clips"].includes(view)) return;
   const clips = view === "clips";
+  if (clips && expandedStreamId !== null) {
+    expandedStreamId = null;
+    render();
+  }
   document.body.classList.toggle("clips-view", clips);
   document.getElementById("directory").classList.toggle("hidden", clips);
   document.getElementById("clipsSection").classList.toggle("hidden", !clips);
