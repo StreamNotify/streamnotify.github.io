@@ -546,10 +546,16 @@ function render() {
     } else if (displayedStatus === "offline") {
       const offlineStartedAt = channelOfflineTimes.get(String(channel.id));
       if (Number.isFinite(offlineStartedAt)) {
-        const endedLabel = new Intl.DateTimeFormat(activeLocale(), {
-          day: "2-digit", month: "2-digit", year: "numeric",
+        const endedDateValue = new Date(offlineStartedAt);
+        const endedDateParts = new Intl.DateTimeFormat(activeLocale(), {
+          day: "2-digit", month: "2-digit", year: "numeric"
+        }).formatToParts(endedDateValue);
+        const endedDatePart = type => endedDateParts.find(part => part.type === type)?.value || "";
+        const endedDateLabel = [endedDatePart("day"), endedDatePart("month"), endedDatePart("year")].join(".");
+        const endedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-        }).format(new Date(offlineStartedAt)).replaceAll("/", ".").replace(", ", activeLocale().startsWith("ru") ? " в " : " at ");
+        }).format(endedDateValue);
+        const endedLabel = endedDateLabel + (activeLocale().startsWith("ru") ? " в " : " at ") + endedTimeLabel;
         status.textContent = "Последний эфир закончился";
         const endedDate = document.createElement("span");
         endedDate.className = "streamer-ended-date";
