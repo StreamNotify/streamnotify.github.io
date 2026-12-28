@@ -22,7 +22,7 @@ async function updateNotificationsLabel() {
     label.textContent = "Включить уведомления";
   }
 }
-const PUSH_FUNCTION_URL = SUPABASE_URL + "/functions/v1/streamhub-push";
+const PUSH_FUNCTION_URL = SUPABASE_URL + "/functions/v1/streamnotify-push";
 async function pushAccountAction(action, payload = {}, { signal = channelPollingController?.signal } = {}) {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) throw new Error("Войди через Kick.");
