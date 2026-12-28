@@ -1,4 +1,4 @@
-/* StreamHub design tokens.
+/* StreamNotify design tokens.
    Source of truth for shared typography and colors.
    Preserve current rendered appearance when changing or consolidating tokens. */
 :root {
@@ -88,7 +88,7 @@
   --sh-text: #171c19;
   --sh-text-muted: #737d76;
 
-  /* StreamHub brand green: four approved roles */
+  /* StreamNotify brand green: four approved roles */
   --sh-accent: #35c96b;
   --sh-accent-hover: #28b85d;
   --sh-accent-strong: #168642;
