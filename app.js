@@ -204,7 +204,6 @@ async function loadRemoteChannels() {
   if (channels.length) {
     remoteReady = true;
     render();
-    document.documentElement.classList.remove("workspace-hydrating");
   }
   const generation = channelPollingGeneration;
   channelPollingController = new AbortController();
@@ -242,9 +241,6 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   render();
-  // Reveal the workspace as soon as the primary channel request has settled.
-  // Auxiliary status, notification, and avatar requests must never block startup.
-  document.documentElement.classList.remove("workspace-hydrating");
 
   if (!remoteReady) {
     await profilePromise;
@@ -262,18 +258,18 @@ async function loadRemoteChannels() {
   await Promise.allSettled(backgroundTasks);
   await profilePromise;
   if (!isCurrentSession()) return;
-  const avatarImages = Array.from(grid.querySelectorAll(".avatar-image"));
-  await Promise.allSettled(avatarImages.map(image =>
-    typeof image.decode === "function"
-      ? image.decode()
-      : new Promise(resolve => {
-          if (image.complete) resolve();
-          else {
-            image.addEventListener("load", resolve, { once: true });
-            image.addEventListener("error", resolve, { once: true });
-          }
-        })
-  ));
+  // Keep the startup screen visible until every image currently used by a
+  // streamer card (avatar and platform mark) has loaded and decoded.
+  const cardImages = Array.from(grid.querySelectorAll("img"));
+  await Promise.allSettled(cardImages.map(image => {
+    const decode = () => typeof image.decode === "function" ? image.decode() : Promise.resolve();
+    if (image.complete) return decode();
+    return new Promise(resolve => {
+      const finish = () => { decode().catch(() => {}).finally(resolve); };
+      image.addEventListener("load", finish, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    });
+  }));
   if (isCurrentSession()) document.documentElement.classList.remove("workspace-hydrating");
 }
 
