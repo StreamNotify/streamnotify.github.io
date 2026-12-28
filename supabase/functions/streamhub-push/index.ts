@@ -16,6 +16,7 @@ const kickId = Deno.env.get("KICK_CLIENT_ID")!;
 const kickSecret = Deno.env.get("KICK_CLIENT_SECRET")!;
 const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
 const cronSecret = Deno.env.get("STREAMHUB_CRON_SECRET")!;
+const telegramToken = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 
 const headers = { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" };
 async function db(path: string, init: RequestInit = {}) {
@@ -66,9 +67,14 @@ function validatePushEndpoint(value: unknown): string {
   return url.toString();
 }
 
+function notificationLanguage(value: unknown): "en" | "ru" {
+  return value === "ru" ? "ru" : "en";
+}
+
 async function sendCategoryPush(row: any, channel: any, previousCategory: string, nextCategory: string) {
+  const language = notificationLanguage(row.subscription?.language);
   const payload = JSON.stringify({
-    title: channel.name + " сменил категорию",
+    title: channel.name + (language === "ru" ? " сменил категорию" : " changed category"),
     body: previousCategory + " → " + nextCategory,
     url: channel.url,
     tag: "streamhub-category-" + channel.id,
@@ -77,15 +83,57 @@ async function sendCategoryPush(row: any, channel: any, previousCategory: string
   await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
 }
 async function sendLivePush(row: any, channel: any) {
+  const language = notificationLanguage(row.subscription?.language);
   const payload = JSON.stringify({
-    title: channel.name + " начал трансляцию",
-    body: "Сейчас в эфире на " + channel.platform,
+    title: channel.name + (language === "ru" ? " начал трансляцию" : " went live"),
+    body: (language === "ru" ? "Сейчас в эфире на " : "Live now on ") + channel.platform,
     url: channel.url,
     tag: "streamhub-live-" + channel.id,
   });
   const endpoint = validatePushEndpoint(row.subscription?.endpoint);
   await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
 }
+
+function escapeTelegramHtml(value: unknown): string {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+async function sendTelegramMessage(chatId: number, text: string) {
+  if (!telegramToken) throw new Error("TELEGRAM_BOT_TOKEN is missing");
+  const response = await fetch("https://api.telegram.org/bot" + telegramToken + "/sendMessage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true })
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.ok) {
+    const error = new Error(result?.description || "Telegram delivery failed");
+    (error as any).statusCode = response.status || result?.error_code;
+    throw error;
+  }
+}
+async function sendLiveTelegram(row: any, channel: any) {
+  const language = notificationLanguage(row.language);
+  const message = language === "ru"
+    ? "<b>" + escapeTelegramHtml(channel.name) + " начал трансляцию!</b>\n" +
+      "Сейчас в эфире на " + escapeTelegramHtml(channel.platform) + ".\n" +
+      '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>'
+    : "<b>" + escapeTelegramHtml(channel.name) + " went live!</b>\n" +
+      "Live now on " + escapeTelegramHtml(channel.platform) + ".\n" +
+      '<a href="' + escapeTelegramHtml(channel.url) + '">Watch stream</a>';
+  await sendTelegramMessage(Number(row.chat_id), message);
+}
+async function sendCategoryTelegram(row: any, channel: any, previousCategory: string, nextCategory: string) {
+  const language = notificationLanguage(row.language);
+  const message = language === "ru"
+    ? "<b>" + escapeTelegramHtml(channel.name) + ": смена категории</b>\n" +
+      escapeTelegramHtml(previousCategory) + " → " + escapeTelegramHtml(nextCategory) + "\n" +
+      '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>'
+    : "<b>" + escapeTelegramHtml(channel.name) + ": category changed</b>\n" +
+      escapeTelegramHtml(previousCategory) + " → " + escapeTelegramHtml(nextCategory) + "\n" +
+      '<a href="' + escapeTelegramHtml(channel.url) + '">Watch stream</a>';
+  await sendTelegramMessage(Number(row.chat_id), message);
+}
+
 async function getKickToken() {
   const r = await fetch("https://id.kick.com/oauth/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -192,6 +240,7 @@ async function poll() {
   configurePush();
   const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category&owner_kick_id=not.is.null");
   const subscriptions = await db("streamhub_push_subscriptions?select=owner_kick_id,endpoint,subscription");
+  const telegramAccounts = telegramToken ? await db("streamnotify_telegram_accounts?select=owner_kick_id,chat_id,language") : [];
   const kickToken = await getKickToken();
   let checked = 0, notified = 0, errors = 0;
   for (const channel of channels) {
@@ -238,6 +287,19 @@ async function poll() {
           if (status === 404 || status === 410) {
             await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint), { method: "DELETE" });
           } else console.error("Push delivery failed", status, e);
+        }
+      }
+      const telegramOwners = telegramAccounts.filter((account: any) => String(account.owner_kick_id) === String(channel.owner_kick_id));
+      for (const account of telegramOwners) {
+        try {
+          if (liveStarted && notifyLive) await sendLiveTelegram(account, channel);
+          if (categoryChanged && notifyCategory) await sendCategoryTelegram(account, channel, previousCategory!, currentCategory!);
+          notified++;
+        } catch (e) {
+          const status = (e as any)?.statusCode;
+          if (status === 403) {
+            await db("streamnotify_telegram_accounts?owner_kick_id=eq." + encodeURIComponent(String(account.owner_kick_id)), { method: "DELETE" });
+          } else console.error("Telegram delivery failed", status, e);
         }
       }
     }
@@ -294,13 +356,19 @@ Deno.serve(async (req: Request) => {
       configurePush();
       const rows = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
       if (!rows.length) return json({ error: "Push-подписка не найдена" }, 404);
-      const payload = JSON.stringify({
-        title: "StreamNotify — тестовое уведомление",
-        body: "Push работает! Уведомления о начале стримов готовы.",
-        url: "https://streamnotify.github.io/",
-        tag: "streamhub-test-" + Date.now()
+      const payloads = rows.map((row: any) => {
+        const language = notificationLanguage(row.subscription?.language);
+        return {
+          row,
+          payload: JSON.stringify({
+            title: language === "ru" ? "StreamNotify — тестовое уведомление" : "StreamNotify — test notification",
+            body: language === "ru" ? "Push работает! Уведомления о начале стримов готовы." : "Push is working! You're ready to receive live stream notifications.",
+            url: "https://streamnotify.github.io/",
+            tag: "streamhub-test-" + Date.now()
+          })
+        };
       });
-      const results = await Promise.all(rows.map(async row => {
+      const results = await Promise.all(payloads.map(async ({ row, payload }: any) => {
         try {
           const endpoint = validatePushEndpoint(row.subscription?.endpoint);
           await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 60 });
@@ -316,6 +384,24 @@ Deno.serve(async (req: Request) => {
       const sent = results.filter(x => x.success).length;
       return sent ? json({ success: true, sent }) : json({ error: "Push-провайдер не принял уведомление", results }, 502);
     }
+    if (body.action === "language_update") {
+      const language = notificationLanguage(body.language);
+      const subscriptions = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
+      for (const row of subscriptions || []) {
+        const subscription = { ...(row.subscription || {}), language };
+        await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint) + "&owner_kick_id=eq." + encodeURIComponent(owner), {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ subscription })
+        });
+      }
+      await db("streamnotify_telegram_accounts?owner_kick_id=eq." + encodeURIComponent(owner), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ language })
+      });
+      return json({ success: true, language, pushSubscriptionsUpdated: (subscriptions || []).length });
+    }
     if (body.action === "subscribe") {
       const sub = body.subscription;
       if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth ||
@@ -328,7 +414,7 @@ Deno.serve(async (req: Request) => {
       catch { return json({ error: "Unsupported push endpoint" }, 400); }
       await db("streamhub_push_subscriptions?on_conflict=endpoint", {
         method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ owner_kick_id: owner, endpoint, subscription: { ...sub, endpoint } }),
+        body: JSON.stringify({ owner_kick_id: owner, endpoint, subscription: { ...sub, endpoint, language: notificationLanguage(body.language) } }),
       });
       return json({ success: true });
     }
