@@ -68,7 +68,7 @@ function validatePushEndpoint(value: unknown): string {
 }
 
 function notificationLanguage(value: unknown): "en" | "ru" {
-  return value === "ru" ? "ru" : "en";
+  return value === "en" ? "en" : "ru";
 }
 
 async function sendCategoryPush(row: any, channel: any, previousCategory: string, nextCategory: string) {
