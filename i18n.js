@@ -18,7 +18,7 @@
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
     "СТРИМЕРОВ":"STREAMERS","В ЭФИРЕ НА TWITCH":"LIVE ON TWITCH","В ЭФИРЕ НА KICK":"LIVE ON KICK","Показать всех стримеров":"Show all streamers","Показать стримеров Twitch в эфире":"Show live Twitch streamers","Показать стримеров Kick в эфире":"Show live Kick streamers","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
-    "ТВОЯ ЛЕНТА":"YOUR FEED","Изменить порядок":"Reorder streamers","Сохранить порядок":"Save order","Перетащи карточки за значок с точками, затем сохрани порядок.":"Drag cards using the dotted handle, then save the order.","Перетащить карточку":"Drag card","Фильтр по платформе":"Filter by platform","Все":"All",
+    "Изменить порядок":"Reorder streamers","Сохранить порядок":"Save order","Перетащи карточки за значок с точками, затем сохрани порядок.":"Drag cards using the dotted handle, then save the order.","Перетащить карточку":"Drag card","Фильтр по платформе":"Filter by platform","Все":"All",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
     "Выберите одного стримера":"Select one streamer","Период":"Period","Загрузить клипы":"Load clips",
     "Поиск по описанию":"Search descriptions","Например, лучший момент…":"e.g. best moment…","Просмотры":"Views",
