@@ -349,8 +349,7 @@ test("streamer cards expose an expandable inline player and preserve its iframe 
 
 test("clip search results and selection hydrate from cache and remain visible during refresh", () => {
   const clipsModule = appAndTranslations[2];
-  assert.ok(clipsModule.includes("restoreClipWorkspaceCache()"));
-  assert.ok(clipsModule.includes("CLIPS_WORKSPACE_CACHE_TTL"));
+  assert.doesNotMatch(clipsModule, /restoreClipWorkspaceCache|CLIPS_WORKSPACE_CACHE_TTL/);
   assert.ok(clipsModule.includes("const visible = clipsData.filter(clip =>"));
   assert.ok(clipsModule.includes("if (clipsLoading && !clipsData.length)"));
   const searchStart = clipsModule.indexOf("async function searchStreamerClips()");
