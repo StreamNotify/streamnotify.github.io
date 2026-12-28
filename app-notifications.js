@@ -257,21 +257,23 @@ async function handleTelegramButton() {
     if (!startPayload || !botUsername) throw new Error("Не удалось получить команду подключения Telegram.");
     const startCommand = "/start " + startPayload;
 
-    // Browser-only flow: open Telegram Web instead of a native-app deep link.
-    if (popup) popup.location.href = "https://web.telegram.org/a/";
-    else window.open("https://web.telegram.org/a/", "_blank");
-
+    // Keep StreamNotify in front while the user copies the command.
     let copied = false;
     try {
       await navigator.clipboard.writeText(startCommand);
       copied = true;
     } catch {}
-    label.textContent = "Отправь команду боту…";
+    label.textContent = "Скопируй команду для бота…";
     window.prompt(
-      "Открой Telegram Web, найди бота @" + botUsername + " и отправь ему эту команду" +
-      (copied ? " (она уже скопирована в буфер обмена)" : "") + ":",
+      "Скопируй команду ниже. Затем откроется Telegram Web: найди @" + botUsername +
+      " и отправь её боту" +
+      (copied ? " (команда уже скопирована — просто вставь её)" : "") + ":",
       startCommand
     );
+
+    // The blank tab was opened directly from the click handler to avoid popup blocking.
+    if (popup) popup.location.href = "https://web.telegram.org/a/";
+    else window.open("https://web.telegram.org/a/", "_blank");
     label.textContent = "Ожидаем подтверждение…";
     const linked = await waitForTelegramLink();
     if (linked) {
