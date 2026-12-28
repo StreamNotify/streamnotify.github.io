@@ -93,7 +93,6 @@ function expireKickSession() {
   localStorage.removeItem("streamhub.active-view.v1");
   kickProfileData = null;
   channels = [];
-  multiStreamIds = [];
   clipsSelectedChannelIds.clear();
   clipsData = [];
   cancelClipSearch();
@@ -211,7 +210,6 @@ async function loadRemoteChannels() {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) {
     channels = [];
-    multiStreamIds = [];
     clipsSelectedChannelIds.clear();
     clipsData = [];
     channelOfflineTimes.clear();
@@ -280,7 +278,6 @@ async function loadRemoteChannels() {
 
   const backgroundTasks = [
     loadNotificationPreferences({ signal, generation }),
-    loadMultiStreamPreferences({ signal, generation }),
     loadChannelStates({ signal, generation }),
     loadChannelAvatars(),
     checkStreamDetails()
@@ -310,8 +307,6 @@ async function deleteChannel(channel) {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
     clipsSelectedChannelIds.delete(String(channel.id));
-    multiStreamIds = multiStreamIds.filter(id => id !== String(channel.id));
-    await saveMultiStream();
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
     render();
@@ -466,7 +461,7 @@ function render() {
     const renderSignature = JSON.stringify([
       channel.name, channel.url, channel.platform, details || null,
       signatureStatus || null, channelOfflineTimes.get(id) || null,
-      channelAvatars.get(channel.url) || null, multiStreamIds.includes(id),
+      channelAvatars.get(channel.url) || null, expandedStreamId === id,
       loggedIn, deleteSelectionMode, selectedDeleteIds.has(id),
       notificationPreferences.get(id) || null, activeLocale()
     ]);
@@ -608,13 +603,20 @@ function render() {
       });
     }
     if (["Twitch", "Kick"].includes(channel.platform)) {
-      const multiAdd = document.createElement("button");
-      multiAdd.className = "icon-button multi-add";
-      multiAdd.type = "button";
-      multiAdd.textContent = multiStreamIds.includes(String(channel.id)) ? "✓" : "+";
-      multiAdd.title = multiStreamIds.includes(String(channel.id)) ? "Убрать из мультистрима" : "Добавить в мультистрим";
-      multiAdd.setAttribute("aria-label", multiAdd.title + ": " + channel.name);
-      multiAdd.addEventListener("click", () => toggleMultiStream(channel));
+      const playerToggle = document.createElement("button");
+      const playerExpanded = expandedStreamId === id;
+      playerToggle.className = "icon-button streamer-player-toggle";
+      playerToggle.type = "button";
+      playerToggle.innerHTML = playerExpanded
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+      playerToggle.title = playerExpanded ? "Свернуть плеер" : "Открыть плеер";
+      playerToggle.setAttribute("aria-label", playerToggle.title + ": " + channel.name);
+      playerToggle.setAttribute("aria-expanded", String(playerExpanded));
+      playerToggle.addEventListener("click", () => {
+        expandedStreamId = playerExpanded ? null : id;
+        render();
+      });
 
       if (localStorage.getItem(KICK_SESSION_KEY)) {
         const notificationMenu = document.createElement("details");
@@ -649,14 +651,16 @@ function render() {
           settings.append(setting);
         });
         notificationMenu.append(trigger, settings);
-        actions.append(link, multiAdd, notificationMenu);
+        actions.append(playerToggle, link, notificationMenu);
       } else {
-        actions.append(link, multiAdd);
+        actions.append(playerToggle, link);
       }
     } else {
       actions.append(link);
     }
+    const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     card.replaceChildren(avatar, info, statusWrap, actions);
+    if (expandedStreamId === id) card.prepend(existingPlayer || createStreamerInlinePlayer(channel));
     orderedCards.push(card);
   });
   for (const staleCard of existingCards.values()) staleCard.remove();
@@ -678,7 +682,6 @@ function render() {
     }).length;
   }
   emptyState.classList.toggle("hidden", visible.length > 0);
-  renderMultiStream();
   document.getElementById("emptyTitle").textContent = channels.length && !visible.length ? "Ничего не найдено" : "Здесь пока пусто";
   document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
