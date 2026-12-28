@@ -482,10 +482,10 @@ function render() {
     const platformLogo = document.createElement("img");
     platformLogo.src = channel.platform === "Kick"
       ? "https://static.kick.com/kick-logo.svg"
-      : "https://upload.wikimedia.org/wikipedia/commons/d/d3/Twitch_Glitch_Logo_Purple.svg";
+      : "https://upload.wikimedia.org/wikipedia/commons/e/ef/Twitch_Unextruded_Wordmark_Logo_Purple.svg";
     platformLogo.alt = "";
-    platformLogo.width = 16;
-    platformLogo.height = 16;
+    platformLogo.width = channel.platform === "Kick" ? 16 : 38;
+    platformLogo.height = channel.platform === "Kick" ? 16 : 12;
     platformLogo.decoding = "async";
     platformLink.append(platformLogo);
     platformLink.href = channel.url;
