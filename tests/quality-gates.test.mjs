@@ -362,7 +362,7 @@ test("clip search shows its loading placeholder and blocks controls during refre
 
 test("streamer cards retain automatic default sorting without manual reorder or saved order", () => {
   assert.match(coreApp, /const sortedChannels = getDefaultSortedChannels\(\)/);
-  assert.match(coreApp, /function getDefaultSortedChannels\(\)/);
+  assert.match(coreApp, /const getDefaultSortedChannels = \(\) =>/);
   assert.doesNotMatch(coreApp, /channelOrderIds|saveChannelOrder|card-drag-handle|channels_order_save|addEventListener\("drag(start|over|end)"|addEventListener\("drop"/);
   assert.doesNotMatch(styles, /card-drag-handle|reorder-enabled|\.streamer-card\.dragging/);
 });
