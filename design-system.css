@@ -219,6 +219,14 @@
 
 }
 
+/*
+ * LOGO CONTRACT — HUB:
+ * The HUB letters must reveal the real background behind the logo (cut-out/transparent effect).
+ * Never give HUB a fixed black, gray, white, or other foreground color.
+ * The effect must work on every logo background and placement; preserve STREAM and the green mark.
+ * Implement the cut-out in the logo component itself; do not simulate it with a fixed color token.
+ */
+
 /* Shared base typography and page colors. Component-specific sizing remains unchanged. */
 body {
   font-family: var(--sh-font-body);
