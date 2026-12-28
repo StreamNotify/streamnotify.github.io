@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import webpush from "npm:web-push@3.6.7";
 
 const cors = {
-  "Access-Control-Allow-Origin": "https://widbifs.github.io",
+  "Access-Control-Allow-Origin": "https://streamnotify.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
