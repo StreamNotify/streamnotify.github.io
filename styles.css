@@ -476,3 +476,7 @@ html.workspace-hydrating body { overflow: hidden; }
     margin-right: 0;
   }
 }
+
+
+/* The Russian hero headline wordplay is kept out of the English translation. */
+html[lang="en"] .hero-joke-prefix { display: none; }
