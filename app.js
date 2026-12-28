@@ -685,9 +685,7 @@ function render() {
       dragHandle.className = "card-drag-handle";
       dragHandle.draggable = true;
       dragHandle.title = "Перетащить карточку";
-      dragHandle.setAttribute("role", "img");
       dragHandle.setAttribute("aria-label", "Перетащить карточку");
-      dragHandle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3m16-3-3-3m3 3-3 3"/></svg>';
     }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
