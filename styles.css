@@ -37,7 +37,7 @@ html.logged-out .app-page-title{display:none!important}
 }
 .streamer-player-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .streamer-player-toggle[aria-expanded="true"]{color:var(--sh-accent-strong);background:var(--sh-accent-soft);border-color:var(--sh-accent-border)}
-.streamer-inline-player{position:relative;order:-1;flex:0 0 100%;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--sh-surface-muted)}
+.streamer-inline-player{position:absolute;left:0;bottom:calc(100% + 11px);width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--sh-surface-muted)}
 .streamer-inline-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .streamer-inline-player .kick-player-frame{width:769px;height:432px;max-width:none;transform-origin:top left}
 .streamer-card:has(.streamer-inline-player){height:auto;flex-wrap:wrap}
@@ -360,8 +360,10 @@ html.workspace-hydrating body { overflow: hidden; }
 
 .streamer-description{min-width:0;margin-top:4px;color:var(--sh-text-muted-ui);font-size:var(--sh-type-10);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 
-/* Keep the card bodies aligned at the bottom of the row while the player extends upward. */
-.streamer-grid{align-items:end;grid-auto-rows:max-content}
-.streamer-grid>.streamer-card{align-self:end}
-.streamer-grid>.streamer-card:not(:has(.streamer-inline-player)){height:100px}
-.streamer-grid>.streamer-card:has(.streamer-inline-player){height:auto;align-self:end}
+/* Reserve the player's space above its card without changing the card itself. */
+.streamer-grid{align-items:end;grid-auto-rows:max-content;container-type:inline-size}
+.streamer-grid>.streamer-card{align-self:end;height:100px}
+.streamer-grid>.streamer-card:has(.streamer-inline-player){height:100px;flex-wrap:nowrap;margin-top:calc((100cqi - 11px) * 0.28125 + 11px)}
+@media(max-width:760px){
+  .streamer-grid>.streamer-card:has(.streamer-inline-player){margin-top:calc(56.25cqi + 11px)}
+}
