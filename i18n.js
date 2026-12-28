@@ -43,6 +43,7 @@
     "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
     "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform doesn't provide a compatible embedded player.",
     "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications",
+    "Подключить Telegram":"Connect Telegram","Telegram подключён":"Telegram connected","Отключить Telegram":"Disconnect Telegram","Подключение…":"Connecting…","Ожидаем Start…":"Waiting for Start…",
     "Уведомления включены":"Notifications enabled",
     "Уведомления выключены":"Notifications disabled","Сначала войди через Kick":"Log in with Kick first",
     "Сначала войди через Kick.":"Log in with Kick first.","Сессия Kick истекла. Войди снова.":"Your Kick session has expired. Please log in again.",
@@ -54,7 +55,7 @@
     "Не удалось определить платформу или логин по этой ссылке.":"Couldn't identify the platform or username from this URL.",
     "Этот канал уже добавлен.":"This channel has already been added.",
     
-    "Ошибка настроек уведомлений":"Notification settings error","Ошибка Push":"Push error",
+    "Ошибка настроек уведомлений":"Notification settings error","Ошибка Push":"Push error","Отключить Telegram от StreamNotify?":"Disconnect Telegram from StreamNotify?","Не удалось отключить Telegram: ":"Couldn’t disconnect Telegram: ","Не удалось подключить Telegram: ":"Couldn’t connect Telegram: ","Telegram успешно подключён! Теперь уведомления о новых эфирах будут приходить в бот.":"Telegram connected! You’ll now receive new stream notifications in the bot.","Не получили подтверждение от Telegram. Открой бота и нажми Start. Ссылка действует 10 минут — при необходимости создай новую.":"Telegram hasn’t confirmed the link yet. Open the bot and press Start. The link is valid for 10 minutes; create a new one if needed.",
     "Не удалось сохранить настройку уведомлений":"Couldn't save notification settings",
     "Войди через Kick, чтобы работать со своим списком.":"Log in with Kick to manage your list.",
     "Не удалось получить видео клипа.":"Couldn't retrieve the clip video.",
