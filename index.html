@@ -131,13 +131,13 @@
         <div><div class="eyebrow">STREAMNOTIFY · TELEGRAM</div><h2 id="telegramDialogTitle">Подключение Telegram</h2></div>
         <button class="icon-button" id="closeTelegramDialog" type="button" aria-label="Закрыть">×</button>
       </div>
-      <p class="form-note" style="font-size:var(--sh-type-13);margin:0 0 12px">Приложение устанавливать не нужно. Открой Telegram Web, найди указанного бота и отправь ему эту команду:</p>
+      <p class="form-note" style="font-size:var(--sh-type-13);margin:0 0 12px">Нажми «Открыть Telegram», чтобы перейти прямо к боту. Если приложение установлено, система предложит открыть его; иначе можно продолжить в браузере. Команда ниже — запасной способ подключения:</p>
       <label class="field-label" for="telegramStartCommand">Команда для бота</label>
       <input class="field" id="telegramStartCommand" type="text" readonly>
       <p class="form-note" id="telegramBotHint" style="margin-bottom:12px"></p>
       <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
         <button class="button button-quiet" id="copyTelegramCommand" type="button">Скопировать команду</button>
-        <button class="button button-primary" id="openTelegramWeb" type="button">Открыть Telegram Web</button>
+        <button class="button button-primary" id="openTelegramApp" type="button">Открыть Telegram</button>
       </div>
       <p class="form-note" style="margin-bottom:0">После отправки команды вернись сюда — подключение подтвердится автоматически.</p>
     </form>
@@ -156,7 +156,7 @@
   <script src="app-stream-players.js?v=20261228-multiple-players1"></script>
   <script src="app-stream-status.js?v=20261227-startup-loader1"></script>
   <script src="app-channel-management.js?v=20261228-manual-order2"></script>
-  <script src="app-notifications.js?v=20261228-telegram-web2"></script>
+  <script src="app-notifications.js?v=20261228-telegram-app1"></script>
   <script src="app-kick-auth.js?v=20261228-telegram1"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
