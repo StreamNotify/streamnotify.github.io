@@ -65,8 +65,15 @@
 
       <div class="view-tabs">
         <section class="stats" aria-label="Статистика">
-          <div class="stat"><span class="stat-value" id="totalCount">0</span><span class="stat-label">СТРИМЕРОВ</span></div>
-          <div class="stat" id="onlineStat"><span class="stat-value" id="onlineCount">—</span><span class="stat-label">СЕЙЧАС В ЭФИРЕ</span></div>
+          <button class="stat stat-filter" id="totalCountButton" type="button" aria-label="Показать всех стримеров" aria-pressed="true">
+            <span class="stat-value" id="totalCount">0</span><span class="stat-label">СТРИМЕРОВ</span>
+          </button>
+          <button class="stat stat-filter" id="twitchLiveButton" type="button" aria-label="Показать стримеров Twitch в эфире" aria-pressed="false">
+            <span class="stat-value" id="twitchLiveCount">0</span><span class="stat-label">TWITCH В ЭФИРЕ</span>
+          </button>
+          <button class="stat stat-filter" id="kickLiveButton" type="button" aria-label="Показать стримеров Kick в эфире" aria-pressed="false">
+            <span class="stat-value" id="kickLiveCount">0</span><span class="stat-label">KICK В ЭФИРЕ</span>
+          </button>
         </section>
       </div>
       <section class="directory" id="directory">
@@ -90,11 +97,6 @@
 
         <div class="toolbar">
           <div class="eyebrow">ТВОЯ ЛЕНТА</div>
-          <div class="filters" id="filters" role="group" aria-label="Фильтр по платформе">
-            <button class="filter active" type="button" data-platform="all" aria-pressed="true">Все</button>
-            <button class="filter" type="button" data-platform="Twitch" aria-pressed="false">Twitch</button>
-            <button class="filter" type="button" data-platform="Kick" aria-pressed="false">Kick</button>
-          </div>
         </div>
 
         <div class="list-meta" id="listMeta" aria-live="polite"></div>
