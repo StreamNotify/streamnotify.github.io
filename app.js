@@ -232,8 +232,6 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
-    );
-    // Clip workspace is intentionally not persisted in browser storage.
     remoteReady = true;
   } catch (error) {
     if (!isCurrentSession() || error.name === "AbortError") return;
