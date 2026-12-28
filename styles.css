@@ -503,7 +503,8 @@ html.workspace-hydrating body { overflow: hidden; }
 html[lang="en"] .hero-joke-prefix { display: none; }
 
 
-/* Language switch: crisp vector flag, reflecting the active site language. */
+
+
+/* Language switch flag image */
 .language-switch{min-width:42px;padding:9px 10px;}
-.language-switch svg{display:block;width:24px;height:16px;flex:none;border-radius:2px;overflow:hidden;}
-.language-switch svg [stroke]{vector-effect:non-scaling-stroke;}
+.language-switch img{display:block;width:24px;height:16px;object-fit:cover;border-radius:2px;flex:none;}
