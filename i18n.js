@@ -158,10 +158,10 @@
       for (const attr of ["placeholder","title","aria-label","aria-description","alt","content"]) if (el.hasAttribute?.(attr)) applyAttribute(el, attr);
     }
     if (root === document) {
-      document.title = language === "en" ? "StreamHub — All Your Streamers in One Place" : "StreamHub — стримеры в одном месте";
+      document.title = language === "en" ? "StreamNotify — All Your Streamers in One Place" : "StreamNotify — стримеры в одном месте";
       document.documentElement.lang = language;
       const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.content = language === "en" ? "StreamHub — all your favorite streamers in one place." : "StreamHub — единый список стримеров с разных платформ.";
+      if (meta) meta.content = language === "en" ? "StreamNotify — all your favorite streamers in one place." : "StreamNotify — единый список стримеров с разных платформ.";
     }
     const button = document.getElementById("languageSwitch");
     if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "RU — Switch to Russian" : "EN — Переключить на английский"); }
@@ -182,7 +182,7 @@
   scan(document);
   observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder","title","aria-label","aria-description","alt","content"] });
   document.getElementById("languageSwitch")?.addEventListener("click", () => setLanguage(language === "en" ? "ru" : "en"));
-  window.StreamHubI18n = { get language() { return language; }, setLanguage, t: translate };
+  window.StreamNotifyI18n = { get language() { return language; }, setLanguage, t: translate };
   const nativeAlert = window.alert.bind(window);
   const nativeConfirm = window.confirm.bind(window);
   window.alert = message => nativeAlert(translate(String(message)));
