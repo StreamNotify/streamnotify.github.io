@@ -691,4 +691,5 @@ function render() {
   syncStreamDurationTimer();
 }
 
-
+// Re-render date labels when the language changes.
+document.addEventListener("streamhub:languagechange", render);
