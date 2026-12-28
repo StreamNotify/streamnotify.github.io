@@ -1,4 +1,4 @@
-const KICK_CLIENT_ID = window.KICK_CLIENT_ID || "";
+let KICK_CLIENT_ID = "";
 const KICK_REDIRECT_URI = "https://streamnotify.github.io/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
@@ -63,8 +63,11 @@ function renderKickProfile() {
   }
 }
 async function startKickLogin() {
+  const configResponse = await supabaseFunctionFetch(KICK_FUNCTION_URL, { action: "get_oauth_config" });
+  const config = await readSupabaseFunctionJson(configResponse, "Не удалось получить настройки Kick OAuth");
+  KICK_CLIENT_ID = typeof config.client_id === "string" ? config.client_id : "";
   if (!KICK_CLIENT_ID) {
-    alert("Не настроен Kick Client ID.");
+    alert("В Supabase не настроен Kick Client ID.");
     return;
   }
   const verifier = randomString(64);
