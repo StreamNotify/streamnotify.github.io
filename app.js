@@ -503,7 +503,7 @@ function render() {
     card.dataset.channelId = id;
     card.dataset.renderSignature = renderSignature;
     card.className = "streamer-card";
-    card.draggable = reorderMode;
+    card.draggable = false;
     card.classList.toggle("reorder-enabled", reorderMode);
     card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
     let avatar = document.createElement("div");
@@ -635,7 +635,7 @@ function render() {
       const reorderHandle = document.createElement("button");
       reorderHandle.className = "icon-button reorder-handle";
       reorderHandle.type = "button";
-      reorderHandle.draggable = false;
+      reorderHandle.draggable = true;
       reorderHandle.title = "Перетащить карточку";
       reorderHandle.setAttribute("aria-label", "Перетащить " + channel.name + " для изменения порядка");
       reorderHandle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -868,5 +868,5 @@ grid.addEventListener("drop", event => {
   render();
 });
 grid.addEventListener("dragend", event => {
-  event.target.closest(".streamer-card")?.classList.remove("dragging");
+  event.target.closest(".reorder-handle")?.closest(".streamer-card")?.classList.remove("dragging");
 });
