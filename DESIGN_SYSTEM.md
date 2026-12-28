@@ -69,6 +69,10 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 | `--sh-accent-strong` | `#168642` | Strong green text and icons |
 | `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
 
+### Kick authorization button
+
+- The **“Войти через Kick”** button (`#kickLoginButton`) uses `--sh-accent-strong` (`#168642`) for its background, including hover. This is a deliberate button-specific use; it does not change the Kick platform identity color tokens or the separate logout button.
+
 ### Primary action buttons
 
 - Primary action buttons, including **“+ Добавить стримера”** and **“Выйти”**, use white text: `color: var(--sh-white)`.
