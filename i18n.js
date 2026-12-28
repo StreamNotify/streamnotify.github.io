@@ -16,7 +16,7 @@
     
     "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
-    "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
+    "СТРИМЕРОВ":"STREAMERS","TWITCH В ЭФИРЕ":"TWITCH LIVE","KICK В ЭФИРЕ":"KICK LIVE","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
     "ТВОЯ ЛЕНТА":"YOUR FEED","Изменить порядок":"Reorder streamers","Сохранить порядок":"Save order","Перетащи карточки за значок с точками, затем сохрани порядок.":"Drag cards using the dotted handle, then save the order.","Перетащить карточку":"Drag card","Фильтр по платформе":"Filter by platform","Все":"All",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
@@ -36,7 +36,7 @@
     "Эфир начался":"Stream started","зрителей":"viewers","Открыть канал":"Open channel","Открыть плеер":"Open player","Свернуть плеер":"Collapse player",
     "Настройки уведомлений":"Notification settings","Уведомления":"Notifications","Начало трансляции":"Stream goes live",
     "Смена категории":"Category change","Ничего не найдено":"No results found",
-    "Попробуй изменить запрос или выбрать другую платформу.":"Try changing your search or choosing another platform.",
+    "Попробуй изменить запрос или сбросить фильтр.":"Try changing your search or reset the filter.",
     "Попробуй изменить поиск или минимальное количество просмотров.":"Try changing your search or minimum view count.",
     "Выбери одного стримера и нажми «Загрузить клипы».":"Select one streamer and click “Load clips”.",
     "Не удалось загрузить клипы":"Couldn't load clips","По этим фильтрам ничего нет":"No clips match these filters",
