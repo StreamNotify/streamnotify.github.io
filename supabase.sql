@@ -19,3 +19,9 @@ alter table public.channels enable row level security;
 
 revoke all on public.channels from anon, authenticated;
 grant all on public.channels to service_role;
+
+
+-- Store each linked user's preferred language for Telegram notifications.
+alter table public.streamnotify_telegram_accounts
+  add column if not exists language text not null default 'en'
+  check (language in ('en', 'ru'));
