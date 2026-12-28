@@ -421,7 +421,7 @@ function render() {
     const currentStatus = channelStatuses.get(id);
     const signatureStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
     const renderSignature = JSON.stringify([
-      channel.name, channel.url, channel.platform, details || null,
+      activeLocale(), channel.name, channel.url, channel.platform, details || null,
       signatureStatus || null, channelOfflineTimes.get(id) || null,
       channelAvatars.get(channel.url) || null, expandedStreamIds.has(id),
       loggedIn, deleteSelectionMode, selectedDeleteIds.has(id),
