@@ -21,6 +21,14 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - All three current logo instances (header, loading screen, and footer) must use the same visual treatment. Use unique SVG mask IDs for each inline SVG instance to avoid ID collisions.
 - Any logo markup or CSS change must preserve this cut-out behavior. Never replace `notify` with ordinary colored text or a simulated fixed-color fill.
 
+## Kick authentication button logo
+
+- The **“Войти через Kick”** authentication button must use the original, official full Kick wordmark asset from Kick's official static asset host: `https://static.kick.com/kick-logo.svg`.
+- Do not redraw, approximate, trace, or replace the official wordmark with a hand-written SVG path or a text substitute. Do not use the standalone Kick “K” mark where the full wordmark is required.
+- Render the official wordmark in **white** (`currentColor` inherited from the button's white foreground). The logo must remain fully visible, preserve its aspect ratio, and not be clipped or distorted.
+- Keep the existing StreamNotify green button background and established button dimensions, spacing, and typography. Do not introduce a separate Kick-colored background for this authentication button.
+- If the official asset URL or format changes, verify the replacement against Kick's official brand resources before updating the implementation and this rule.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
