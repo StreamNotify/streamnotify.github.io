@@ -7,18 +7,6 @@ try {
 } catch {}
 const activeLocale = () => window.StreamHubI18n?.language === "ru" ? "ru-RU" : "en-US";
 let channels = [];
-let clipsSelectedChannelIds = new Set();
-let clipsData = [];
-let clipsLoading = false;
-let clipsErrorMessage = "";
-let clipsErrorCount = 0;
-let clipsProgressMessage = "";
-let clipsDisplayLimit = 20;
-let clipsMinViewsValue = null;
-let clipsMaxViewsValue = null;
-let clipsHasLoaded = false;
-let clipsRequestId = 0;
-let clipsRequestPlatform = null;
 const notificationPreferences = new Map();
 let activePlatform = "all";
 let deleteSelectionMode = false;
@@ -88,16 +76,9 @@ function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
   localStorage.removeItem("streamhub.kick.profile.v1");
   localStorage.removeItem("streamhub.notification-preferences.v1");
-  localStorage.removeItem("streamhub.clips-workspace.v1");
-  localStorage.removeItem("streamhub.active-view.v1");
   kickProfileData = null;
   expandedStreamIds.clear();
   channels = [];
-  clipsSelectedChannelIds.clear();
-  clipsData = [];
-  cancelClipSearch();
-  clipsErrorMessage = "";
-  clipsHasLoaded = false;
   channelOfflineTimes.clear();
   channelStatuses.clear();
   lastConfirmedStatuses.clear();
@@ -111,7 +92,6 @@ function expireKickSession() {
   document.documentElement.classList.remove("workspace-hydrating");
   renderKickProfile();
   render();
-  renderClipsPanel();
 }
 
 
@@ -211,8 +191,6 @@ async function loadRemoteChannels() {
   if (!session?.access_token) {
     expandedStreamIds.clear();
     channels = [];
-      clipsSelectedChannelIds.clear();
-    clipsData = [];
     channelOfflineTimes.clear();
     remoteReady = false;
     stopChannelPolling();
@@ -227,7 +205,6 @@ async function loadRemoteChannels() {
     remoteReady = true;
     render();
     document.documentElement.classList.remove("workspace-hydrating");
-    renderClipsPanel();
   }
   const generation = channelPollingGeneration;
   channelPollingController = new AbortController();
@@ -255,8 +232,6 @@ async function loadRemoteChannels() {
           channel.name.toLowerCase() === new URL(channel.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase()
         )
       : [];
-    clipsSelectedChannelIds = new Set(
-      [...clipsSelectedChannelIds].filter(id => channels.some(channel => String(channel.id) === id))
     );
     // Clip workspace is intentionally not persisted in browser storage.
     remoteReady = true;
@@ -269,7 +244,6 @@ async function loadRemoteChannels() {
 
   if (!isCurrentSession()) return;
   render();
-  renderClipsPanel();
 
   if (!remoteReady) {
     await profilePromise;
@@ -308,11 +282,9 @@ async function deleteChannel(channel) {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
     expandedStreamIds.delete(String(channel.id));
-    clipsSelectedChannelIds.delete(String(channel.id));
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
     render();
-    renderClipsPanel();
   } catch (error) {
     console.error("Channel delete failed:", error);
     alert("Не удалось удалить канал: " + error.message);
@@ -516,7 +488,7 @@ function render() {
     nameLabel.textContent = details?.displayName || channel.name;
     name.append(nameLabel);
     const platformLink = document.createElement("a");
-    platformLink.className = "clips-channel-platform " + (channel.platform === "Kick" ? "kick" : "twitch") + " streamer-name-platform";
+    platformLink.className = "streamer-name-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
     platformLink.textContent = channel.platform;
     platformLink.href = channel.url;
     platformLink.target = "_blank";
