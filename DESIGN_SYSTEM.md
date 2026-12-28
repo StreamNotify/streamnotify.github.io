@@ -12,6 +12,13 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 6. When consolidating legacy values, retain exact rendered colors. Do not remove a compatibility or technical token while existing styles reference it.
 7. Add genuinely new shared tokens here and in `design-system.css` before using them.
 
+## Logo — mandatory HUB treatment
+
+- The `HUB` letters in the StreamNotify logo must visually reveal the actual background directly behind the logo (a transparent/cut-out effect).
+- `HUB` must never be rendered as black, gray, white, or any other fixed foreground color. Do not assign it a fixed color or a fixed brand/background color as a substitute for transparency.
+- The effect must adapt to whatever background the logo is placed on, including header, loading screen, footer, and mobile layouts. Preserve the existing approved `STREAM` and green mark styling.
+- Any logo implementation or CSS change must preserve this cut-out behavior; do not replace it with ordinary colored text.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
