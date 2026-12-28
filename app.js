@@ -535,10 +535,16 @@ function render() {
       const duration = document.createElement("span");
       duration.className = "streamer-duration";
       duration.dataset.startedAt = String(startedAtMs);
-      const startedLabel = new Intl.DateTimeFormat(activeLocale(), {
-        day: "2-digit", month: "2-digit", year: "numeric",
+      const startedDateValue = new Date(startedAtMs);
+      const startedDateParts = new Intl.DateTimeFormat(activeLocale(), {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      }).formatToParts(startedDateValue);
+      const startedDatePart = type => startedDateParts.find(part => part.type === type)?.value || "";
+      const startedDateLabel = [startedDatePart("day"), startedDatePart("month"), startedDatePart("year")].join(".");
+      const startedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-      }).format(new Date(startedAtMs)).replace(", ", window.StreamNotifyI18n?.language === "en" ? " at " : " в ");
+      }).format(startedDateValue);
+      const startedLabel = startedDateLabel + (window.StreamNotifyI18n?.language === "en" ? " at " : " в ") + startedTimeLabel;
       const tooltip = "Эфир начался " + startedLabel;
       status.title = tooltip;
       duration.title = tooltip;
