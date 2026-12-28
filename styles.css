@@ -370,3 +370,24 @@ html.workspace-hydrating body { overflow: hidden; }
 /* Дата и время последнего завершённого эфира располагаются под статусом. */
 .streamer-ended-date{font-size:var(--sh-type-10);line-height:1.2;color:var(--sh-text-muted-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .streamer-status-wrap:has(.streamer-ended-date){align-items:center}
+
+
+/* Statistics are interactive live filters; retain the compact counter layout. */
+.view-tabs .stat-filter {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.view-tabs .stat-filter[aria-pressed="true"] .stat-value,
+.view-tabs .stat-filter[aria-pressed="true"] .stat-label {
+  color: var(--sh-accent-strong);
+}
+.view-tabs .stat-filter:focus-visible {
+  outline: 2px solid var(--sh-accent-strong);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
