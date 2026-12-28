@@ -155,6 +155,7 @@ let telegramConnected = false;
 let telegramBusy = false;
 let telegramStatusCheckedAt = 0;
 let telegramStatusPromise = null;
+let telegramStartUrl = null;
 
 async function telegramAccountAction(action) {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
@@ -260,7 +261,8 @@ async function handleTelegramButton() {
     const botHint = document.getElementById("telegramBotHint");
     const dialog = document.getElementById("telegramDialog");
     commandInput.value = startCommand;
-    botHint.textContent = "Бот: @" + botUsername + " · Сначала скопируй команду, затем открой Telegram Web.";
+    telegramStartUrl = startUrl.toString();
+    botHint.textContent = "Бот: @" + botUsername + " · Нажми «Открыть Telegram» — ссылка предложит открыть приложение. Если оно не установлено, откроется веб-версия.";
     dialog.showModal();
     label.textContent = "Ожидаем подтверждение…";
     const linked = await waitForTelegramLink();
@@ -299,6 +301,7 @@ document.getElementById("copyTelegramCommand").addEventListener("click", async (
     document.getElementById("copyTelegramCommand").textContent = "Скопируй Ctrl+C";
   }
 });
-document.getElementById("openTelegramWeb").addEventListener("click", () => {
-  window.open("https://web.telegram.org/a/", "_blank", "noopener");
+document.getElementById("openTelegramApp").addEventListener("click", () => {
+  if (!telegramStartUrl) return;
+  window.open(telegramStartUrl, "_blank", "noopener");
 });
