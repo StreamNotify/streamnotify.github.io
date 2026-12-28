@@ -120,7 +120,7 @@ try {
   assert.equal(await workspace.locator(".streamer-player-toggle").nth(1).getAttribute("aria-expanded"), "true");
 
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
-  await workspace.locator(".streamer-card").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
+  await workspace.locator(".card-drag-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
   await workspace.waitForFunction(() => document.querySelector(".streamer-card")?.dataset.channelId === "browser-test-channel");
   assert.deepEqual(savedChannelOrder, ["browser-test-channel", "browser-test-channel-2"]);
   await workspace.reload({ waitUntil: "domcontentloaded" });
