@@ -26,7 +26,7 @@
     "Показать ещё 20 клипов":"Show 20 more clips","Клипы не найдены":"No clips found",
     "Измени фильтры или выбери другого стримера.":"Change the filters or choose another streamer.",
     "Единая лента стримеров":"One feed for all your streamers","НОВЫЙ КАНАЛ":"NEW CHANNEL",
-    "Ссылка на канал":"Channel URL","Отмена":"Cancel","Сохранить канал":"Save channel","Закрыть":"Close",
+    "Добавить канал":"Add channel","Ссылка на канал":"Channel URL","Отмена":"Cancel","Сохранить канал":"Save channel","Закрыть":"Close",
     "Push не поддерживается":"Push is not supported",
     "Здесь пока пусто":"Nothing here yet","Клипы пока не загружены":"Clips haven't been loaded yet",
     
