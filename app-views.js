@@ -1,8 +1,8 @@
 function setActiveView(view) {
   if (!["list", "clips"].includes(view)) return;
   const clips = view === "clips";
-  if (clips && expandedStreamId !== null) {
-    expandedStreamId = null;
+  if (clips && expandedStreamIds.size) {
+    expandedStreamIds.clear();
     render();
   }
   document.body.classList.toggle("clips-view", clips);
