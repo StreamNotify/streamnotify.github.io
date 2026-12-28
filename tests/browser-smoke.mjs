@@ -122,7 +122,7 @@ try {
   await workspace.locator("#reorderToggle").click();
   assert.equal(await workspace.locator(".reorder-handle").count(), 2);
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel");
-  await workspace.locator(".reorder-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0));
+  await workspace.locator(".reorder-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
   await workspace.locator("#reorderSave").click();
   await workspace.waitForFunction(() => document.querySelector("#reorderToggle")?.classList.contains("hidden"));
   assert.deepEqual(savedChannelOrder, ["browser-test-channel", "browser-test-channel-2"]);
