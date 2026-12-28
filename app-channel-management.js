@@ -24,6 +24,7 @@ async function deleteSelectedChannels() {
   });
   if (deletedIds.size) {
     channels = channels.filter(channel => !deletedIds.has(String(channel.id)));
+    if (expandedStreamId && deletedIds.has(expandedStreamId)) expandedStreamId = null;
     deletedIds.forEach(id => {
       channelStatuses.delete(id);
       channelOfflineTimes.delete(id);
