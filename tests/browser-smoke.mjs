@@ -91,7 +91,7 @@ try {
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
-        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }] }
+        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] }
         : {};
     await route.fulfill({
       status: 200,
@@ -105,12 +105,17 @@ try {
   await workspace.locator("#addButton").waitFor({ state: "visible" });
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
   await workspace.locator(".streamer-card").waitFor({ state: "visible" });
-  await workspace.locator(".streamer-player-toggle").click();
-  await workspace.locator(".streamer-inline-player iframe").waitFor({ state: "attached" });
-  assert.match(await workspace.locator(".streamer-inline-player iframe").getAttribute("src"), /player\.twitch\.tv/);
-  assert.equal(await workspace.locator(".streamer-player-toggle").getAttribute("aria-expanded"), "true");
-  await workspace.locator(".streamer-player-toggle").click();
-  assert.equal(await workspace.locator(".streamer-inline-player").count(), 0);
+  await workspace.locator(".streamer-player-toggle").nth(0).click();
+  await workspace.locator(".streamer-inline-player iframe").nth(0).waitFor({ state: "attached" });
+  assert.match(await workspace.locator(".streamer-inline-player iframe").nth(0).getAttribute("src"), /channel=testchannel/);
+  await workspace.locator(".streamer-player-toggle").nth(1).click();
+  assert.equal(await workspace.locator(".streamer-inline-player").count(), 2);
+  assert.equal(await workspace.locator(".streamer-player-toggle").nth(0).getAttribute("aria-expanded"), "true");
+  assert.equal(await workspace.locator(".streamer-player-toggle").nth(1).getAttribute("aria-expanded"), "true");
+  await workspace.locator(".streamer-player-toggle").nth(0).click();
+  assert.equal(await workspace.locator(".streamer-inline-player").count(), 1);
+  assert.equal(await workspace.locator(".streamer-player-toggle").nth(0).getAttribute("aria-expanded"), "false");
+  assert.equal(await workspace.locator(".streamer-player-toggle").nth(1).getAttribute("aria-expanded"), "true");
 
   await workspace.locator('[data-view="clips"]').click();
   assert.equal(await workspace.locator("#clipsSection").isVisible(), true);
