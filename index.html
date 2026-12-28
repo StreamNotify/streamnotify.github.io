@@ -124,6 +124,25 @@
     <footer><span class="footer-brand"><span class="footer-word">stream</span><span class="footer-hub">notify</span></span><span>Единая лента стримеров</span></footer>
   </div>
 
+
+  <dialog id="telegramDialog" class="modal" aria-labelledby="telegramDialogTitle">
+    <form method="dialog" id="telegramDialogForm">
+      <div class="modal-head">
+        <div><div class="eyebrow">STREAMNOTIFY · TELEGRAM</div><h2 id="telegramDialogTitle">Подключение Telegram</h2></div>
+        <button class="icon-button" id="closeTelegramDialog" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p class="form-note" style="font-size:var(--sh-type-13);margin:0 0 12px">Приложение устанавливать не нужно. Открой Telegram Web, найди указанного бота и отправь ему эту команду:</p>
+      <label class="field-label" for="telegramStartCommand">Команда для бота</label>
+      <input class="field" id="telegramStartCommand" type="text" readonly>
+      <p class="form-note" id="telegramBotHint" style="margin-bottom:12px"></p>
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+        <button class="button button-quiet" id="copyTelegramCommand" type="button">Скопировать команду</button>
+        <button class="button button-primary" id="openTelegramWeb" type="button">Открыть Telegram Web</button>
+      </div>
+      <p class="form-note" style="margin-bottom:0">После отправки команды вернись сюда — подключение подтвердится автоматически.</p>
+    </form>
+  </dialog>
+
   <dialog id="addDialog" class="modal" aria-labelledby="addDialogTitle">
     <form id="addForm" method="dialog">
       <div class="modal-head"><div><div class="eyebrow">НОВЫЙ КАНАЛ</div><h2 id="addDialogTitle">Добавить стримера</h2></div><button class="icon-button" id="closeDialog" type="button" aria-label="Закрыть">×</button></div>
