@@ -479,7 +479,15 @@ function render() {
     name.append(nameLabel);
     const platformLink = document.createElement("a");
     platformLink.className = "streamer-name-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
-    platformLink.textContent = channel.platform;
+    const platformLogo = document.createElement("img");
+    platformLogo.src = channel.platform === "Kick"
+      ? "https://static.kick.com/kick-logo.svg"
+      : "https://upload.wikimedia.org/wikipedia/commons/d/d3/Twitch_Glitch_Logo_Purple.svg";
+    platformLogo.alt = "";
+    platformLogo.width = 16;
+    platformLogo.height = 16;
+    platformLogo.decoding = "async";
+    platformLink.append(platformLogo);
     platformLink.href = channel.url;
     platformLink.target = "_blank";
     platformLink.rel = "noopener noreferrer";
