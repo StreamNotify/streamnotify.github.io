@@ -405,10 +405,14 @@ html.workspace-hydrating body { overflow: hidden; }
   margin: 0;
   gap: 30px;
 }
-.view-tabs .stat-filter,
-.view-tabs .stat-filter[aria-pressed="true"] .stat-value,
-.view-tabs .stat-filter[aria-pressed="true"] .stat-label {
+.view-tabs .stat-filter {
   color: var(--sh-text);
+}
+.view-tabs .stat-filter .stat-value {
+  color: var(--sh-text);
+}
+.view-tabs .stat-filter .stat-label {
+  color: var(--sh-text-label);
 }
 @media (max-width: 760px) {
   .view-tabs .stats {
