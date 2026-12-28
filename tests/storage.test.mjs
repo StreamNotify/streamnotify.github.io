@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const appFiles = await Promise.all([
   readFile(new URL("../app.js", import.meta.url), "utf8"),
-  readFile(new URL("../app-multistream.js", import.meta.url), "utf8"),
+  readFile(new URL("../app-stream-players.js", import.meta.url), "utf8"),
   readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
   readFile(new URL("../app-views.js", import.meta.url), "utf8"),
   readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
@@ -25,12 +25,11 @@ test("Kick login persists across browser tabs and restarts", () => {
   assert.doesNotMatch(app, /migrateLegacy|LEGACY_MULTI_STREAM_KEY/);
 });
 
-test("multistream settings are loaded and saved only through Supabase", () => {
-  assert.match(app, /kickApi\("multi_stream_get"(?:,|\))/);
-  assert.match(app, /kickApi\("multi_stream_save"/);
-  assert.doesNotMatch(app, /MULTI_STREAM_KEY|streamhub\.multistream\.v1/);
-  assert.match(edge, /action === "multi_stream_get"/);
-  assert.match(edge, /action === "multi_stream_save"/);
+test("inline streamer player URLs are generated for supported platforms", () => {
+  assert.match(app, /expandedStreamId/);
+  assert.match(appFiles[1], /player\.twitch\.tv/);
+  assert.match(appFiles[1], /player\.kick\.com/);
+  assert.doesNotMatch(app, /multiStreamIds|renderMultiStream|multi_stream_get|multi_stream_save/);
 });
 
 test("server validates channel ownership", () => {
