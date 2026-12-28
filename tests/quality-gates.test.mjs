@@ -358,3 +358,17 @@ test("clip search shows its loading placeholder and blocks controls during refre
   assert.ok(clipsModule.includes("clipsLoading = false;"));
 });
 
+
+
+test("manual streamer order is account-backed and preserves the existing default sorting", () => {
+  assert.match(coreApp, /function getDefaultChannelOrderIds\(\)/);
+  assert.match(coreApp, /channelOrderIds \? channels\.slice\(\)\.sort/);
+  assert.match(coreApp, /function beginChannelReorder\(\)/);
+  assert.match(coreApp, /function saveChannelOrder\(\)/);
+  assert.match(coreApp, /kickApi\("channels_order_save", \{ channel_ids: completeOrder \}\)/);
+  assert.match(edgeFunction, /streamhub_channel_order_preferences/);
+  assert.match(edgeFunction, /action === "channels_order_save"/);
+  assert.match(index, /id="reorderToggle"/);
+  assert.match(index, /id="reorderSave"/);
+  assert.match(index, /id="reorderCancel"/);
+});
