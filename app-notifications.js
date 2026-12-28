@@ -251,9 +251,28 @@ async function handleTelegramButton() {
   label.textContent = "Подключение…";
   try {
     const result = await telegramAccountAction("link_start");
-    if (popup) popup.location.href = result.telegram_url;
-    else window.location.href = result.telegram_url;
-    label.textContent = "Ожидаем Start…";
+    const startUrl = new URL(result.telegram_url);
+    const startPayload = startUrl.searchParams.get("start");
+    const botUsername = result.bot_username || startUrl.pathname.split("/").filter(Boolean).pop();
+    if (!startPayload || !botUsername) throw new Error("Не удалось получить команду подключения Telegram.");
+    const startCommand = "/start " + startPayload;
+
+    // Browser-only flow: open Telegram Web instead of a native-app deep link.
+    if (popup) popup.location.href = "https://web.telegram.org/a/";
+    else window.open("https://web.telegram.org/a/", "_blank");
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(startCommand);
+      copied = true;
+    } catch {}
+    label.textContent = "Отправь команду боту…";
+    window.prompt(
+      "Открой Telegram Web, найди бота @" + botUsername + " и отправь ему эту команду" +
+      (copied ? " (она уже скопирована в буфер обмена)" : "") + ":",
+      startCommand
+    );
+    label.textContent = "Ожидаем подтверждение…";
     const linked = await waitForTelegramLink();
     if (linked) {
       alert("Telegram успешно подключён! Теперь уведомления о новых эфирах будут приходить в бот.");
