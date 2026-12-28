@@ -119,12 +119,9 @@ try {
   assert.equal(await workspace.locator(".streamer-player-toggle").nth(0).getAttribute("aria-expanded"), "false");
   assert.equal(await workspace.locator(".streamer-player-toggle").nth(1).getAttribute("aria-expanded"), "true");
 
-  await workspace.locator("#reorderToggle").click();
-  assert.equal(await workspace.locator(".reorder-handle").count(), 2);
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
-  await workspace.locator(".reorder-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
-  await workspace.locator("#reorderSave").click();
-  await workspace.waitForFunction(() => document.querySelector("#reorderSave")?.classList.contains("hidden"));
+  await workspace.locator(".streamer-card").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
+  await workspace.waitForFunction(() => document.querySelector(".streamer-card")?.dataset.channelId === "browser-test-channel");
   assert.deepEqual(savedChannelOrder, ["browser-test-channel", "browser-test-channel-2"]);
   await workspace.reload({ waitUntil: "domcontentloaded" });
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
