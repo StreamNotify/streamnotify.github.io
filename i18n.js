@@ -14,8 +14,8 @@
     
     "Канал":"Channel",
     
-    "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
-    "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
+    "TWITCH · KICK · TELEGRAM":"TWITCH · KICK · TELEGRAM","Ни одного":"Never miss","пропущенного эфира.":"a stream you care about.",
+    "Отслеживай любимых стримеров на Twitch и Kick. Получай уведомления о начале трансляций и узнавай о новых эфирах прямо в Telegram.":"Follow your favorite streamers on Twitch and Kick. Get notified when they go live, including right in Telegram.",
     "СТРИМЕРОВ":"STREAMERS","В ЭФИРЕ НА TWITCH":"LIVE ON TWITCH","В ЭФИРЕ НА KICK":"LIVE ON KICK","Показать всех стримеров":"Show all streamers","Показать стримеров Twitch в эфире":"Show live Twitch streamers","Показать стримеров Kick в эфире":"Show live Kick streamers","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
     "Изменить порядок":"Reorder streamers","Сохранить порядок":"Save order","Перетащи карточки за значок с точками, затем сохрани порядок.":"Drag cards using the dotted handle, then save the order.","Перетащить карточку":"Drag card","Фильтр по платформе":"Filter by platform","Все":"All",
@@ -158,10 +158,10 @@
       for (const attr of ["placeholder","title","aria-label","aria-description","alt","content"]) if (el.hasAttribute?.(attr)) applyAttribute(el, attr);
     }
     if (root === document) {
-      document.title = language === "en" ? "StreamNotify — All Your Streamers in One Place" : "StreamNotify — стримеры в одном месте";
+      document.title = language === "en" ? "StreamNotify — Twitch & Kick stream notifications" : "StreamNotify — стримы Twitch и Kick с уведомлениями в Telegram";
       document.documentElement.lang = language;
       const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.content = language === "en" ? "StreamNotify — all your favorite streamers in one place." : "StreamNotify — единый список стримеров с разных платформ.";
+      if (meta) meta.content = language === "en" ? "Follow streamers on Twitch and Kick. Get live notifications on the web and in Telegram with StreamNotify." : "Отслеживай стримеров на Twitch и Kick. Получай уведомления о начале эфиров на сайте и в Telegram с StreamNotify.";
     }
     const button = document.getElementById("languageSwitch");
     if (button) { button.textContent = language === "en" ? "RU" : "EN"; button.setAttribute("aria-label", language === "en" ? "RU — Switch to Russian" : "EN — Переключить на английский"); }
