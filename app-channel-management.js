@@ -56,15 +56,16 @@ document.getElementById("emptyAddButton").addEventListener("click", openDialog);
 document.getElementById("closeDialog").addEventListener("click", closeDialog);
 document.getElementById("cancelDialog").addEventListener("click", closeDialog);
 searchInput.addEventListener("input", render);
-document.getElementById("filters").addEventListener("click", event => {
-  const button = event.target.closest("[data-platform]");
-  if (!button) return;
-  activePlatform = button.dataset.platform;
-  document.querySelectorAll(".filter").forEach(item => {
-    const active = item === button;
-    item.classList.toggle("active", active);
-    item.setAttribute("aria-pressed", String(active));
-  });
+document.getElementById("totalCountButton").addEventListener("click", () => {
+  activePlatform = "all";
+  render();
+});
+document.getElementById("twitchLiveButton").addEventListener("click", () => {
+  activePlatform = "Twitch";
+  render();
+});
+document.getElementById("kickLiveButton").addEventListener("click", () => {
+  activePlatform = "Kick";
   render();
 });
 function detectChannel(value) {
