@@ -12,12 +12,14 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 6. When consolidating legacy values, retain exact rendered colors. Do not remove a compatibility or technical token while existing styles reference it.
 7. Add genuinely new shared tokens here and in `design-system.css` before using them.
 
-## Logo — mandatory HUB treatment
+## Logo — mandatory `notify` cut-out treatment
 
-- The `HUB` letters in the StreamNotify logo must visually reveal the actual background directly behind the logo (a transparent/cut-out effect).
-- `HUB` must never be rendered as black, gray, white, or any other fixed foreground color. Do not assign it a fixed color or a fixed brand/background color as a substitute for transparency.
-- The effect must adapt to whatever background the logo is placed on, including header, loading screen, footer, and mobile layouts. Preserve the existing approved `STREAM` and green mark styling.
-- Any logo implementation or CSS change must preserve this cut-out behavior; do not replace it with ordinary colored text.
+- The `notify` lettering in the StreamNotify logo must reveal the actual background directly behind the logo (a transparent/cut-out effect).
+- `notify` must never be rendered as black, gray, white, or any other fixed foreground color. Do not assign it a fixed color or a fixed brand/background color as a substitute for transparency.
+- The cut-out must adapt to the actual background wherever the logo appears: header, loading screen, footer, and responsive/mobile layouts.
+- Preserve the approved `stream` lettering and green brand mark styling; do not alter their colors or appearance as part of the cut-out treatment.
+- All three current logo instances (header, loading screen, and footer) must use the same visual treatment. Use unique SVG mask IDs for each inline SVG instance to avoid ID collisions.
+- Any logo markup or CSS change must preserve this cut-out behavior. Never replace `notify` with ordinary colored text or a simulated fixed-color fill.
 
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
