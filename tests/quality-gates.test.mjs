@@ -175,9 +175,9 @@ test("clip channel controls and results preserve unchanged DOM during status ref
 });
 
 test("stream date labels rerender when the selected language changes", () => {
-  const signature = coreApp.match(/const renderSignature = JSON.stringify\\(\\[([\\s\\S]*?)\\]\\);/)?.[1] || "";
-  assert.match(signature, /activeLocale\\(\\)/);
-  assert.match(coreApp, /document\\.addEventListener\\("streamhub:languagechange", render\\)/);
+  const signature = coreApp.match(/const renderSignature = JSON.stringify\(\[([\s\S]*?)\]\);/)?.[1] || "";
+  assert.match(signature, /activeLocale\(\)/);
+  assert.match(coreApp, /document\.addEventListener\("streamhub:languagechange", render\)/);
 });
 
 test("stream duration polling exists only while duration elements are rendered", () => {
