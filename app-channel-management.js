@@ -24,13 +24,11 @@ async function deleteSelectedChannels() {
   });
   if (deletedIds.size) {
     channels = channels.filter(channel => !deletedIds.has(String(channel.id)));
-    multiStreamIds = multiStreamIds.filter(id => !deletedIds.has(id));
     deletedIds.forEach(id => {
       channelStatuses.delete(id);
       channelOfflineTimes.delete(id);
       selectedDeleteIds.delete(id);
     });
-    await saveMultiStream();
   }
   deleteSelectionMode = false;
   selectedDeleteIds.clear();
