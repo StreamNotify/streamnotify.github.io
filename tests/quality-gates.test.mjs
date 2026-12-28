@@ -246,9 +246,23 @@ test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
-  assert.match(index, /data-platform="all"[^>]*aria-pressed="true"/);
+  assert.match(index, /id="totalCountButton"[^>]*aria-pressed="true"/);
+  assert.match(index, /id="twitchLiveButton"[^>]*aria-pressed="false"/);
+  assert.match(index, /id="kickLiveButton"[^>]*aria-pressed="false"/);
+  assert.doesNotMatch(index, /class="filters"|data-platform=/);
 });
 
+
+test("live platform counters filter only online channels and streamer total resets the filter", () => {
+  assert.match(index, /id="twitchLiveCount"/);
+  assert.match(index, /id="kickLiveCount"/);
+  assert.match(coreApp, /channel\.platform === platform && getDisplayedStatus\(channel\) === "online"/);
+  assert.match(coreApp, /activePlatform === "all" \|\| \(channel\.platform === activePlatform && getDisplayedStatus\(channel\) === "online"\)/);
+  assert.match(coreApp, /setAttribute\("aria-pressed", String\(activePlatform === "all"\)\)/);
+  assert.match(app, /getElementById\("totalCountButton"\)\.addEventListener\("click"/);
+  assert.match(app, /getElementById\("twitchLiveButton"\)\.addEventListener\("click"/);
+  assert.match(app, /getElementById\("kickLiveButton"\)\.addEventListener\("click"/);
+});
 
 test("notification icon remains accessible when its mobile text label is hidden", () => {
   assert.match(index, /id="notificationsButton"[^>]*aria-label="Включить уведомления"/);
