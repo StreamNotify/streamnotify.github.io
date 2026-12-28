@@ -109,7 +109,7 @@ try {
   await workspace.locator(".streamer-card").first().waitFor({ state: "visible" });
   await workspace.locator(".streamer-player-toggle").nth(0).click();
   await workspace.locator(".streamer-inline-player iframe").nth(0).waitFor({ state: "attached" });
-  assert.match(await workspace.locator(".streamer-inline-player iframe").nth(0).getAttribute("src"), /channel=testchannel/);
+  assert.match(await workspace.locator(".streamer-inline-player iframe").nth(0).getAttribute("src"), /channel=secondchannel/);
   await workspace.locator(".streamer-player-toggle").nth(1).click();
   assert.equal(await workspace.locator(".streamer-inline-player").count(), 2);
   assert.equal(await workspace.locator(".streamer-player-toggle").nth(0).getAttribute("aria-expanded"), "true");
@@ -121,7 +121,7 @@ try {
 
   await workspace.locator("#reorderToggle").click();
   assert.equal(await workspace.locator(".reorder-handle").count(), 2);
-  assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel");
+  assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
   await workspace.locator(".reorder-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
   await workspace.locator("#reorderSave").click();
   await workspace.waitForFunction(() => document.querySelector("#reorderToggle")?.classList.contains("hidden"));
