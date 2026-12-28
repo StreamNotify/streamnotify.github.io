@@ -16,7 +16,7 @@
     
     "ВСЕ СТРИМЫ В ОДНОМ МЕСТЕ":"ALL YOUR STREAMS IN ONE PLACE","Не пропускай":"Never miss","свои стримы.":"your streams.",
     "Собери любимых авторов с разных платформ в одной ленте.":"Bring your favorite creators from different platforms into one feed.",
-    "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…",
+    "СТРИМЕРОВ":"STREAMERS","СЕЙЧАС В ЭФИРЕ":"LIVE NOW","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
     "ТВОЯ ЛЕНТА":"YOUR FEED","Фильтр по платформе":"Filter by platform","Все":"All",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
