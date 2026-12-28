@@ -1,6 +1,6 @@
 // StreamNotify Kick API, OAuth and private channel storage.
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://widbifs.github.io",
+  "Access-Control-Allow-Origin": "https://streamnotify.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
