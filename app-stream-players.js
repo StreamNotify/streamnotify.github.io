@@ -1,4 +1,4 @@
-let expandedStreamId = null;
+const expandedStreamIds = new Set();
 
 function getStreamerEmbed(channel) {
   try {
