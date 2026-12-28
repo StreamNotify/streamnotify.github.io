@@ -391,3 +391,36 @@ html.workspace-hydrating body { overflow: hidden; }
   outline-offset: 4px;
   border-radius: 4px;
 }
+
+
+/* Center the complete counter group and keep every counter label neutral. */
+.view-tabs {
+  justify-content: center;
+}
+.view-tabs .stats {
+  width: 100%;
+  justify-content: center;
+  margin: 0;
+  gap: 30px;
+}
+.view-tabs .stat-filter,
+.view-tabs .stat-filter[aria-pressed="true"] .stat-value,
+.view-tabs .stat-filter[aria-pressed="true"] .stat-label {
+  color: var(--sh-text);
+}
+@media (max-width: 760px) {
+  .view-tabs .stats {
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+    gap: 20px;
+  }
+}
+@media (max-width: 470px) {
+  .view-tabs .stats {
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+    gap: 14px;
+  }
+}
