@@ -93,6 +93,12 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = body.action;
 
+    if (action === "get_oauth_config") {
+      const clientId = Deno.env.get("KICK_CLIENT_ID");
+      if (!clientId) return json({ error: "Kick Client ID is not configured in Supabase" }, 500);
+      return json({ client_id: clientId });
+    }
+
 
     if (action === "stream_details") {
       const requested = Array.isArray(body.channels) ? body.channels.slice(0, 50) : [];
