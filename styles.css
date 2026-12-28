@@ -41,7 +41,7 @@ html.logged-out .app-page-title{display:none!important}
 .streamer-inline-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .streamer-inline-player .kick-player-frame{width:769px;height:432px;max-width:none;transform-origin:top left}
 .streamer-card:has(.streamer-inline-player){height:auto;flex-wrap:wrap}
-.streamer-live-details{min-width:0;margin-top:7px;display:flex;flex-direction:column;gap:4px;min-height:34px}.streamer-live-details.is-offline{visibility:hidden}
+.streamer-live-details{min-width:0;margin-top:7px;display:flex;flex-direction:column;gap:4px}
 .streamer-live-meta{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;font-size:var(--sh-type-10);line-height:1.35}
 .streamer-viewers{color:var(--sh-accent-strong);font-weight:var(--sh-weight-bold);white-space:nowrap}
 .streamer-category{color:var(--sh-accent-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
