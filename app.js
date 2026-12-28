@@ -87,7 +87,6 @@ function stopChannelPolling() {
 function expireKickSession() {
   localStorage.removeItem(KICK_SESSION_KEY);
   localStorage.removeItem("streamhub.kick.profile.v1");
-  localStorage.removeItem("streamhub.multi-stream.v1");
   localStorage.removeItem("streamhub.notification-preferences.v1");
   localStorage.removeItem("streamhub.clips-workspace.v1");
   localStorage.removeItem("streamhub.active-view.v1");
