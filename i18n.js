@@ -15,7 +15,7 @@
     
     "Канал":"Channel",
     
-    "TWITCH · KICK · TELEGRAM":"TWITCH · KICK · TELEGRAM","Ни одного":"Never miss","пропущенного эфира.":"a stream you care about.",
+    "TWITCH · KICK · NOTIFICATIONS":"TWITCH · KICK · NOTIFICATIONS","Ни одного":"Never miss","пропущенного эфира.":"a stream you care about.",
     "опущенного эфира.":"a stream you care about.",
     "Отслеживай любимых стримеров на Twitch и Kick. Получай уведомления о начале трансляций и узнавай о новых эфирах прямо в Telegram.":"Follow your favorite streamers on Twitch and Kick. Get notified when they go live, including right in Telegram.",
     "СТРИМЕРОВ":"STREAMERS","В ЭФИРЕ НА TWITCH":"LIVE ON TWITCH","В ЭФИРЕ НА KICK":"LIVE ON KICK","Показать всех стримеров":"Show all streamers","Показать стримеров Twitch в эфире":"Show live Twitch streamers","Показать стримеров Kick в эфире":"Show live Kick streamers","Поиск по имени или каналу…":"Search by name or channel…","Добавить стримера":"Add streamer","Добавить":"Add","Выбрать стримеров для удаления":"Select streamers to remove",
