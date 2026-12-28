@@ -69,6 +69,12 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 | `--sh-accent-strong` | `#168642` | Strong green text and icons |
 | `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
 
+### Primary action buttons
+
+- Primary action buttons, including **“+ Добавить стримера”** and **“Выйти”**, use white text: `color: var(--sh-white)`.
+- Their background remains the StreamNotify accent: `var(--sh-accent)`; hover remains `var(--sh-accent-hover)`.
+- Keep the white foreground consistent across these primary buttons. Do not revert them to `--sh-accent-contrast` unless the button palette is explicitly redesigned.
+
 ### Semantic states
 - `--sh-danger`, `--sh-danger-soft`, and `--sh-danger-border` — destructive and error states.
 - `--sh-warning`, `--sh-warning-soft`, and `--sh-warning-border` — warning and pending states.
