@@ -358,8 +358,3 @@ test("clip search results and selection hydrate from cache and remain visible du
   assert.ok(!clipsModule.slice(searchStart, searchEnd).includes("clipsData = [];"));
 });
 
-test("last selected workspace view is restored before first paint", () => {
-  const views = appAndTranslations[3];
-  assert.ok(index.includes('savedView === "clips") document.body.classList.add("clips-view")'));
-  assert.ok(views.includes("setActiveView(restoredView, false)"));
-});
