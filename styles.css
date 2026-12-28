@@ -506,5 +506,4 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 
 
 /* Language switch flag image */
-.language-switch{min-width:42px;padding:9px 10px;}
-.language-switch img{display:block;width:24px;height:16px;object-fit:cover;border-radius:2px;flex:none;}
+.language-switch{min-width:42px;padding:9px 10px;font-size:20px;line-height:1;}
