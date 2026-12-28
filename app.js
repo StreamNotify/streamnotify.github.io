@@ -538,7 +538,7 @@ function render() {
       const startedLabel = new Intl.DateTimeFormat(activeLocale(), {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-      }).format(new Date(startedAtMs)).replace(", ", activeLocale().startsWith("ru") ? " в " : " at ");
+      }).format(new Date(startedAtMs)).replace(", ", window.StreamNotifyI18n?.language === "en" ? " at " : " в ");
       const tooltip = "Эфир начался " + startedLabel;
       status.title = tooltip;
       duration.title = tooltip;
@@ -555,7 +555,7 @@ function render() {
         const endedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(endedDateValue);
-        const endedLabel = endedDateLabel + (activeLocale().startsWith("ru") ? " в " : " at ") + endedTimeLabel;
+        const endedLabel = endedDateLabel + (window.StreamNotifyI18n?.language === "en" ? " at " : " в ") + endedTimeLabel;
         status.textContent = "Последний эфир закончился";
         const endedDate = document.createElement("span");
         endedDate.className = "streamer-ended-date";
