@@ -326,6 +326,7 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
+    if (channelOrderIds) channelOrderIds = channelOrderIds.filter(id => id !== String(channel.id));
     expandedStreamIds.delete(String(channel.id));
     clipsSelectedChannelIds.delete(String(channel.id));
     channelStatuses.delete(String(channel.id));
@@ -777,7 +778,10 @@ function beginChannelReorder() {
   if (!channelOrderIds) {
     channelOrderIds = getDefaultChannelOrderIds();
   } else {
-    channelOrderIds = [...channelOrderIds];
+    channelOrderIds = [
+      ...channelOrderIds,
+      ...channels.map(channel => String(channel.id)).filter(id => !channelOrderIds.includes(id))
+    ];
   }
   reorderMode = true;
   render();
