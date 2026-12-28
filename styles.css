@@ -430,3 +430,22 @@ html.workspace-hydrating body { overflow: hidden; }
     gap: 14px;
   }
 }
+
+
+/* Hero notification preview — replaces the decorative SN monogram only. */
+.hero-orbit{width:330px;height:220px;flex:0 0 330px;margin-right:3%;display:flex;align-items:center;justify-content:center;position:relative}
+.hero-notification-glow{position:absolute;width:245px;height:165px;border-radius:48%;background:var(--sh-accent-soft);filter:blur(3px);transform:rotate(-13deg)}
+.hero-notification-bell{position:absolute;z-index:2;top:8px;left:45px;width:48px;height:48px;border:1px solid var(--sh-accent-border);border-radius:16px;background:var(--sh-surface);color:var(--sh-accent-strong);display:grid;place-items:center;box-shadow:0 8px 24px var(--sh-color-1b302010);transform:rotate(-12deg)}
+.hero-notification-bell svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hero-notification-card{position:relative;z-index:1;width:100%;min-height:100px;padding:17px 15px;display:flex;align-items:center;gap:12px;border:1px solid var(--sh-accent-border);border-radius:17px;background:var(--sh-surface);box-shadow:0 16px 42px var(--sh-color-1b302010);transform:rotate(-4deg)}
+.hero-notification-avatar{width:58px;height:58px;flex:0 0 58px;display:block;object-fit:cover;border-radius:13px;background:var(--sh-surface-avatar)}
+.hero-notification-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:7px}
+.hero-notification-channel{color:var(--sh-text);font-family:var(--sh-font-display);font-size:var(--sh-type-13);font-weight:var(--sh-weight-bold);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-notification-channel:hover{color:var(--sh-accent-strong)}
+.hero-notification-message{color:var(--sh-text-muted);font-size:var(--sh-type-12)}
+.hero-notification-live{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;background:var(--sh-accent-soft);color:var(--sh-accent-strong);font-size:var(--sh-type-10);font-weight:var(--sh-weight-extrabold);letter-spacing:.5px}
+.hero-notification-live i{width:6px;height:6px;border-radius:50%;background:var(--sh-accent);box-shadow:0 0 0 3px var(--sh-color-35c96b18)}
+.hero-notification-spark{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--sh-accent);box-shadow:0 0 16px var(--sh-color-35c96b55)}
+.spark-one{right:25px;top:32px}.spark-two{left:15px;bottom:22px;width:6px;height:6px}
+@media(max-width:760px){.hero-orbit{width:260px;flex-basis:260px;margin:0 0 0 8px}.hero-notification-card{gap:9px;padding:13px 11px}.hero-notification-avatar{width:48px;height:48px;flex-basis:48px}.hero-notification-bell{left:25px}}
+@media(max-width:470px){.hero-orbit{width:112px;height:130px;flex-basis:112px;margin-left:4px;opacity:.95}.hero-notification-glow{width:100px;height:85px}.hero-notification-card{width:190px;min-height:70px;gap:7px;padding:9px;border-radius:12px;transform:rotate(-5deg) scale(.66);transform-origin:center}.hero-notification-avatar{width:42px;height:42px;flex-basis:42px;border-radius:9px}.hero-notification-channel{font-size:var(--sh-type-11)}.hero-notification-message{font-size:var(--sh-type-10)}.hero-notification-live{font-size:8px;padding:4px}.hero-notification-bell{top:0;left:5px;width:32px;height:32px;border-radius:10px}.hero-notification-bell svg{width:17px;height:17px}.hero-notification-spark{display:none}}
