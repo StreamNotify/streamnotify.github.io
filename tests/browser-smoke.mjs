@@ -91,7 +91,7 @@ try {
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
-        ? { channels: [] }
+        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }] }
         : {};
     await route.fulfill({
       status: 200,
@@ -104,16 +104,19 @@ try {
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
   await workspace.locator("#addButton").waitFor({ state: "visible" });
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
+  await workspace.locator(".streamer-card").waitFor({ state: "visible" });
+  await workspace.locator(".streamer-player-toggle").click();
+  await workspace.locator(".streamer-inline-player iframe").waitFor({ state: "attached" });
+  assert.match(await workspace.locator(".streamer-inline-player iframe").getAttribute("src"), /player\.twitch\.tv/);
+  assert.equal(await workspace.locator(".streamer-player-toggle").getAttribute("aria-expanded"), "true");
+  await workspace.locator(".streamer-player-toggle").click();
+  assert.equal(await workspace.locator(".streamer-inline-player").count(), 0);
 
   await workspace.locator('[data-view="clips"]').click();
   assert.equal(await workspace.locator("#clipsSection").isVisible(), true);
   assert.equal(await workspace.locator("#clipsSearchButton").isDisabled(), true);
   assert.equal(await workspace.locator('[data-view="clips"]').getAttribute("aria-pressed"), "true");
 
-  await workspace.locator('[data-view="multi"]').click();
-  assert.equal(await workspace.locator("#multiStreamSection").isVisible(), true);
-  assert.equal(await workspace.locator('[data-view="multi"]').getAttribute("aria-pressed"), "true");
-  await workspace.locator("#goToStreamers").click();
   assert.equal(await workspace.locator("#directory").isVisible(), true);
   assert.equal(await workspace.locator('[data-view="list"]').getAttribute("aria-pressed"), "true");
 
