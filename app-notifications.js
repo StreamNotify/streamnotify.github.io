@@ -148,3 +148,127 @@ async function enablePushNotifications() {
 }
 document.getElementById("notificationsButton").addEventListener("click", enablePushNotifications);
 updateNotificationsLabel();
+
+
+const TELEGRAM_FUNCTION_URL = SUPABASE_URL + "/functions/v1/telegram-bot";
+let telegramConnected = false;
+let telegramBusy = false;
+let telegramStatusCheckedAt = 0;
+let telegramStatusPromise = null;
+
+async function telegramAccountAction(action) {
+  const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
+  if (!session?.access_token) throw new Error("Войди через Kick.");
+  const response = await supabaseFunctionFetch(TELEGRAM_FUNCTION_URL, { action }, {
+    token: session.access_token,
+    signal: channelPollingController?.signal
+  });
+  return readSupabaseFunctionJson(response, "Ошибка подключения Telegram");
+}
+
+async function refreshTelegramStatus(force = false) {
+  if (!localStorage.getItem(KICK_SESSION_KEY)) {
+    telegramConnected = false;
+    const label = document.getElementById("telegramLabel");
+    if (label) label.textContent = "Подключить Telegram";
+    return;
+  }
+  if (!force && Date.now() - telegramStatusCheckedAt < 15000) return;
+  if (telegramStatusPromise) return telegramStatusPromise;
+  telegramStatusPromise = (async () => {
+    try {
+      const result = await telegramAccountAction("link_status");
+      telegramConnected = result.connected === true;
+      telegramStatusCheckedAt = Date.now();
+      const label = document.getElementById("telegramLabel");
+      if (label) label.textContent = telegramConnected ? "Telegram подключён" : "Подключить Telegram";
+      const button = document.getElementById("telegramButton");
+      if (button) button.setAttribute("aria-label", telegramConnected ? "Отключить Telegram" : "Подключить Telegram");
+    } catch (error) {
+      if (error.name !== "AbortError") console.warn("Telegram status check failed:", error);
+    } finally {
+      telegramStatusPromise = null;
+    }
+  })();
+  return telegramStatusPromise;
+}
+
+function waitForTelegramLink() {
+  return new Promise(resolve => {
+    let attempts = 0;
+    const poll = async () => {
+      attempts += 1;
+      try {
+        const result = await telegramAccountAction("link_status");
+        if (result.connected) {
+          telegramConnected = true;
+          telegramStatusCheckedAt = Date.now();
+          document.getElementById("telegramLabel").textContent = "Telegram подключён";
+          document.getElementById("telegramButton").setAttribute("aria-label", "Отключить Telegram");
+          resolve(true);
+          return;
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") console.warn("Telegram link check failed:", error);
+      }
+      if (attempts >= 150) {
+        document.getElementById("telegramLabel").textContent = "Подключить Telegram";
+        resolve(false);
+        return;
+      }
+      setTimeout(poll, 4000);
+    };
+    setTimeout(poll, 2500);
+  });
+}
+
+async function handleTelegramButton() {
+  const button = document.getElementById("telegramButton");
+  const label = document.getElementById("telegramLabel");
+  if (telegramBusy) return;
+  if (telegramConnected) {
+    if (!confirm("Отключить Telegram от StreamNotify?")) return;
+    telegramBusy = true;
+    button.disabled = true;
+    try {
+      await telegramAccountAction("unlink");
+      telegramConnected = false;
+      telegramStatusCheckedAt = Date.now();
+      label.textContent = "Подключить Telegram";
+      button.setAttribute("aria-label", "Подключить Telegram");
+    } catch (error) {
+      alert("Не удалось отключить Telegram: " + error.message);
+    } finally {
+      telegramBusy = false;
+      button.disabled = false;
+    }
+    return;
+  }
+
+  const popup = window.open("about:blank", "_blank");
+  telegramBusy = true;
+  button.disabled = true;
+  label.textContent = "Подключение…";
+  try {
+    const result = await telegramAccountAction("link_start");
+    if (popup) popup.location.href = result.telegram_url;
+    else window.location.href = result.telegram_url;
+    label.textContent = "Ожидаем Start…";
+    const linked = await waitForTelegramLink();
+    if (linked) {
+      alert("Telegram успешно подключён! Теперь уведомления о новых эфирах будут приходить в бот.");
+    } else {
+      label.textContent = "Подключить Telegram";
+      alert("Не получили подтверждение от Telegram. Открой бота и нажми Start. Ссылка действует 10 минут — при необходимости создай новую.");
+    }
+  } catch (error) {
+    if (popup) popup.close();
+    label.textContent = "Подключить Telegram";
+    alert("Не удалось подключить Telegram: " + error.message);
+  } finally {
+    telegramBusy = false;
+    button.disabled = false;
+  }
+}
+
+document.getElementById("telegramButton").addEventListener("click", handleTelegramButton);
