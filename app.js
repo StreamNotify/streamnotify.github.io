@@ -515,6 +515,15 @@ function render() {
     // Profile display names can be stale or unrelated to the streamer's login.
     nameLabel.textContent = details?.displayName || channel.name;
     name.append(nameLabel);
+    const platformLink = document.createElement("a");
+    platformLink.className = "clips-channel-platform " + (channel.platform === "Kick" ? "kick" : "twitch") + " streamer-name-platform";
+    platformLink.textContent = channel.platform;
+    platformLink.href = channel.url;
+    platformLink.target = "_blank";
+    platformLink.rel = "noopener noreferrer";
+    platformLink.title = "Открыть стрим на " + channel.platform;
+    platformLink.setAttribute("aria-label", "Открыть стримера " + channel.name + " на " + channel.platform + " в новой вкладке");
+    name.append(platformLink);
     info.append(name);
     const liveDetails = document.createElement("div");
     liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " hidden");
