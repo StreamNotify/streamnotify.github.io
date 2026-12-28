@@ -688,6 +688,7 @@ function render() {
     const current = grid.children[index] || null;
     if (current !== card) grid.insertBefore(card, current);
   }
+  syncStreamerPlayerGridSpace();
   const loggedInForStats = !!localStorage.getItem(KICK_SESSION_KEY);
   document.querySelector(".stats").classList.toggle("hidden", !loggedInForStats);
   if (loggedInForStats) {
