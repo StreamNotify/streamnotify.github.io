@@ -544,7 +544,7 @@ function render() {
       const startedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
       }).format(startedDateValue);
-      const startedLabel = startedDateLabel + (document.documentElement.lang === "en" ? " at " : " в ") + startedTimeLabel;
+      const startedLabel = startedDateLabel + (document.documentElement.lang.toLowerCase().startsWith("en") ? " at " : " в ") + startedTimeLabel;
       const tooltip = "Эфир начался " + startedLabel;
       status.title = tooltip;
       duration.title = tooltip;
@@ -561,7 +561,7 @@ function render() {
         const endedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(endedDateValue);
-        const endedLabel = endedDateLabel + (document.documentElement.lang === "en" ? " at " : " в ") + endedTimeLabel;
+        const endedLabel = endedDateLabel + (document.documentElement.lang.toLowerCase().startsWith("en") ? " at " : " в ") + endedTimeLabel;
         status.textContent = "Последний эфир закончился";
         const endedDate = document.createElement("span");
         endedDate.className = "streamer-ended-date";
