@@ -1,0 +1,44 @@
+let expandedStreamId = null;
+
+function getStreamerEmbed(channel) {
+  try {
+    const safe = validatedChannelUrl(channel.url, channel.platform);
+    if (!safe) return null;
+    const url = new URL(safe);
+    const slug = url.pathname.split("/").filter(Boolean)[0];
+    if (channel.platform === "Twitch") {
+      return "https://player.twitch.tv/?channel=" + encodeURIComponent(slug) +
+        "&parent=" + encodeURIComponent(location.hostname) + "&autoplay=true&muted=true";
+    }
+    if (channel.platform === "Kick") {
+      return "https://player.kick.com/" + encodeURIComponent(slug) + "?muted=true";
+    }
+  } catch {}
+  return null;
+}
+
+function createStreamerInlinePlayer(channel) {
+  const embed = getStreamerEmbed(channel);
+  if (!embed) return null;
+  const player = document.createElement("div");
+  player.className = "streamer-inline-player" + (channel.platform === "Kick" ? " kick-player" : "");
+  const frame = document.createElement("iframe");
+  frame.src = embed;
+  frame.title = "Стрим " + channel.name;
+  frame.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+  frame.allowFullscreen = true;
+  frame.loading = "lazy";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  if (channel.platform === "Kick") {
+    frame.className = "kick-player-frame";
+    const resizeKickPlayer = () => {
+      const scale = player.clientWidth / 769;
+      frame.style.transform = "scale(" + scale + ")";
+    };
+    const observer = new ResizeObserver(resizeKickPlayer);
+    observer.observe(player);
+    resizeKickPlayer();
+  }
+  player.append(frame);
+  return player;
+}
