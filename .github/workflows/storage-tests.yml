@@ -1,4 +1,4 @@
-name: StreamHub quality checks
+name: StreamNotify quality checks
 
 on:
   push:
