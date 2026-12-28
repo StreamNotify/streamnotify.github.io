@@ -340,7 +340,9 @@ test("streamer cards expose an expandable inline player and preserve its iframe 
   assert.match(index, /data-view="list"/);
   assert.match(index, /data-view="clips"/);
   assert.doesNotMatch(index, /data-view="multi"|multiStreamSection|app-multistream/);
-  assert.match(coreApp, /expandedStreamId === id/);
+  assert.match(coreApp, /expandedStreamIds\.has\(id\)/);
+  assert.match(coreApp, /expandedStreamIds\.add\(id\)/);
+  assert.match(coreApp, /expandedStreamIds\.delete\(id\)/);
   assert.match(coreApp, /const existingPlayer = existing\?\.querySelector\("\.streamer-inline-player"\)/);
   assert.match(coreApp, /playerToggle\.setAttribute\("aria-expanded"/);
   assert.match(appAndTranslations[1], /player\.twitch\.tv/);
