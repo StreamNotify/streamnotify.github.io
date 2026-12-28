@@ -42,6 +42,8 @@ function renderKickProfile() {
   kickLogoutButton.classList.toggle("hidden", !loggedIn);
   kickProfile.classList.toggle("hidden", !loggedIn);
   document.getElementById("notificationsButton").classList.toggle("hidden", !loggedIn);
+  document.getElementById("telegramButton").classList.toggle("hidden", !loggedIn);
+  if (loggedIn && typeof refreshTelegramStatus === "function") refreshTelegramStatus();
   if (loggedIn) {
     const existingAvatar = kickProfile.querySelector(".kick-avatar");
     let avatar = null;
