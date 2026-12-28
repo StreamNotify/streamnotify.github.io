@@ -284,7 +284,10 @@ textarea:focus-visible,
 
 
 @media(max-width:470px){
-  #notificationsLabel,#telegramLabel{display:none}
+  #notificationsLabel{display:none}
+}
+@media(max-width:470px){
+  #telegramLabel{display:none}
 }
 
 /* Prevent the logged-in page from briefly showing the login action before auth UI initializes. */
@@ -448,7 +451,7 @@ html.workspace-hydrating body { overflow: hidden; }
 .hero-notification-spark{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--sh-accent);box-shadow:0 0 16px var(--sh-color-35c96b55)}
 .spark-one{right:25px;top:32px}.spark-two{left:15px;bottom:22px;width:6px;height:6px}
 @media(max-width:760px){.hero-orbit{width:260px;flex-basis:260px;margin:0 0 0 8px}.hero-notification-card{gap:9px;padding:13px 11px}.hero-notification-avatar{width:48px;height:48px;flex-basis:48px}.hero-notification-bell{left:25px}}
-@media(max-width:470px){.hero-orbit{width:112px;height:130px;flex-basis:112px;margin-left:4px;opacity:.95}.hero-notification-glow{width:100px;height:85px}.hero-notification-card{width:190px;min-height:70px;gap:7px;padding:9px;border-radius:12px;transform:rotate(-5deg) scale(.66);transform-origin:center}.hero-notification-avatar{width:42px;height:42px;flex-basis:42px;border-radius:9px}.hero-notification-channel{font-size:var(--sh-type-11)}.hero-notification-message{font-size:var(--sh-type-10)}.hero-notification-live{font-size:8px;padding:4px}.hero-notification-bell{top:0;left:5px;width:32px;height:32px;border-radius:10px}.hero-notification-bell svg{width:17px;height:17px}.hero-notification-spark{display:none}}
+@media(max-width:470px){.hero-orbit{width:112px;height:130px;flex-basis:112px;margin-left:4px;opacity:.95}.hero-notification-glow{width:100px;height:85px}.hero-notification-card{width:190px;min-height:70px;gap:7px;padding:9px;border-radius:12px;transform:rotate(-5deg) scale(.66);transform-origin:center}.hero-notification-avatar{width:42px;height:42px;flex-basis:42px;border-radius:9px}.hero-notification-channel{font-size:var(--sh-type-11)}.hero-notification-message{font-size:var(--sh-type-10)}.hero-notification-live{font-size:var(--sh-type-08);padding:4px}.hero-notification-bell{top:0;left:5px;width:32px;height:32px;border-radius:10px}.hero-notification-bell svg{width:17px;height:17px}.hero-notification-spark{display:none}}
 
 .hero-notification-channel{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%}
 .hero-notification-verified{width:15px;height:15px;flex:0 0 15px;color:var(--sh-accent-strong);display:block}
