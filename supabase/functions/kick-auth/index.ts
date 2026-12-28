@@ -1,11 +1,11 @@
-// StreamHub Kick API, OAuth and private channel storage.
+// StreamNotify Kick API, OAuth and private channel storage.
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://widbifs.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const expectedRedirect = "https://widbifs.github.io/streamhub/";
+const expectedRedirect = "https://streamnotify.github.io/";
 
 function validChannelUrl(platform: unknown, value: unknown): value is string {
   if (typeof value !== "string" || value.length > 2048) return false;
