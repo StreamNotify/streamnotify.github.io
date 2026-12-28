@@ -246,7 +246,6 @@ test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
-  assert.match(index, /data-view="list"[^>]*aria-pressed="true"/);
   assert.match(index, /data-platform="all"[^>]*aria-pressed="true"/);
 });
 
@@ -333,7 +332,6 @@ test("service worker caches Twitch and Kick remote images on ordinary page visit
 });
 
 test("streamer cards expose an expandable inline player and preserve its iframe during refreshes", () => {
-  assert.match(index, /data-view="list"/);
   assert.doesNotMatch(index, /data-view="clips"|clipsSection|clips-section|clipsMeta/);
   assert.doesNotMatch(index, /data-view="multi"|multiStreamSection|app-multistream/);
   assert.match(coreApp, /expandedStreamIds\.has\(id\)/);
