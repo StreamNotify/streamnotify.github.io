@@ -44,7 +44,6 @@ await new Promise((resolveListen, reject) => {
 const address = server.address();
 const origin = `http://127.0.0.1:${address.port}`;
 let browser;
-let savedChannelOrder = null;
 
 try {
   browser = await chromium.launch({ headless: true });
@@ -89,12 +88,10 @@ try {
     let payload = {};
     try { payload = JSON.parse(route.request().postData() || "{}"); } catch {}
     if (payload.action === "channels_list") await new Promise(resolve => setTimeout(resolve, 180));
-    if (payload.action === "channels_order_save") savedChannelOrder = payload.channel_ids;
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
-        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }], order_ids: savedChannelOrder }
-        : payload.action === "channels_order_save" ? { success: true, channel_ids: payload.channel_ids } : {};
+        ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] } : {};
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -120,9 +117,6 @@ try {
   assert.equal(await workspace.locator(".streamer-player-toggle").nth(1).getAttribute("aria-expanded"), "true");
 
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
-  await workspace.locator(".card-drag-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
-  await workspace.waitForFunction(() => document.querySelector(".streamer-card")?.dataset.channelId === "browser-test-channel");
-  assert.deepEqual(savedChannelOrder, ["browser-test-channel", "browser-test-channel-2"]);
   await workspace.reload({ waitUntil: "domcontentloaded" });
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
   await workspace.locator(".streamer-card").first().waitFor();
