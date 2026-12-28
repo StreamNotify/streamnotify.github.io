@@ -244,6 +244,7 @@ test("authenticated workspace keeps a page heading and high-contrast labels", ()
 
 test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
+  assert.match(styles, /\.view-tabs \.stat-filter\[aria-pressed="true"\]/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
   assert.match(index, /id="totalCountButton"[^>]*aria-pressed="true"/);
