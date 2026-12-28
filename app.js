@@ -581,7 +581,10 @@ function render() {
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(new Date(offlineStartedAt)).replace(", ", activeLocale().startsWith("ru") ? " в " : " at ");
-        status.textContent = "Последний эфир закончился " + endedLabel;
+        const endedDate = document.createElement("span");
+        endedDate.className = "streamer-ended-date";
+        endedDate.textContent = endedLabel;
+        statusWrap.append(endedDate);
       }
     }
     const actions = document.createElement("div");
