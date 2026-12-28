@@ -326,18 +326,10 @@ async function loadPublicStats() {
         userCount.textContent = Number.isFinite(result.viewers) ? Number(result.viewers).toLocaleString(activeLocale()) : "—";
       }
     }
-    if (!localStorage.getItem(KICK_SESSION_KEY)) {
-      document.getElementById("totalCount").textContent = Number.isFinite(result.streamers) ? result.streamers : "—";
-      document.getElementById("onlineCount").textContent = Number.isFinite(result.online) ? result.online : "—";
-    }
   } catch (error) {
     console.error("Public streamer stats failed:", error);
     const userCount = document.getElementById("userCount");
     if (userCount) userCount.textContent = "—";
-    if (!localStorage.getItem(KICK_SESSION_KEY)) {
-      document.getElementById("totalCount").textContent = "—";
-      document.getElementById("onlineCount").textContent = "—";
-    }
   }
 }
 
@@ -417,7 +409,7 @@ function render() {
   });
   const sortedChannels = getDefaultSortedChannels();
   const visible = sortedChannels.filter(channel =>
-    (activePlatform === "all" || channel.platform === activePlatform) &&
+    (activePlatform === "all" || (channel.platform === activePlatform && getDisplayedStatus(channel) === "online")) &&
     ((channelDetails.get(channel.url)?.displayName || channel.name).toLocaleLowerCase("ru").includes(query) || channel.platform.toLocaleLowerCase("ru").includes(query))
   );
   const existingCards = new Map(
@@ -665,17 +657,18 @@ function render() {
   document.querySelector(".stats").classList.toggle("hidden", !loggedInForStats);
   if (loggedInForStats) {
     document.getElementById("totalCount").textContent = channels.length;
-    document.getElementById("onlineCount").textContent = channels.filter(channel => {
-      if (!["Twitch", "Kick"].includes(channel.platform)) return false;
-      const id = String(channel.id);
-      const currentStatus = channelStatuses.get(id);
-      const displayedStatus = currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
-      return displayedStatus === "online";
-    }).length;
+    const liveCount = platform => channels.filter(channel =>
+      channel.platform === platform && getDisplayedStatus(channel) === "online"
+    ).length;
+    document.getElementById("twitchLiveCount").textContent = liveCount("Twitch");
+    document.getElementById("kickLiveCount").textContent = liveCount("Kick");
+    document.getElementById("totalCountButton").setAttribute("aria-pressed", String(activePlatform === "all"));
+    document.getElementById("twitchLiveButton").setAttribute("aria-pressed", String(activePlatform === "Twitch"));
+    document.getElementById("kickLiveButton").setAttribute("aria-pressed", String(activePlatform === "Kick"));
   }
   emptyState.classList.toggle("hidden", visible.length > 0);
   document.getElementById("emptyTitle").textContent = channels.length && !visible.length ? "Ничего не найдено" : "Здесь пока пусто";
-  document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или выбрать другую платформу." : "Добавь первого стримера — соберём все каналы в одной ленте.";
+  document.getElementById("emptyDescription").textContent = channels.length && !visible.length ? "Попробуй изменить запрос или сбросить фильтр." : "Добавь первого стримера — соберём все каналы в одной ленте.";
   document.getElementById("addButton").classList.toggle("hidden", !loggedIn);
   document.getElementById("bulkDeleteGroup").classList.toggle("hidden", !loggedIn);
   document.getElementById("bulkDeleteToggle").classList.toggle("active", deleteSelectionMode);
