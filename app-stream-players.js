@@ -1,30 +1,5 @@
 const expandedStreamIds = new Set();
 
-let streamerPlayerGridResizeObserver = null;
-
-function syncStreamerPlayerGridSpace() {
-  const grid = document.querySelector(".streamer-grid");
-  if (!grid) return;
-
-  if (!streamerPlayerGridResizeObserver) {
-    streamerPlayerGridResizeObserver = new ResizeObserver(syncStreamerPlayerGridSpace);
-    streamerPlayerGridResizeObserver.observe(grid);
-  }
-
-  const players = Array.from(grid.querySelectorAll(".streamer-inline-player"));
-  if (!players.length) {
-    grid.style.removeProperty("--streamer-player-space");
-    return;
-  }
-
-  const playerHeight = Math.max(...players.map(player => player.getBoundingClientRect().height));
-  const reservedSpace = Math.ceil(playerHeight + 11);
-  const nextValue = reservedSpace + "px";
-  if (grid.style.getPropertyValue("--streamer-player-space") !== nextValue) {
-    grid.style.setProperty("--streamer-player-space", nextValue);
-  }
-}
-
 function getStreamerEmbed(channel) {
   try {
     const safe = validatedChannelUrl(channel.url, channel.platform);
