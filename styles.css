@@ -362,5 +362,5 @@ html.workspace-hydrating body { overflow: hidden; }
 /* Keep streamer cards aligned while reserving room above the grid for expanded players. */
 .streamer-grid{align-items:start}
 .streamer-grid:has(.streamer-inline-player){padding-top:var(--streamer-player-space,0px)}
-.streamer-card:has(.streamer-inline-player){flex-wrap:nowrap;z-index:5}
+.streamer-card:has(.streamer-inline-player){flex-wrap:nowrap;z-index:1000}
 .streamer-inline-player{position:absolute;left:0;top:0;bottom:auto;transform:translateY(calc(-100% - 11px));order:initial;z-index:6;flex:none;width:100%;aspect-ratio:16/9}
