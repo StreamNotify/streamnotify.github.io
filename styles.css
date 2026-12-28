@@ -369,3 +369,4 @@ html.workspace-hydrating body { overflow: hidden; }
 
 /* Дата и время последнего завершённого эфира располагаются под статусом. */
 .streamer-ended-date{font-size:var(--sh-type-10);line-height:1.2;color:var(--sh-text-muted-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.streamer-status-wrap:has(.streamer-ended-date){align-items:center}
