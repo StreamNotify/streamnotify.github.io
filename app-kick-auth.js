@@ -1,5 +1,5 @@
 const KICK_CLIENT_ID = "01MAY6DRM4HZ1HZXF8S2BJEN8Q";
-const KICK_REDIRECT_URI = "https://widbifs.github.io/streamhub/";
+const KICK_REDIRECT_URI = "https://streamnotify.github.io/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
 const TWITCH_CLIPS_FUNCTION_URL = SUPABASE_URL + "/functions/v1/twitch-clips";
