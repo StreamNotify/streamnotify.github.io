@@ -106,7 +106,7 @@ try {
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
   await workspace.locator("#addButton").waitFor({ state: "visible" });
   await workspace.locator("#kickLogoutButton").waitFor({ state: "visible" });
-  await workspace.locator(".streamer-card").waitFor({ state: "visible" });
+  await workspace.locator(".streamer-card").first().waitFor({ state: "visible" });
   await workspace.locator(".streamer-player-toggle").nth(0).click();
   await workspace.locator(".streamer-inline-player iframe").nth(0).waitFor({ state: "attached" });
   assert.match(await workspace.locator(".streamer-inline-player iframe").nth(0).getAttribute("src"), /channel=testchannel/);
