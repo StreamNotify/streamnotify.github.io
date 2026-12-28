@@ -89,7 +89,10 @@ try {
     let payload = {};
     try { payload = JSON.parse(route.request().postData() || "{}"); } catch {}
     if (payload.action === "channels_list") await new Promise(resolve => setTimeout(resolve, 180));
-    if (payload.action === "channels_order_save") savedChannelOrder = payload.channel_ids;
+    if (payload.action === "channels_order_save") {
+      console.log("Browser test order-save request:", JSON.stringify(payload.channel_ids));
+      savedChannelOrder = payload.channel_ids;
+    }
     const result = payload.action === "profile_get"
       ? { user: { name: "Browser QA" } }
       : payload.action === "channels_list"
@@ -124,6 +127,8 @@ try {
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
   await workspace.locator(".reorder-handle").nth(1).dragTo(workspace.locator(".streamer-card").nth(0), { targetPosition: { x: 10, y: 10 } });
   await workspace.locator("#reorderSave").click();
+  await workspace.waitForTimeout(500);
+  console.log("Browser test reorder state:", JSON.stringify({ savedChannelOrder, errors: workspaceErrors, saveVisible: await workspace.locator("#reorderSave").isVisible(), saveDisabled: await workspace.locator("#reorderSave").isDisabled(), toggleHidden: await workspace.locator("#reorderToggle").evaluate(el => el.classList.contains("hidden")) }));
   await workspace.waitForFunction(() => document.querySelector("#reorderToggle")?.classList.contains("hidden"));
   assert.deepEqual(savedChannelOrder, ["browser-test-channel", "browser-test-channel-2"]);
   await workspace.reload({ waitUntil: "domcontentloaded" });
