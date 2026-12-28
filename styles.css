@@ -463,3 +463,18 @@ html.workspace-hydrating body { overflow: hidden; }
 .hero p {
   line-height: 1.65;
 }
+
+
+/* Increase horizontal separation between the hero text and notification preview. */
+@media (min-width: 761px) {
+  .hero {
+    column-gap: clamp(56px, 7vw, 100px);
+  }
+  .hero-copy {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .hero-orbit {
+    margin-right: 0;
+  }
+}
