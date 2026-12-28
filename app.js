@@ -586,16 +586,6 @@ function render() {
     }
     const actions = document.createElement("div");
     actions.className = "streamer-actions";
-    const link = document.createElement("a");
-    link.className = "platform-link " + (channel.platform === "Kick" ? "platform-link-kick" : "platform-link-twitch");
-    link.href = channel.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.innerHTML = channel.platform === "Kick"
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6v6h2V6h3V3h5v6h-3v3h-3v3h3v3h3v3h-6v-3h-2v3H6V3z"></path></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2 1 6v15h5v3h3l3-3h4l7-7V2H3zm18 11-4 4h-5l-3 3v-3H5V4h16v9zM10 7h2v5h-2zm5 0h2v5h-2z"></path></svg>';
-    link.title = "Открыть канал " + channel.name;
-    link.setAttribute("aria-label", "Открыть канал " + channel.name);
     card.classList.toggle("delete-selection-mode", deleteSelectionMode);
     card.classList.toggle("delete-selected", selectedDeleteIds.has(String(channel.id)));
     card.setAttribute("aria-selected", selectedDeleteIds.has(String(channel.id)) ? "true" : "false");
@@ -664,12 +654,12 @@ function render() {
           settings.append(setting);
         });
         notificationMenu.append(trigger, settings);
-        actions.append(playerToggle, link, notificationMenu);
+        actions.append(playerToggle, notificationMenu);
       } else {
-        actions.append(playerToggle, link);
+        actions.append(playerToggle);
       }
     } else {
-      actions.append(link);
+      // Platform navigation is available through the platform label beside the nickname.
     }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
