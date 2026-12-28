@@ -91,7 +91,7 @@ function expireKickSession() {
   localStorage.removeItem("streamhub.clips-workspace.v1");
   localStorage.removeItem("streamhub.active-view.v1");
   kickProfileData = null;
-  expandedStreamId = null;
+  expandedStreamIds.clear();
   channels = [];
   clipsSelectedChannelIds.clear();
   clipsData = [];
@@ -307,7 +307,7 @@ async function deleteChannel(channel) {
   try {
     await kickApi("channels_delete", { id: String(channel.id) });
     channels = channels.filter(item => String(item.id) !== String(channel.id));
-    if (expandedStreamId === String(channel.id)) expandedStreamId = null;
+    expandedStreamIds.delete(String(channel.id));
     clipsSelectedChannelIds.delete(String(channel.id));
     channelStatuses.delete(String(channel.id));
     channelOfflineTimes.delete(String(channel.id));
@@ -463,7 +463,7 @@ function render() {
     const renderSignature = JSON.stringify([
       channel.name, channel.url, channel.platform, details || null,
       signatureStatus || null, channelOfflineTimes.get(id) || null,
-      channelAvatars.get(channel.url) || null, expandedStreamId === id,
+      channelAvatars.get(channel.url) || null, expandedStreamIds.has(id),
       loggedIn, deleteSelectionMode, selectedDeleteIds.has(id),
       notificationPreferences.get(id) || null, activeLocale()
     ]);
@@ -606,7 +606,7 @@ function render() {
     }
     if (["Twitch", "Kick"].includes(channel.platform)) {
       const playerToggle = document.createElement("button");
-      const playerExpanded = expandedStreamId === id;
+      const playerExpanded = expandedStreamIds.has(id);
       playerToggle.className = "icon-button streamer-player-toggle";
       playerToggle.type = "button";
       playerToggle.innerHTML = playerExpanded
@@ -616,7 +616,8 @@ function render() {
       playerToggle.setAttribute("aria-label", playerToggle.title + ": " + channel.name);
       playerToggle.setAttribute("aria-expanded", String(playerExpanded));
       playerToggle.addEventListener("click", () => {
-        expandedStreamId = playerExpanded ? null : id;
+        if (playerExpanded) expandedStreamIds.delete(id);
+        else expandedStreamIds.add(id);
         render();
       });
 
@@ -661,7 +662,7 @@ function render() {
       actions.append(link);
     }
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
-    if (expandedStreamId === id) {
+    if (expandedStreamIds.has(id)) {
       if (existingPlayer) {
         for (const child of Array.from(card.children)) {
           if (child !== existingPlayer) child.remove();
