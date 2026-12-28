@@ -362,7 +362,7 @@ test("clip search shows its loading placeholder and blocks controls during refre
 
 test("manual streamer order is account-backed and preserves the existing default sorting", () => {
   assert.match(coreApp, /function getDefaultChannelOrderIds\(\)/);
-  assert.match(coreApp, /const sortedChannels = channelOrderIds\\s*\\?\\s*channels\\.slice\\(\\)\\.sort/);
+  assert.match(coreApp, /const sortedChannels = channelOrderIds\s*\?\s*channels\.slice\(\)\.sort/);
   assert.match(coreApp, /function beginChannelReorder\(\)/);
   assert.match(coreApp, /function saveChannelOrder\(\)/);
   assert.match(coreApp, /kickApi\("channels_order_save", \{ channel_ids: completeOrder \}\)/);
