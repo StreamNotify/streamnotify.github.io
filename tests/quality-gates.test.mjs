@@ -347,13 +347,12 @@ test("streamer cards expose an expandable inline player and preserve its iframe 
   assert.match(appAndTranslations[1], /player\.kick\.com/);
 });
 
-test("clip search results and selection hydrate from cache and remain visible during refresh", () => {
+test("clip search shows its loading placeholder and blocks controls during refresh", () => {
   const clipsModule = appAndTranslations[2];
   assert.doesNotMatch(clipsModule, /restoreClipWorkspaceCache|CLIPS_WORKSPACE_CACHE_TTL/);
-  assert.ok(clipsModule.includes("const visible = clipsData.filter(clip =>"));
-  assert.ok(clipsModule.includes("if (clipsLoading && !clipsData.length)"));
-  const searchStart = clipsModule.indexOf("async function searchStreamerClips()");
-  const searchEnd = clipsModule.indexOf('document.getElementById("clipsSearchButton")', searchStart);
-  assert.ok(!clipsModule.slice(searchStart, searchEnd).includes("clipsData = [];"));
+  assert.ok(clipsModule.includes("const displayed = clipsLoading ? [] : visible.slice(0, clipsDisplayLimit)"));
+  assert.ok(clipsModule.includes("if (clipsLoading) {"));
+  assert.ok(clipsModule.includes("clipsLoading = true;"));
+  assert.ok(clipsModule.includes("clipsLoading = false;"));
 });
 
