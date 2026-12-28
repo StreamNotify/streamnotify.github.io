@@ -3,7 +3,7 @@
   const translations = {
     "Идет загрузка сайта...":"Website is loading...",
     "Выйти":"Log out",
-    "Войди через Kick.":"Log in with Kick first.","стримера":"streamer",
+    "Войди через Kick.":"Log in with Kick first.","стримера":"streamer","Режим просмотра":"View mode","Стримеры":"Streamers","Клипы":"Clips","Статистика":"Statistics",
     "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
     
     
