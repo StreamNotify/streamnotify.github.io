@@ -49,7 +49,6 @@ async function checkTwitchStatuses() {
     await Promise.all(twitchChannels.map(channel => checkTwitchChannel(channel, generation)));
     if (generation !== channelPollingGeneration) return;
     render();
-    renderClipsPanel();
   } finally {
     twitchCheckRunning = false;
     if (generation !== channelPollingGeneration) {
@@ -108,7 +107,6 @@ async function checkKickStatuses() {
     }
     if (generation !== channelPollingGeneration) return;
     render();
-    renderClipsPanel();
   } finally {
     kickCheckRunning = false;
     if (generation !== channelPollingGeneration) {
@@ -203,7 +201,6 @@ async function checkStreamDetails() {
       }
     }
     render();
-    renderClipsPanel();
 
     // Keep the currently visible image until its replacement has loaded and decoded.
     await Promise.allSettled(pendingTwitchAvatarUpdates.map(async update => {
