@@ -116,7 +116,7 @@ try {
   assert.equal(await workspace.locator("#clipsSection").isVisible(), true);
   assert.equal(await workspace.locator("#clipsSearchButton").isDisabled(), true);
   assert.equal(await workspace.locator('[data-view="clips"]').getAttribute("aria-pressed"), "true");
-
+  await workspace.locator('[data-view="list"]').click();
   assert.equal(await workspace.locator("#directory").isVisible(), true);
   assert.equal(await workspace.locator('[data-view="list"]').getAttribute("aria-pressed"), "true");
 
