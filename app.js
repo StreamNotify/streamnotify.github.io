@@ -737,6 +737,27 @@ function render() {
 }
 
 
+function getDefaultChannelOrderIds() {
+  const getDisplayedStatus = channel => {
+    const id = String(channel.id);
+    const currentStatus = channelStatuses.get(id);
+    return currentStatus === "checking" ? lastConfirmedStatuses.get(id) : currentStatus;
+  };
+  return channels.slice().sort((a, b) => {
+    const aOnline = getDisplayedStatus(a) === "online";
+    const bOnline = getDisplayedStatus(b) === "online";
+    if (aOnline !== bOnline) return Number(bOnline) - Number(aOnline);
+    if (aOnline) {
+      const aViewers = Number(channelDetails.get(a.url)?.viewers) || 0;
+      const bViewers = Number(channelDetails.get(b.url)?.viewers) || 0;
+      if (aViewers !== bViewers) return bViewers - aViewers;
+    }
+    const aName = channelDetails.get(a.url)?.displayName || a.name;
+    const bName = channelDetails.get(b.url)?.displayName || b.name;
+    return aName.localeCompare(bName, activeLocale(), { sensitivity: "base", numeric: true });
+  }).map(channel => String(channel.id));
+}
+
 async function saveChannelOrder() {
   const completeOrder = [
     ...(channelOrderIds || []),
