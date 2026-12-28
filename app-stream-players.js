@@ -36,6 +36,7 @@ function createStreamerInlinePlayer(channel) {
       frame.style.transform = "scale(" + scale + ")";
     };
     const observer = new ResizeObserver(resizeKickPlayer);
+    player._resizeObserver = observer;
     observer.observe(player);
     resizeKickPlayer();
   }
