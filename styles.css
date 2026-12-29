@@ -211,9 +211,10 @@ body.clips-view .view-tabs .stats{
 }
 
 
-/* Text-entry fields use their own border/focus styling, never a browser outline. */
-input:focus-visible,
-textarea:focus-visible {
+/* Remove only the extra focus rectangle from these two compact fields.
+   Keep their original 1px border and component-specific focus colors. */
+.notification-category-search:focus-visible,
+.notification-threshold-input:focus-visible {
   outline: none;
 }
 
