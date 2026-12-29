@@ -238,3 +238,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Long ended-stream dates and list metadata must wrap safely inside their existing regions.
 - Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. Assert that the document has no horizontal overflow at each width.
 - Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of responsive-only work.
+
+
+## Responsive header layout
+
+- At widths up to 980px, keep the StreamNotify brand on its own first row and place the existing account/action controls in a separate row beneath it, aligned to the right.
+- Allow the control row to wrap naturally when all controls cannot fit; never shrink buttons into unreadable widths or let them overflow the viewport.
+- At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
+- Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
+- Check both guest and authenticated headers at 320, 360, 390, 430, 470, 600, 760, 820, and 980px.
