@@ -51,6 +51,11 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - The RU/EN language switch uses the same typography as neighboring header action buttons (`.button`): Inter, `--sh-type-13` (13px), and `--sh-weight-bold` (700).
 - Do not assign the language switch a separate display-size font or line-height. Keep its existing minimum width, padding, position, and button dimensions unchanged.
 
+## Input focus appearance
+
+- All text, numeric, search, and category input fields must use a border only when focused. Never show a glow, halo, or box-shadow around an input field or its search container.
+- Keep the existing focus border color for each field; remove only the focus shadow. Do not change field dimensions, typography, spacing, or input behavior.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
