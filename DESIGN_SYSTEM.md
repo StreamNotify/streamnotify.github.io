@@ -203,3 +203,10 @@ No exact duplicate literal color values were found among the centralized color t
 - Show an upward chevron while the player is closed; show a downward chevron while it is open. Keep the toggle at the same top-center position in both states.
 - Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
 - Keep the player toggle absolutely positioned at the card's top center so opening the player does not shift the control. Preserve the existing player placement and all other card content positions.
+
+
+### Collapsed streamer card while the player is open
+
+- When an inline player is open, visually hide the card's avatar, streamer information, status, and action controls; show only the player and its existing arrow toggle.
+- Preserve the hidden card content's layout space so the player dimensions and the arrow's established position do not shift. Hidden controls must not receive pointer interaction.
+- Hide the platform watermark while the card is in this player-only state. Restore all card content and the watermark when the player closes.
