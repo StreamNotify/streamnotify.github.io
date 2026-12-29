@@ -606,22 +606,28 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     max-width: clamp(72px, 18vw, 120px);
   }
 
+  /* Keep search and the primary directory action in their desktop positions. */
   .section-heading {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
   }
   .section-heading .searchbox {
-    width: 100%;
-    max-width: none;
+    width: auto;
+    max-width: 330px;
     min-width: 0;
-    flex: 1 1 100%;
+    flex: 1 1 0;
   }
   .directory-actions {
-    width: 100%;
+    width: auto;
     min-width: 0;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+  }
+  .directory-actions > #addButton {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }
 
