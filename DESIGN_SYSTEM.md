@@ -46,10 +46,10 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` at every viewport width; keep all three counters visually consistent.
 - Preserve the existing font families, weights, spacing, colors, alignment, selection, and clickable filter behavior when changing these sizes.
 
-## Language switch typography
+## Interface language
 
-- The RU/EN language switch uses the same typography as neighboring header action buttons (`.button`): Inter, `--sh-type-13` (13px), and `--sh-weight-bold` (700).
-- Do not assign the language switch a separate display-size font or line-height. Keep its existing minimum width, padding, position, and button dimensions unchanged.
+- StreamNotify is a Russian-only website. Keep all interface text, status labels, dates, dialogs, accessibility labels, browser Push notifications, and Telegram notifications in Russian.
+- Do not add a language selector, language persistence, English translations, or alternate English UI strings.
 
 ## Input focus appearance
 
@@ -127,7 +127,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ### Accessibility contrast refinements
 
-The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. The streamer directory exposes a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
+The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. The streamer directory exposes a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
 
 ## Change checklist
 - Does the page preserve the approved desktop layout at every viewport width, without breakpoint-driven rearrangement?
@@ -167,9 +167,9 @@ The GitHub Actions quality workflow runs on every push and on pull requests targ
 - every CSS custom property referenced by the application is defined exactly once;
 - CSS font families, sizes, and weights use approved design tokens;
 - `styles.css` contains no hardcoded hexadecimal colors;
-- Russian source phrases have unique English translation entries and static page copy has matching translations.
+- The website interface and all notification delivery copy remain Russian-only; no language selector or English translation layer is present.
 - Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, and dynamic status updates are announced.
-- The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and narrow viewports with the fixed desktop layout.
+- The browser smoke test covers guest and authenticated Russian-only shells, view navigation, dialog keyboard dismissal, and narrow viewports with the fixed desktop layout.
 - Axe reports no WCAG 2.0/2.1 A/AA or best-practice violations on the tested guest and authenticated states.
 - Lighthouse runs against the guest page and prints performance, accessibility, best-practice, and SEO scores in the workflow log. Scores are recorded rather than hidden behind a brittle pass threshold.
 
@@ -262,7 +262,7 @@ No exact duplicate literal color values were found among the centralized color t
 - Each authenticated streamer card includes an “Онлайн выше” notification option with a numeric viewer threshold field (default 10,000).
 - When enabled, send one notification when the live viewer count rises above that channel's saved threshold. If the count later falls to or below the threshold and rises above it again, notify again.
 - The checkbox and threshold are saved independently per channel in Supabase. Disabling the checkbox suppresses viewer-threshold alerts; the threshold value remains saved.
-- Deliver threshold alerts through the existing browser Push and connected Telegram channels, using the account's selected notification language.
+- Deliver threshold alerts through the existing browser Push and connected Telegram channels, in Russian.
 - Viewer counts are checked by the server-side scheduled notification poll for Twitch and Kick. A missing/failed viewer-count response must not be interpreted as zero or trigger an alert.
 - Keep the existing card layout, typography, colors, and all other notification behavior unchanged. Do not add responsive rules or screen-width-specific layout changes.
 
