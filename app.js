@@ -669,8 +669,12 @@ function render() {
 
             const results = document.createElement("div");
             results.className = "notification-category-results";
+            let categorySearchDebounce = null;
             categoryInput.addEventListener("input", () => {
-              searchNotificationCategories(channel, categoryInput.value, results);
+              if (categorySearchDebounce) clearTimeout(categorySearchDebounce);
+              categorySearchDebounce = setTimeout(() => {
+                searchNotificationCategories(channel, categoryInput.value, results);
+              }, 250);
             });
             configureButton.addEventListener("click", () => {
               const opening = picker.classList.contains("hidden");
