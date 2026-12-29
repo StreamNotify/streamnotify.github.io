@@ -126,16 +126,10 @@ test("static Russian interface copy has English translations", () => {
   assert.deepEqual(missing, [], "every static Russian interface string must have an English translation");
 });
 
-test("dynamic Russian messages have translation patterns", () => {
-  const requiredPatterns = [
-    "[/^Удалить канал «(.+)» из твоего списка\\?$/",
-    "[/^Удалить выбранные каналы \\(«(.+)»\\)\\?$/",
-    "[/^Не удалось сохранить порядок: (.+)$/",
-    "[/^Загрузка завершена: (.+)$/"
-  ];
-  for (const requiredPattern of requiredPatterns) {
-    assert.ok(translations.includes(requiredPattern), "missing translation pattern: " + requiredPattern);
-  }
+test("Russian-only runtime preserves application messages unchanged", () => {
+  assert.match(translations, /const identity = value => String\\(value\\)/);
+  assert.match(translations, /language: "ru"/);
+  assert.doesNotMatch(translations, /"en"|English|translationTable/);
 });
 
 test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
