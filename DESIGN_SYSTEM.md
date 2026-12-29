@@ -250,6 +250,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Do not show these account-specific controls to signed-out visitors. Preserve the existing card and player-toggle behavior.
 
 
+## Notification category configure control
+
+- The **“Настроить”** control (`.notification-category-config`) is a text-style button and must never be underlined, in its default or hover state.
+- Keep its existing accent text color, typography, cursor, and spacing. Do not add a text underline or underline offset.
+- Do not change the behavior or layout of the category picker.
+
 ## Per-streamer viewer-threshold notifications
 
 - Each authenticated streamer card includes an “Онлайн выше” notification option with a numeric viewer threshold field (default 10,000).
