@@ -211,6 +211,12 @@ body.clips-view .view-tabs .stats{
 }
 
 
+/* Text-entry fields use their own border/focus styling, never a browser outline. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
 /* Visible keyboard focus for non-text-entry controls and navigation. */
 button:focus-visible,
 a:focus-visible,
