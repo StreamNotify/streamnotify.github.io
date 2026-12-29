@@ -506,3 +506,5 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 .notification-category-result{width:100%;padding:7px 8px;border:0;border-radius:5px;background:transparent;color:var(--sh-text);font:var(--sh-weight-medium) var(--sh-type-11) var(--sh-font-body);text-align:left;cursor:pointer}
 .notification-category-result:hover{background:var(--sh-surface-muted)}
 .notification-category-message{padding:7px 8px;color:var(--sh-text-muted);font-size:var(--sh-type-10);line-height:1.4}
+/* Поля ввода: только обводка, без свечения при фокусе. */
+input:focus, textarea:focus, select:focus, .searchbox:focus-within{box-shadow:none!important}
