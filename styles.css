@@ -567,3 +567,27 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 /* Streamer avatars are the single channel link; preserve the existing avatar dimensions. */
 .avatar-link{display:block;flex:0 0 43px;width:43px;height:43px;border-radius:12px;line-height:0;text-decoration:none;outline-offset:3px}
 .avatar-link .avatar{width:43px;height:43px}
+
+
+/* Keep the player toggle anchored to the original 100px card.
+   The player opens above the card; it must not become a flex row that
+   pushes the toggle upward when the card expands. The top margin reserves
+   the player's vertical space in the grid while the card itself stays put. */
+.streamer-card:has(.streamer-inline-player) {
+  height: 100px;
+  padding-top: 14px;
+  flex-wrap: nowrap;
+  margin-top: calc(56.25% + 10px);
+}
+.streamer-card:has(.streamer-inline-player) > .streamer-player-toggle {
+  top: 7px;
+}
+.streamer-card .streamer-inline-player {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% + 10px);
+  order: initial;
+  flex: none;
+  width: calc(100% - 28px);
+  aspect-ratio: 16 / 9;
+}
