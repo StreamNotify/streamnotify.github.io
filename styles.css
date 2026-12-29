@@ -67,6 +67,7 @@ html.logged-out .app-page-title{display:none!important}
 .notification-option input[type="checkbox"]{width:14px;height:14px;margin:0;accent-color:var(--sh-accent-check);cursor:pointer;flex:0 0 auto}
 .notification-threshold-row{display:flex;align-items:center;gap:7px}
 .notification-threshold-input{width:68px;height:23px;padding:2px 5px;border:1px solid var(--sh-border-input);border-radius:4px;background:var(--sh-surface-input);color:var(--sh-text);font-family:var(--sh-font-body);font-size:var(--sh-type-11);font-variant-numeric:tabular-nums;outline-offset:2px}
+.notification-threshold-input:focus{border-color:var(--sh-accent);box-shadow:0 0 0 3px var(--sh-color-35c96b18);outline:none}
 
 /* Статус и связанное с ним время/дата отображаются в одной строке. */
 .streamer-status-wrap{display:flex;flex-direction:row;align-items:center;gap:4px;flex-shrink:0;margin-top:4px}
