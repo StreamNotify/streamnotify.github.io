@@ -159,11 +159,11 @@ test("streamer avatars open their channel in a new tab and nicknames have no pla
   const renderStart = app.indexOf("function render() {");
   assert.ok(renderStart >= 0, "streamer render function must be present");
   const renderFunction = app.slice(renderStart);
-  assert.match(renderFunction, /avatarLink\\.href = channel\\.url/);
-  assert.match(renderFunction, /avatarLink\\.target = "_blank"/);
-  assert.match(renderFunction, /avatarLink\\.rel = "noopener noreferrer"/);
-  assert.match(renderFunction, /avatarLink\\.replaceChildren\\(avatar\\)/);
-  assert.match(renderFunction, /name\\.append\\(nameLabel\\)/);
+  assert.match(renderFunction, /avatarLink\.href = channel\.url/);
+  assert.match(renderFunction, /avatarLink\.target = "_blank"/);
+  assert.match(renderFunction, /avatarLink\.rel = "noopener noreferrer"/);
+  assert.match(renderFunction, /avatarLink\.replaceChildren\(avatar\)/);
+  assert.match(renderFunction, /name\.append\(nameLabel\)/);
   assert.doesNotMatch(renderFunction, /streamer-name-platform|platformLink/);
 });
 
