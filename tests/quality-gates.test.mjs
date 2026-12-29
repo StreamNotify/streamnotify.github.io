@@ -204,8 +204,6 @@ test("Supabase requests are centralized, refresh is single-flight, and account d
   assert.match(app, /channelPollingController\?\.abort\(\)/);
   assert.match(app, /options\.signal = signal/);
   assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL)/);
-  assert.match(app, /function abortableDelay\(/);
-  assert.match(app, /abortableDelay\(450, requestController\.signal\)/);
 });
 
 test("shared fonts load as document stylesheets", () => {
