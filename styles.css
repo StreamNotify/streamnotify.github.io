@@ -60,33 +60,11 @@ html.logged-out .app-page-title{display:none!important}
 
 
 
-/* Compact notification menu inside streamer card actions */
-.notification-menu{position:relative;display:flex;align-items:center}
-.notification-trigger{list-style:none;cursor:pointer;font-size:var(--sh-type-17)}
-.notification-trigger::-webkit-details-marker{display:none}
-.notification-trigger::marker{content:""}
-.notification-trigger svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.notification-menu[open] .notification-trigger{color:var(--sh-accent-strong);background:var(--sh-accent-soft);border-color:var(--sh-color-bfe7cb)}
-.notification-settings{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:flex;flex-direction:column;gap:10px;min-width:190px;padding:13px;background:var(--sh-white);border:1px solid var(--sh-color-dce8de);border-radius:10px;box-shadow:0 12px 32px var(--sh-color-1b30201c);margin:0}
-.notification-menu-title{font-size:var(--sh-type-11);font-weight:var(--sh-weight-extrabold);color:var(--sh-text-strong);padding-bottom:8px;border-bottom:1px solid var(--sh-divider-soft)}
+/* Notification preferences are always visible inside each streamer card. */
+.notification-settings{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;margin:0}
+.notification-menu-title{font-size:var(--sh-type-11);font-weight:var(--sh-weight-extrabold);color:var(--sh-text-strong);padding-bottom:2px}
 .notification-option{display:flex;align-items:center;gap:8px;color:var(--sh-text-label);font-size:var(--sh-type-11);line-height:1.3;white-space:nowrap;cursor:pointer}
 .notification-option input{width:14px;height:14px;margin:0;accent-color:var(--sh-accent-check);cursor:pointer;flex:0 0 auto}
-.streamer-card:has(.notification-menu[open]){position:relative;z-index:10}
-
-
-/* Цвета колокольчика совпадают с кнопками мультистрима и удаления. */
-.notification-menu.notifications-all-enabled > .notification-trigger {
-  color: var(--sh-accent-strong);
-}
-.notification-menu.notifications-all-enabled > .notification-trigger svg {
-  stroke: var(--sh-accent-strong);
-}
-.notification-menu.notifications-none-enabled > .notification-trigger {
-  color: var(--sh-danger);
-}
-.notification-menu.notifications-none-enabled > .notification-trigger svg {
-  stroke: var(--sh-danger);
-}
 
 /* Статус и связанное с ним время/дата отображаются в одной строке. */
 .streamer-status-wrap{display:flex;flex-direction:row;align-items:center;gap:4px;flex-shrink:0;margin-top:4px}
