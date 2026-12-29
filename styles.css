@@ -705,3 +705,36 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     white-space: normal;
   }
 }
+
+
+/* Compact live counters: scale labels and give each filter its own wrapping column. */
+@media (max-width: 760px) {
+  .view-tabs .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+  }
+  .view-tabs .stat-filter {
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    white-space: normal;
+    text-align: center;
+  }
+  .view-tabs .stat-filter .stat-value {
+    font-size: clamp(var(--sh-type-13), 3vw, var(--sh-type-17));
+    line-height: 1.1;
+  }
+  .view-tabs .stat-filter .stat-label {
+    max-width: 100%;
+    font-size: clamp(var(--sh-type-10), 2.4vw, var(--sh-type-14));
+    line-height: 1.15;
+    letter-spacing: .3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
