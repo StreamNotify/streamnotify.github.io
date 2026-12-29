@@ -760,7 +760,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     flex: 1 1 100%;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 8px;
   }
   .topbar-right > .button,
