@@ -104,6 +104,14 @@ try {
       body: JSON.stringify(result)
     });
   });
+  await workspace.route("https://decapi.me/twitch/uptime/**", async route => {
+    const login = new URL(route.request().url()).pathname.split("/").filter(Boolean).pop();
+    await route.fulfill({
+      status: 200,
+      contentType: "text/plain",
+      body: login === "secondchannel" ? "2 hours" : "STREAMHUB_OFFLINE"
+    });
+  });
   await workspace.goto(origin, { waitUntil: "domcontentloaded" });
   await workspace.locator("#workspaceLoader").waitFor({ state: "visible" });
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
