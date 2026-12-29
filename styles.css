@@ -495,7 +495,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 .avatar-link .avatar{width:43px;height:43px}
 
 
-/* Responsive layout hardening: reflow existing components without changing their visual system. */
+/* Legacy responsive overrides removed; keep the approved desktop layout fixed. */
 
 
 
@@ -511,7 +511,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 
 
 
-/* Responsive header: keep language and Kick auth in the top row; status controls share a row below. */
+/* Keep the original desktop header arrangement at every viewport width. */
 
 
 
