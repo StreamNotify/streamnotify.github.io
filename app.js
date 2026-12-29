@@ -614,12 +614,12 @@ function render() {
         menuTitle.className = "notification-menu-title";
         menuTitle.textContent = "Уведомления";
         settings.append(menuTitle);
-        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000 };
+        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
         settings.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category && prefs.notify_viewers);
         settings.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category && !prefs.notify_viewers);
         [
           { key: "notify_live", label: "Начало трансляции" },
-          { key: "notify_category", label: "Смена категории" },
+          { key: "notify_category", label: "Выбранные категории" },
           { key: "notify_viewers", label: "Онлайн выше" }
         ].forEach(item => {
           const setting = document.createElement("label");
@@ -631,7 +631,58 @@ function render() {
           const caption = document.createElement("span");
           caption.textContent = item.label;
           setting.append(checkbox, caption);
-          if (item.key === "notify_viewers") {
+          if (item.key === "notify_category") {
+            const categoryRow = document.createElement("div");
+            categoryRow.className = "notification-category-row";
+            categoryRow.append(setting);
+
+            const configureButton = document.createElement("button");
+            configureButton.className = "notification-category-config";
+            configureButton.type = "button";
+            configureButton.textContent = "Настроить";
+            configureButton.setAttribute("aria-label", "Выбрать категории для " + channel.name);
+
+            const picker = document.createElement("div");
+            picker.className = "notification-category-picker hidden";
+            const categoryInput = document.createElement("input");
+            categoryInput.className = "notification-category-search";
+            categoryInput.type = "search";
+            categoryInput.autocomplete = "off";
+            categoryInput.placeholder = "Поиск игры или категории...";
+            categoryInput.setAttribute("aria-label", "Поиск игры или категории");
+
+            const selected = document.createElement("div");
+            selected.className = "notification-category-selected";
+            const selectedCategories = Array.isArray(prefs.notify_categories) ? prefs.notify_categories : [];
+            selectedCategories.forEach(category => {
+              const chip = document.createElement("button");
+              chip.className = "notification-category-chip";
+              chip.type = "button";
+              chip.textContent = category.name + " ×";
+              chip.title = "Удалить категорию " + category.name;
+              chip.addEventListener("click", () => {
+                saveNotificationPreference(channel, "notify_categories",
+                  selectedCategories.filter(item => String(item.id) !== String(category.id)));
+              });
+              selected.append(chip);
+            });
+
+            const results = document.createElement("div");
+            results.className = "notification-category-results";
+            categoryInput.addEventListener("input", () => {
+              searchNotificationCategories(channel, categoryInput.value, results);
+            });
+            configureButton.addEventListener("click", () => {
+              const opening = picker.classList.contains("hidden");
+              picker.classList.toggle("hidden", !opening);
+              card.classList.toggle("category-picker-open", opening);
+              if (opening) categoryInput.focus();
+            });
+
+            categoryRow.append(configureButton);
+            picker.append(categoryInput, selected, results);
+            settings.append(categoryRow, picker);
+          } else if (item.key === "notify_viewers") {
             const thresholdRow = document.createElement("div");
             thresholdRow.className = "notification-threshold-row";
             const thresholdInput = document.createElement("input");
