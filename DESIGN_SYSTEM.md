@@ -244,7 +244,8 @@ No exact duplicate literal color values were found among the centralized color t
 
 - At widths up to 980px, keep the StreamNotify brand in the top row on the left.
 - Keep **all Kick authentication elements** together in the same top row, aligned to the right opposite the brand: the guest “Войти через Kick” button, or the authenticated account profile (avatar and name) together with the “Выйти” button. No Kick authentication element may move into the lower control stack.
-- Stack every non-authentication header control directly beneath the brand in one vertical column, aligned to the logo's left edge. Preserve their exact DOM order; each visible control occupies its own line.
+- Keep the RU/EN language switch in the top row beside the complete Kick authentication group, opposite the brand; it must not drop into the lower controls when the viewport narrows.
+- Place the visible notification and Telegram status buttons directly beneath the brand, aligned left and side by side on one horizontal row. They may wrap only if the available width genuinely requires it.
 - At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
 - Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
 - Check guest and authenticated headers at 320, 360, 390, 430, 470, 600, 760, 820, and 980px.
