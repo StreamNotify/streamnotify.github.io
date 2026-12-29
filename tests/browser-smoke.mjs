@@ -54,12 +54,14 @@ try {
   guest.on("pageerror", error => guestErrors.push(error.message));
   await guest.goto(origin, { waitUntil: "domcontentloaded" });
   await guest.locator("#languageSwitch").waitFor();
+  assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
   assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "RU");
   await guest.locator("#languageSwitch").click();
-  assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
-  assert.equal((await guest.locator('[data-view="list"]').innerText()).trim(), "Стримеры");
-  await guest.locator("#languageSwitch").click();
   assert.equal(await guest.locator("html").getAttribute("lang"), "en");
+  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "EN");
+  await guest.locator("#languageSwitch").click();
+  assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
+  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "RU");
   for (const width of [320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, 1280]) {
     await guest.setViewportSize({ width, height: 900 });
     const dimensions = await guest.evaluate(() => ({
