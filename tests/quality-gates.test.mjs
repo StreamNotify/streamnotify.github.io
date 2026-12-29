@@ -286,7 +286,7 @@ test("cached channel names are URL-validated and cached stream details expire in
 });
 
 test("Twitch profile-only and partial responses preserve the last confirmed live details", () => {
-  const status = appAndTranslations[3];
+  const status = appAndTranslations[2];
   assert.match(status, /const previousDetail = channelDetails\.get\(channel\.url\)/);
   assert.match(status, /typeof detail\.isLive !== "boolean"/);
   assert.match(status, /isLive: previousDetail\?\.isLive \?\? null/);
@@ -296,7 +296,7 @@ test("Twitch profile-only and partial responses preserve the last confirmed live
 
 test("Twitch profile pictures are preloaded and only swapped after successful decoding", () => {
   const edge = edgeFunction;
-  const status = appAndTranslations[4];
+  const status = appAndTranslations[2];
   assert.match(edge, /user\?\.logo/);
   assert.match(edge, /profilePicture:\s*twitchProfile\?\.profilePicture/);
   assert.ok(status.includes('detail.profilePicture.startsWith("https://")'));
