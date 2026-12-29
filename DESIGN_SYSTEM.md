@@ -240,3 +240,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of this layout change.
 - Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. At widths below 1180px, assert that the fixed layout width remains 1180px and horizontal scrolling is available.
 
+
+
+## Inline notification settings in streamer cards
+
+- Remove the bell icon and its dropdown from streamer cards.
+- For an authenticated user, show the existing per-streamer notification controls directly and continuously inside the card: “Уведомления”, “Начало трансляции”, and “Смена категории”.
+- Keep both checkboxes connected to the existing per-channel preference save flow and preserve their saved/default values. This is a presentation change only; do not alter Push, Telegram, or notification delivery behavior.
+- Keep the settings compact and aligned within the existing card layout. Reuse the current typography and color tokens; do not add new colors, tokens, responsive rules, or screen-width-specific layout changes.
+- Do not show these account-specific controls to signed-out visitors. Preserve the existing card and player-toggle behavior.
