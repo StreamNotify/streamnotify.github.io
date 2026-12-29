@@ -31,12 +31,9 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 
 ## Keyboard focus
 
-- Keep the green `:focus-visible` outline for buttons, links, selects, and other keyboard-operable non-text-entry controls so keyboard navigation remains clear.
-- For `.notification-threshold-input` (numeric “Online above” field), suppress the browser focus ring in the full `:focus` state, including mouse clicks, and explicitly preserve the normal `1px solid var(--sh-border-input)` border. Do not add a focus glow or box-shadow.
-- The category search `.notification-category-search` may suppress its extra focus-visible outline independently.
-- Do not apply a global `outline: none` rule to all `input` or `textarea` elements. Other fields retain their existing component-specific focus treatment.
-- Preserve the search container's existing green focus border and soft green focus glow from `.searchbox:focus-within`; do not add a separate outline to its input.
-- Keep the green keyboard-focus outline for buttons, links, selects, and other keyboard-operable controls.
+- Keep the green `:focus-visible` outline for buttons, links, selects, textareas, and other keyboard-operable controls so keyboard navigation remains clear.
+- **Exception — streamer search field:** suppress only the rectangular `:focus-visible` outline on the search input. Preserve the search container's existing green focus border and soft green focus glow from `.searchbox:focus-within`.
+- Keep this exception scoped to `.searchbox`; do not weaken keyboard-focus visibility for other inputs or controls.
 
 ## Statistics text selection
 
