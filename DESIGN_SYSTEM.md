@@ -29,6 +29,12 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Keep the existing StreamNotify green button background and established button dimensions, spacing, and typography. Do not introduce a separate Kick-colored background for this authentication button.
 - If the official asset URL or format changes, verify the replacement against Kick's official brand resources before updating the implementation and this rule.
 
+## Keyboard focus
+
+- Keep the green `:focus-visible` outline for buttons, links, selects, textareas, and other keyboard-operable controls so keyboard navigation remains clear.
+- **Exception — streamer search field:** do not show a focus outline, green border, or focus glow when the search input receives focus. The search field remains fully keyboard-operable; only its visual focus highlight is suppressed.
+- Keep this exception scoped to `.searchbox`; do not weaken keyboard-focus visibility for other inputs or controls.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
