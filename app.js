@@ -606,22 +606,17 @@ function render() {
       });
 
       if (localStorage.getItem(KICK_SESSION_KEY)) {
-        const notificationMenu = document.createElement("details");
-        notificationMenu.className = "notification-menu";
-        const trigger = document.createElement("summary");
-        trigger.className = "icon-button notification-trigger";
-        trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>';
-        trigger.title = "Настройки уведомлений";
-        trigger.setAttribute("aria-label", "Настройки уведомлений для " + channel.name);
         const settings = document.createElement("div");
         settings.className = "notification-settings";
+        settings.setAttribute("role", "group");
+        settings.setAttribute("aria-label", "Настройки уведомлений для " + channel.name);
         const menuTitle = document.createElement("div");
         menuTitle.className = "notification-menu-title";
         menuTitle.textContent = "Уведомления";
         settings.append(menuTitle);
         const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false };
-        notificationMenu.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category);
-        notificationMenu.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category);
+        settings.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category);
+        settings.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category);
         [
           { key: "notify_live", label: "Начало трансляции" },
           { key: "notify_category", label: "Смена категории" }
@@ -637,10 +632,7 @@ function render() {
           setting.append(checkbox, caption);
           settings.append(setting);
         });
-        notificationMenu.append(trigger, settings);
-        actions.append(notificationMenu);
-      } else {
-        // The player toggle is positioned independently at the top-center of the card.
+        actions.append(settings);
       }
     } else {
       // Platform navigation is available through the platform label beside the nickname.
