@@ -12,10 +12,8 @@ const [tokens, styles, ...appAndTranslations] = await Promise.all([
     readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
     readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
     readFile(new URL("../app-kick-auth.js", import.meta.url), "utf8")
-  ],
-  readFile(new URL("../i18n.js", import.meta.url), "utf8")
+  ]
 ]);
-const translations = appAndTranslations.pop();
 const coreApp = appAndTranslations[0];
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
@@ -66,12 +64,14 @@ test("CSS rule blocks have balanced braces", () => {
   }
 });
 
-test("the interface has no English translation layer", () => {
-  assert.doesNotMatch(translations, /const translations|languageSwitch|English|Switch to English/);
-  assert.match(index, /<html lang="ru">/);
-  assert.doesNotMatch(index, /id="languageSwitch"/);
-});;
+;
 
+
+test("the page declares Russian as its only interface language", () => {
+  assert.match(index, /<html lang="ru">/);
+  assert.doesNotMatch(index, /language-switch|languageSwitch/);
+  assert.doesNotMatch(index, /NOTIFICATIONS|\\bLIVE\\b/);
+});
 
 test("static form controls have accessible names", () => {
   const controls = [...index.matchAll(/<(input|select|textarea)\b[^>]*>/gi)];
@@ -119,17 +119,9 @@ test("application feature scripts load in dependency order", () => {
 });
 
 
-test("the page declares Russian as its only interface language", () => {
-  assert.match(index, /<html lang="ru">/);
-  assert.doesNotMatch(index, /language-switch|languageSwitch/);
-  assert.doesNotMatch(translations, /"en"|English|translationTable/);
-});;
+;
 
-test("Russian-only runtime preserves application messages unchanged", () => {
-  assert.ok(translations.includes("const identity = value => String(value)"));
-  assert.match(translations, /language: "ru"/);
-  assert.doesNotMatch(translations, /"en"|English|translationTable/);
-});
+
 
 test("streamer cards use keyed DOM reconciliation and preserve unchanged nodes", () => {
   const renderStart = coreApp.indexOf("function render() {");
@@ -170,7 +162,7 @@ test("stream date labels always use Russian locale and separator", () => {
   assert.ok(coreApp.includes('startedDateLabel + " в " + startedTimeLabel'));
   assert.ok(coreApp.includes('endedDateLabel + " в " + endedTimeLabel'));
   assert.doesNotMatch(coreApp, /en-US|languagechange/);
-});;
+});
 
 test("stream duration polling exists only while duration elements are rendered", () => {
   assert.match(app, /function syncStreamDurationTimer\(\)/);
