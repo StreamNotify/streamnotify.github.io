@@ -614,12 +614,15 @@ function render() {
         menuTitle.className = "notification-menu-title";
         menuTitle.textContent = "Уведомления";
         settings.append(menuTitle);
-        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
-        settings.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category && prefs.notify_viewers);
-        settings.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category && !prefs.notify_viewers);
+        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_selected_categories: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
+        const allEnabled = prefs.notify_live && prefs.notify_category && prefs.notify_selected_categories && prefs.notify_viewers;
+        const noneEnabled = !prefs.notify_live && !prefs.notify_category && !prefs.notify_selected_categories && !prefs.notify_viewers;
+        settings.classList.toggle("notifications-all-enabled", allEnabled);
+        settings.classList.toggle("notifications-none-enabled", noneEnabled);
         [
           { key: "notify_live", label: "Начало трансляции" },
-          { key: "notify_category", label: "Выбранные категории" },
+          { key: "notify_category", label: "Смена категории" },
+          { key: "notify_selected_categories", label: "Выбранные категории" },
           { key: "notify_viewers", label: "Онлайн выше" }
         ].forEach(item => {
           const setting = document.createElement("label");
@@ -631,7 +634,7 @@ function render() {
           const caption = document.createElement("span");
           caption.textContent = item.label;
           setting.append(checkbox, caption);
-          if (item.key === "notify_category") {
+          if (item.key === "notify_selected_categories") {
             const categoryRow = document.createElement("div");
             categoryRow.className = "notification-category-row";
             categoryRow.append(setting);
