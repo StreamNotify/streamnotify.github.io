@@ -242,8 +242,9 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Responsive header layout
 
-- At widths up to 980px, keep the StreamNotify brand first, then stack every existing header control directly beneath it in one vertical column, aligned to the logo's left edge.
-- Preserve the exact DOM order of the controls; each visible control occupies its own line. Do not wrap controls into a horizontal multi-row group or reorder them.
+- At widths up to 980px, keep the StreamNotify brand first and stack the existing header controls directly beneath it in one vertical column, aligned to the logo's left edge.
+- Exception: the authenticated Kick profile (avatar and account name) stays in the top row, right-aligned opposite the logo; it must not join the vertical control stack.
+- Preserve the exact DOM order of the remaining controls; each visible control occupies its own line. Do not wrap them into a horizontal multi-row group or reorder them.
 - At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
 - Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
 - Check both guest and authenticated headers at 320, 360, 390, 430, 470, 600, 760, 820, and 980px.
