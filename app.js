@@ -252,7 +252,10 @@ async function loadRemoteChannels() {
     loadNotificationPreferences({ signal, generation }),
     loadChannelStates({ signal, generation }),
     loadChannelAvatars(),
-    checkStreamDetails()
+    checkStreamDetails(),
+    // Resolve every platform's initial status before releasing the startup screen.
+    checkTwitchStatuses(),
+    checkKickStatuses()
   ];
   if (!channelStatesTimer && channels.length) channelStatesTimer = setInterval(loadChannelStates, 60000);
   await Promise.allSettled(backgroundTasks);
