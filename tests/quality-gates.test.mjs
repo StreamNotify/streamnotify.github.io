@@ -210,39 +210,43 @@ test("shared fonts load as document stylesheets", () => {
 });
 
 
-test("language switch accessible label includes its visible language code", () => {
-  assert.match(translations, /RU — Switch to Russian/);
-  assert.match(translations, /EN — Переключить на английский/);
+test("language switch shows the current-language flag and has a localized accessible label", () => {
+  assert.match(index, /id="languageSwitch"/);
+  assert.match(i18n, /const flag = language === "en" \? "🇬🇧" : "🇷🇺"/);
+  assert.match(i18n, /button\.textContent !== flag/);
+  assert.match(i18n, /button\.setAttribute\("aria-label", language === "en" \? "Current language: English" : "Текущий язык: русский"\)/);
 });
 
 test("guest landing text uses approved high-contrast color tokens", () => {
-  assert.match(styles, /\.brand-accent\{[^}]*color:var\(--sh-accent-contrast\)/);
+  assert.match(styles, /\.brand-word\{color:var\(--sh-text\)\}/);
   assert.match(styles, /\.eyebrow\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.hero h1 span\{color:var\(--sh-accent-strong\)\}/);
   assert.match(styles, /\.hero p\{color:var\(--sh-text-label\)/);
-  assert.doesNotMatch(index, /id="languageSwitch"[^>]*(?:aria-label|title)=/);
+  assert.match(index, /class="brand-cutout"/);
 });
 
-test("authenticated workspace keeps a page heading and high-contrast labels", () => {
+test("authenticated workspace keeps page headings and high-contrast footer branding", () => {
   assert.match(index, /<h1 class="sr-only app-page-title">StreamNotify<\/h1>/);
   assert.match(index, /<h2 class="sr-only">Стримеры<\/h2>/);
   assert.match(styles, /html\.logged-out \.app-page-title\{display:none!important\}/);
   assert.match(styles, /\.view-tab\.active\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.stat-label\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /footer\{[^}]*color:var\(--sh-text-label\)/);
-  assert.match(styles, /\.footer-hub\{[^}]*color:var\(--sh-accent-contrast\)!important/);
+  assert.match(styles, /\.footer-word\{color:var\(--sh-text-strong\)\}/);
+  assert.match(index, /class="footer-brand"[\s\S]*?class="brand-cutout"/);
 });
 
 test("keyboard focus and dynamic status updates are accessible", () => {
   assert.match(styles, /button:focus-visible/);
-  assert.match(styles, /\.view-tabs \.stat-filter\[aria-pressed="true"\] \.stat-label/);
-  assert.match(styles, /\.view-tabs \.stats \{[\s\S]*?justify-content: center/);
-  assert.match(styles, /\.view-tabs \.stat-filter\[aria-pressed="true"\] \.stat-value,[\s\S]*?color: var\(--sh-text\)/);
+  assert.match(styles, /\.view-tabs \.stat-filter \.stat-label\s*\{[^}]*color:\s*var\(--sh-text-label\)/);
+  assert.match(styles, /\.view-tabs\s*\{[^}]*justify-content:\s*center/);
+  assert.match(styles, /\.view-tabs \.stat-filter \.stat-value,[\s\S]*?\.view-tabs \.stat-filter \.stat-label\s*\{[^}]*color:\s*var\(--sh-text-label\)/);
   assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
   assert.match(index, /id="totalCountButton"[^>]*aria-pressed="true"/);
   assert.match(index, /id="twitchLiveButton"[^>]*aria-pressed="false"/);
   assert.match(index, /id="kickLiveButton"[^>]*aria-pressed="false"/);
+  assert.match(index, /id="listMeta"[^>]*aria-live="polite"/);
   assert.doesNotMatch(index, /class="filters"|data-platform=/);
 });
 
@@ -362,11 +366,12 @@ test("streamer cards retain automatic default sorting without manual reorder or 
 test("streamer player toggle is icon-only, top-centered, and reflects expanded state", () => {
   assert.match(app, /playerToggle\.innerHTML = playerExpanded[\s\S]*?m6 9 6 6 6-6[\s\S]*?m6 15 6-6 6 6/);
   assert.match(app, /playerToggle\.setAttribute\("aria-expanded", String\(playerExpanded\)\)/);
-  assert.match(styles, /\.streamer-card>\.streamer-player-toggle\{position:absolute;[^}]*top:7px;left:50%/);
+  assert.match(app, /playerToggle\.setAttribute\("aria-label", playerToggle\.title \+ ": " \+ channel\.name\)/);
+  assert.match(styles, /\.streamer-card>\.streamer-player-toggle\{position:absolute;[^}]*top:-1px;left:50%/);
   assert.match(styles, /\.streamer-inline-player\{position:relative;order:-1;/);
   assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)\{padding-top:31px\}/);
   assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\) > :not\(\.streamer-inline-player\):not\(\.streamer-player-toggle\)\{display:none!important\}/);
-  assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)>\.streamer-player-toggle\{top:7px;bottom:auto\}/);
+  assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)>\.streamer-player-toggle\{top:-1px;bottom:auto\}/);
   assert.match(app, /card\.replaceChildren\(existingPlayer, avatarLink, info, statusWrap, actions, playerToggle\)/);
   assert.match(app, /card\.replaceChildren\(createStreamerInlinePlayer\(channel\), avatarLink, info, statusWrap, actions, playerToggle\)/);
 });
