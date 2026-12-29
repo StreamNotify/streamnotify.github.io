@@ -8,7 +8,7 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 2. Keep the existing light interface and StreamNotify green accent.
 3. Twitch purple and Kick green are reserved for their platform identity marks, not general interface accents.
 4. Red, amber, and semantic green are reserved for status feedback, errors, warnings, and success states.
-5. Preserve existing component dimensions, spacing, hierarchy, and responsive behavior.
+5. Preserve existing component dimensions, spacing, and hierarchy. The site uses a fixed desktop layout at every viewport width; do not add viewport-width breakpoints or mobile rearrangements.
 6. When consolidating legacy values, retain exact rendered colors. Do not remove a compatibility or technical token while existing styles reference it.
 7. Add genuinely new shared tokens here and in `design-system.css` before using them.
 
@@ -45,12 +45,12 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 
 - Clicking a statistics counter applies its filter but must not change the text color or visual emphasis of the selected counter. Keep all three counters' number and label colors constant in both active and inactive states.
 - Within each counter, the numeric value and label must use the same `--sh-text-label` color.
-- Do not place dots or other separator marks between the statistics counters. Create separation with spacing only: use a `30px` gap on desktop, `20px` up to 760px, and `14px` up to 470px. Keep the counters centered and preserve their existing colors and typography.
+- Do not place dots or other separator marks between the statistics counters. Create separation with spacing only: use a fixed `30px` gap at every viewport width. Keep the counters centered and preserve their existing colors and typography.
 - Preserve the existing keyboard `:focus-visible` outline; it is separate from the selected-filter appearance.
 
 ## Statistics typography
 
-- In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` on desktop and `--sh-type-15` on narrow mobile screens; keep all three counters visually consistent.
+- In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` at every viewport width; keep all three counters visually consistent.
 - Preserve the existing font families, weights, spacing, colors, alignment, selection, and clickable filter behavior when changing these sizes.
 
 ## Language switch typography
@@ -130,7 +130,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. The streamer directory exposes a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
 
 ## Change checklist
-- Does the page render exactly as before?
+- Does the page preserve the approved desktop layout at every viewport width, without breakpoint-driven rearrangement?
 - Are shared colors taken from the six base colors, four green roles, semantic states, or platform identity tokens?
 - Are legacy/technical values retained wherever still referenced?
 - Are typography, spacing, component dimensions, and responsive behavior unchanged?
@@ -252,3 +252,11 @@ No exact duplicate literal color values were found among the centralized color t
 - At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
 - Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
 - Check guest and authenticated headers at 320, 360, 390, 430, 470, 600, 760, 820, and 980px.
+
+
+## Fixed desktop layout — no viewport responsiveness
+
+- StreamNotify keeps the approved desktop composition at every screen width. The page has a minimum layout width of `1180px`; narrower screens scroll horizontally instead of shrinking, wrapping, hiding, stacking, or rearranging interface elements.
+- Remove all `max-width` and `min-width` viewport media-query overrides from the site stylesheet. The only permitted media query is `prefers-reduced-motion` because it responds to an accessibility preference, not screen dimensions.
+- Keep the existing desktop dimensions, spacing, typography, card grid, header, hero, search field, action buttons, and navigation unchanged. Do not introduce mobile-specific sizing or positioning.
+- The document viewport remains device-width; horizontal overflow is intentional on screens narrower than the fixed layout width.
