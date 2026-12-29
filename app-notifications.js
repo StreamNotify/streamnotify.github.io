@@ -87,7 +87,11 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
         notify_live: item.notify_live !== false,
         notify_category: item.notify_category === true,
         notify_viewers: item.notify_viewers === true,
-        viewer_threshold: Number.isInteger(Number(item.viewer_threshold)) ? Number(item.viewer_threshold) : 10000
+        viewer_threshold: Number.isInteger(Number(item.viewer_threshold)) ? Number(item.viewer_threshold) : 10000,
+        notify_categories: Array.isArray(item.notify_categories)
+          ? item.notify_categories.filter(category => category && Number.isSafeInteger(Number(category.id)) && typeof category.name === "string")
+              .map(category => ({ id: Number(category.id), name: category.name.trim() })).slice(0, 20)
+          : []
       });
     }
 
@@ -101,7 +105,7 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
 
 async function saveNotificationPreference(channel, key, enabled) {
   const id = String(channel.id);
-  const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000 };
+  const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
   const next = { ...previous, [key]: enabled };
   notificationPreferences.set(id, next);
 
@@ -110,7 +114,7 @@ async function saveNotificationPreference(channel, key, enabled) {
     await pushAccountAction("preferences_update", {
       channel_id: id,
       preference: key,
-      ...(key === "viewer_threshold" ? { value: enabled } : { enabled })
+      ...(["viewer_threshold", "notify_categories"].includes(key) ? { value: enabled } : { enabled })
     });
   } catch (error) {
     notificationPreferences.set(id, previous);
@@ -119,6 +123,71 @@ async function saveNotificationPreference(channel, key, enabled) {
     alert("Не удалось сохранить настройку уведомлений: " + error.message);
   }
 }
+
+let categorySearchSequence = 0;
+async function searchNotificationCategories(channel, rawQuery, resultsElement) {
+  const sequence = ++categorySearchSequence;
+  const query = String(rawQuery || "").trim();
+  resultsElement.replaceChildren();
+  if (query.length < 3) {
+    if (query.length) {
+      const hint = document.createElement("div");
+      hint.className = "notification-category-message";
+      hint.textContent = "Введите минимум 3 символа";
+      resultsElement.append(hint);
+    }
+    return;
+  }
+  const loading = document.createElement("div");
+  loading.className = "notification-category-message";
+  loading.textContent = "Поиск категорий...";
+  resultsElement.append(loading);
+  try {
+    const result = await pushAccountAction("categories_search", { query }, { signal: null });
+    if (sequence !== categorySearchSequence || !resultsElement.isConnected) return;
+    resultsElement.replaceChildren();
+    const categories = Array.isArray(result.categories) ? result.categories : [];
+    const selected = notificationPreferences.get(String(channel.id))?.notify_categories || [];
+    const selectedIds = new Set(selected.map(category => String(category.id)));
+    const available = categories.filter(category =>
+      Number.isSafeInteger(Number(category.id)) && typeof category.name === "string" &&
+      category.name.trim() && !selectedIds.has(String(category.id))
+    );
+    if (!available.length) {
+      const empty = document.createElement("div");
+      empty.className = "notification-category-message";
+      empty.textContent = "Категории не найдены";
+      resultsElement.append(empty);
+      return;
+    }
+    available.forEach(category => {
+      const option = document.createElement("button");
+      option.className = "notification-category-result";
+      option.type = "button";
+      option.textContent = category.name;
+      option.addEventListener("click", () => {
+        const current = notificationPreferences.get(String(channel.id))?.notify_categories || [];
+        if (current.some(item => String(item.id) === String(category.id))) return;
+        if (current.length >= 20) {
+          alert("Можно выбрать не более 20 категорий для одного стримера.");
+          return;
+        }
+        saveNotificationPreference(channel, "notify_categories", [
+          ...current, { id: Number(category.id), name: category.name.trim() }
+        ]);
+      });
+      resultsElement.append(option);
+    });
+  } catch (error) {
+    if (sequence !== categorySearchSequence || !resultsElement.isConnected) return;
+    resultsElement.replaceChildren();
+    const message = document.createElement("div");
+    message.className = "notification-category-message";
+    message.textContent = "Ошибка поиска категорий: " + error.message;
+    resultsElement.append(message);
+  }
+}
+
 const VAPID_PUBLIC_KEY = "BPtfbscRlYapKXWStNIl7L6XerypeKOmqBXbE5juPz5XjYDc4lKTindOFnsdZUyZu28B2u_22x1diGPN6NF8_LU";
 function urlBase64ToUint8Array(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
