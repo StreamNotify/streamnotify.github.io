@@ -645,9 +645,9 @@ function render() {
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
       if (existingPlayer) {
-        card.replaceChildren(avatarLink, info, statusWrap, actions, playerToggle, existingPlayer);
+        card.replaceChildren(existingPlayer, avatarLink, info, statusWrap, actions, playerToggle);
       } else {
-        card.replaceChildren(avatarLink, info, statusWrap, actions, playerToggle, createStreamerInlinePlayer(channel));
+        card.replaceChildren(createStreamerInlinePlayer(channel), avatarLink, info, statusWrap, actions, playerToggle);
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
