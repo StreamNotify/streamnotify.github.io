@@ -584,8 +584,9 @@ function render() {
         }
       });
     }
+    let playerToggle = null;
     if (["Twitch", "Kick"].includes(channel.platform)) {
-      const playerToggle = document.createElement("button");
+      playerToggle = document.createElement("button");
       const playerExpanded = expandedStreamIds.has(id);
       playerToggle.className = "streamer-player-toggle";
       playerToggle.type = "button";
