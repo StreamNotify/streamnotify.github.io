@@ -494,7 +494,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 .streamer-card.category-picker-open{z-index:20}
 .notification-settings{position:relative}
 .notification-category-row{display:flex;align-items:center;gap:8px}
-.notification-category-config{border:0;padding:0;background:transparent;color:var(--sh-accent-strong);font:var(--sh-weight-semibold) var(--sh-type-10) var(--sh-font-body);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+.notification-category-config{border:0;padding:0;background:transparent;color:var(--sh-accent-strong);font:var(--sh-weight-semibold) var(--sh-type-10) var(--sh-font-body);text-decoration:none;cursor:pointer;white-space:nowrap}
 .notification-category-config:hover{color:var(--sh-accent-hover)}
 .notification-category-picker{position:absolute;right:0;top:calc(100% + 7px);z-index:30;width:270px;padding:10px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--sh-border);border-radius:9px;background:var(--sh-surface);box-shadow:0 8px 24px var(--sh-color-1b30201c)}
 .notification-category-picker.hidden{display:none}
