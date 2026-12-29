@@ -374,6 +374,6 @@ test("streamer player toggle is icon-only, top-centered, and reflects expanded s
   assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)\{padding-top:31px\}/);
   assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\) > :not\(\.streamer-inline-player\):not\(\.streamer-player-toggle\)\{display:none!important\}/);
   assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)>\.streamer-player-toggle\{top:-1px;bottom:auto\}/);
-  assert.match(app, /card\.replaceChildren\(existingPlayer, avatarLink, info, statusWrap, actions, playerToggle\)/);
-  assert.match(app, /card\.replaceChildren\(createStreamerInlinePlayer\(channel\), avatarLink, info, statusWrap, actions, playerToggle\)/);
+  assert.match(app, /card\.replaceChildren\(existingPlayer, avatarLink, info, actions, playerToggle\)/);
+  assert.match(app, /card\.replaceChildren\(createStreamerInlinePlayer\(channel\), avatarLink, info, actions, playerToggle\)/);
 });
