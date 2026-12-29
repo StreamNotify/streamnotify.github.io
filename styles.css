@@ -652,7 +652,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 470px) {
   .view-tabs .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
