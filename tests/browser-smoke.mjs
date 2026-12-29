@@ -53,15 +53,8 @@ try {
   const guestErrors = [];
   guest.on("pageerror", error => guestErrors.push(error.message));
   await guest.goto(origin, { waitUntil: "domcontentloaded" });
-  await guest.locator("#languageSwitch").waitFor();
   assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
-  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "RU");
-  await guest.locator("#languageSwitch").click();
-  assert.equal(await guest.locator("html").getAttribute("lang"), "en");
-  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "EN");
-  await guest.locator("#languageSwitch").click();
-  assert.equal(await guest.locator("html").getAttribute("lang"), "ru");
-  assert.equal((await guest.locator("#languageSwitch").innerText()).trim(), "RU");
+  assert.equal(await guest.locator("#languageSwitch").count(), 0);
   for (const width of [320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, 1280]) {
     await guest.setViewportSize({ width, height: 900 });
     const dimensions = await guest.evaluate(() => ({
@@ -131,12 +124,8 @@ try {
   await streamDuration.waitFor();
   await workspace.waitForFunction(() => document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" в "));
   assert.match(await streamDuration.getAttribute("title"), / в /);
-  await workspace.locator("#languageSwitch").click();
-  await workspace.waitForFunction(() => document.documentElement.lang === "en" && document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" at "));
-  assert.match(await streamDuration.getAttribute("title"), / at /);
-  assert.doesNotMatch(await streamDuration.getAttribute("title"), / в /);
-  await workspace.locator("#languageSwitch").click();
-  await workspace.waitForFunction(() => document.documentElement.lang === "ru" && document.querySelector(".streamer-duration")?.getAttribute("title")?.includes(" в "));
+  assert.equal(await workspace.locator("html").getAttribute("lang"), "ru");
+  assert.equal(await workspace.locator("#languageSwitch").count(), 0);
   assert.match(await streamDuration.getAttribute("title"), / в /);
 
   assert.equal(await workspace.locator("#twitchLiveCount").innerText(), "1");
@@ -238,7 +227,7 @@ try {
     await auditChrome.kill();
   }
 
-  console.log("Browser smoke tests passed: guest, language switching, authenticated navigation, dialog keyboard behavior, and fixed desktop layout at narrow viewport widths.");
+  console.log("Browser smoke tests passed: guest, Russian-only language, authenticated navigation, dialog keyboard behavior, and fixed desktop layout at narrow viewport widths.");
 } finally {
   await browser?.close();
   await new Promise(resolveClose => server.close(resolveClose));
