@@ -193,7 +193,7 @@ html.logged-in body main > .hero {
   letter-spacing: -.5px;
 }
 .view-tabs .stat-label {
-  font-size: var(--sh-type-09);
+  font-size: var(--sh-type-17);
   letter-spacing: .8px;
 }
 @media (max-width: 760px) {
@@ -227,7 +227,7 @@ html.logged-in body main > .hero {
     font-size: var(--sh-type-15);
   }
   .view-tabs .stat-label {
-    font-size: var(--sh-type-08);
+    font-size: var(--sh-type-15);
   }
 }
 
