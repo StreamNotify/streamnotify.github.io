@@ -198,8 +198,8 @@ No exact duplicate literal color values were found among the centralized color t
 ## Streamer card player toggle
 
 - Place the inline-player toggle at the top center of each Twitch/Kick streamer card, independently of the card's flex content and expanded player. Keep it in the same position before and after expansion.
-- When expanded, keep the streamer information row in its original position and place the player below that row, never above the toggle or streamer information.
+- Preserve the inline player's original placement at the beginning of the expanded card. Do not move the player as part of a toggle-position adjustment.
 - The control is icon-only: no text, button border, or filled button background in its resting state.
 - Show an upward chevron while the player is closed; show a downward chevron while it is open. Keep the toggle at the same top-center position in both states.
 - Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
-- Keep the player toggle separate from the notification-actions group so opening the player does not shift the toggle or streamer information.
+- Keep the player toggle absolutely positioned at the card's top center so opening the player does not shift the control. Preserve the existing player placement and all other card content positions.
