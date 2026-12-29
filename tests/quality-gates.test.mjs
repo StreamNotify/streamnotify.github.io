@@ -165,7 +165,9 @@ test("authenticated workspace is revealed only after initial data hydration", ()
 
 
 test("streamer avatars open their channel in a new tab and nicknames have no platform logo", () => {
-  const renderFunction = app.slice(app.indexOf("function render()"), app.indexOf("function "));
+  const renderStart = app.indexOf("function render() {");
+  assert.ok(renderStart >= 0, "streamer render function must be present");
+  const renderFunction = app.slice(renderStart);
   assert.match(renderFunction, /avatarLink\.href = channel\.url/);
   assert.match(renderFunction, /avatarLink\.target = "_blank"/);
   assert.match(renderFunction, /avatarLink\.rel = "noopener noreferrer"/);
