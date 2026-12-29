@@ -44,6 +44,8 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 ## Statistics filter appearance
 
 - Clicking a statistics counter applies its filter but must not change the text color or visual emphasis of the selected counter. Keep all three counters' number and label colors constant in both active and inactive states.
+- Within each counter, the numeric value and label must use the same `--sh-text-label` color.
+- Separate adjacent counters with a centered middle dot (`·`). Keep the separators visually neutral and adjust only their horizontal spacing at responsive breakpoints.
 - Preserve the existing keyboard `:focus-visible` outline; it is separate from the selected-filter appearance.
 
 ## Statistics typography
