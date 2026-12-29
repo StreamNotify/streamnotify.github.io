@@ -507,4 +507,4 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 .notification-category-result:hover{background:var(--sh-surface-muted)}
 .notification-category-message{padding:7px 8px;color:var(--sh-text-muted);font-size:var(--sh-type-10);line-height:1.4}
 /* Поля ввода: только обводка, без свечения при фокусе. */
-input:focus, textarea:focus, select:focus, .searchbox:focus-within{box-shadow:none!important}
+input:focus, textarea:focus, select:focus, .searchbox:focus-within{border-color:var(--sh-accent-border-hover)!important;box-shadow:none!important;outline:none}
