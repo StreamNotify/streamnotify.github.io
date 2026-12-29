@@ -244,7 +244,7 @@ No exact duplicate literal color values were found among the centralized color t
 ## Inline notification settings in streamer cards
 
 - Remove the bell icon and its dropdown from streamer cards.
-- For an authenticated user, show the existing per-streamer notification controls directly and continuously inside the card: “Уведомления”, “Начало трансляции”, and “Смена категории”.
+- For an authenticated user, show the existing per-streamer notification controls directly and continuously inside the card: “Начало трансляции”, “Смена категории”, “Выбранные категории”, and “Онлайн выше”. Do not display a separate “Уведомления” heading in the card.
 - Keep both checkboxes connected to the existing per-channel preference save flow and preserve their saved/default values. This is a presentation change only; do not alter Push, Telegram, or notification delivery behavior.
 - Keep the settings compact and aligned within the existing card layout. Reuse the current typography and color tokens; do not add new colors, tokens, responsive rules, or screen-width-specific layout changes.
 - Do not show these account-specific controls to signed-out visitors. Preserve the existing card and player-toggle behavior.
