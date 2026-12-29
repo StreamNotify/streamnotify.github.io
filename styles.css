@@ -42,6 +42,8 @@ html.logged-out .app-page-title{display:none!important}
 .streamer-card>.streamer-player-toggle[aria-expanded="true"]{color:var(--sh-accent-strong)}
 .streamer-card:has(.streamer-inline-player){padding-top:38px}
 .streamer-card:has(.streamer-inline-player)>.streamer-player-toggle{top:auto;bottom:59px}
+.streamer-card:has(.streamer-inline-player) > :not(.streamer-inline-player):not(.streamer-player-toggle){visibility:hidden;pointer-events:none}
+.streamer-card:has(.streamer-inline-player)::before{opacity:0}
 .streamer-inline-player{position:relative;order:-1;flex:0 0 100%;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--sh-surface-muted)}
 .streamer-inline-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .streamer-inline-player .kick-player-frame{width:769px;height:432px;max-width:none;transform-origin:top left}
