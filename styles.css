@@ -740,7 +740,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 }
 
 
-/* Responsive header: stack every existing control below the brand in DOM order. */
+/* Responsive header: keep language and Kick auth in the top row; status controls share a row below. */
 @media (max-width: 980px) {
   .topbar {
     height: auto;
@@ -759,18 +759,20 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     min-width: 0;
     max-width: 100%;
     flex: 0 0 auto;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-start;
     gap: 8px;
   }
-  .topbar-right > .button {
+  .topbar-right > #notificationsButton,
+  .topbar-right > #telegramButton {
     flex: 0 0 auto;
     min-width: 0;
     align-self: flex-start;
+    white-space: nowrap;
   }
-  /* Keep the complete Kick authentication group opposite the brand. */
+  /* Language remains beside the complete Kick authentication group opposite the logo. */
   .topbar-auth {
     position: absolute;
     top: 12px;
@@ -780,6 +782,11 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     justify-content: flex-end;
     gap: 8px;
     max-width: calc(100% - 140px);
+  }
+  .topbar-auth > #languageSwitch {
+    order: -1;
+    flex: 0 0 auto;
+    min-width: 0;
   }
   .topbar-auth > .button {
     flex: 0 0 auto;
@@ -801,7 +808,8 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   .topbar-right {
     gap: 7px;
   }
-  .topbar-right > .button {
+  .topbar-right > #notificationsButton,
+  .topbar-right > #telegramButton {
     white-space: nowrap;
   }
   .topbar-auth > .kick-profile {
@@ -814,8 +822,9 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     column-gap: 7px;
     row-gap: 7px;
   }
-  .topbar-right > .button,
-  .topbar-right > .button-quiet {
+  .topbar-right > #notificationsButton,
+  .topbar-right > #telegramButton,
+  .topbar-auth > #languageSwitch {
     padding: 9px 10px;
   }
   .topbar-auth > .kick-profile {
