@@ -8,7 +8,6 @@ const [tokens, styles, ...appAndTranslations] = await Promise.all([
   ...[
     readFile(new URL("../app.js", import.meta.url), "utf8"),
     readFile(new URL("../app-stream-players.js", import.meta.url), "utf8"),
-    readFile(new URL("../app-views.js", import.meta.url), "utf8"),
     readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
     readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
     readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
@@ -287,7 +286,7 @@ test("cached channel names are URL-validated and cached stream details expire in
 });
 
 test("Twitch profile-only and partial responses preserve the last confirmed live details", () => {
-  const status = appAndTranslations[4];
+  const status = appAndTranslations[3];
   assert.match(status, /const previousDetail = channelDetails\.get\(channel\.url\)/);
   assert.match(status, /typeof detail\.isLive !== "boolean"/);
   assert.match(status, /isLive: previousDetail\?\.isLive \?\? null/);
