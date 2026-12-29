@@ -557,3 +557,8 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   mask-size:contain;
 }
 .streamer-card > *{position:relative;z-index:1}
+
+
+/* Streamer avatars are the single channel link; preserve the existing avatar dimensions. */
+.avatar-link{display:block;flex:0 0 43px;width:43px;height:43px;border-radius:12px;line-height:0;text-decoration:none;outline-offset:3px}
+.avatar-link .avatar{width:43px;height:43px}
