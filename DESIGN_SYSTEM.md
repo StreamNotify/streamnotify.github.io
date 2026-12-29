@@ -41,6 +41,11 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Keep the counters clickable as platform filters; enabling `user-select: text` must not change their button behavior or layout.
 - Scope this rule to `.view-tabs .stat-filter`. Do not change text-selection behavior for other buttons or controls.
 
+## Statistics typography
+
+- In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` on desktop and `--sh-type-15` on narrow mobile screens; keep all three counters visually consistent.
+- Preserve the existing font families, weights, spacing, colors, alignment, selection, and clickable filter behavior when changing these sizes.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
