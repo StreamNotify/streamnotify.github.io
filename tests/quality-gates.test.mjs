@@ -212,7 +212,7 @@ test("shared fonts load as document stylesheets", () => {
 
 test("language switch shows the current-language flag and has a localized accessible label", () => {
   assert.match(index, /id="languageSwitch"/);
-  assert.match(i18n, /const flag = language === "en" \? "🇬🇧" : "🇷🇺"/);
+  assert.match(translations, /const flag = language === "en" \? "🇬🇧" : "🇷🇺"/);
   assert.match(i18n, /button\.textContent !== flag/);
   assert.match(i18n, /button\.setAttribute\("aria-label", language === "en" \? "Current language: English" : "Текущий язык: русский"\)/);
 });
