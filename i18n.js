@@ -36,7 +36,7 @@
     "Загружается...":"Loading...","Не проверяется":"Not monitored","Последний эфир закончился":"Last stream ended",
     "Эфир начался":"Stream started","зрителей":"viewers","Открыть канал":"Open channel","Открыть плеер":"Open player","Свернуть плеер":"Collapse player",
     "Настройки уведомлений":"Notification settings","Уведомления":"Notifications","Начало трансляции":"Stream goes live",
-    "Смена категории":"Category change","Онлайн выше":"Viewer count above","Порог зрителей":"Viewer threshold","Ничего не найдено":"No results found",
+    "Смена категории":"Category change","Выбранные категории":"Selected categories","Настроить":"Choose","Поиск игры или категории...":"Search game or category...","Поиск игры или категории":"Search game or category","Введите минимум 3 символа":"Enter at least 3 characters","Поиск категорий...":"Searching categories...","Категории не найдены":"No categories found","Ошибка поиска категорий":"Category search failed","Можно выбрать не более 20 категорий для одного стримера.":"You can select up to 20 categories per streamer.","Онлайн выше":"Viewer count above","Порог зрителей":"Viewer threshold","Ничего не найдено":"No results found",
     "Попробуй изменить запрос или сбросить фильтр.":"Try changing your search or reset the filter.",
     "Попробуй изменить поиск или минимальное количество просмотров.":"Try changing your search or minimum view count.",
     "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
