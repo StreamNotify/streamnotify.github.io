@@ -183,3 +183,11 @@ node tests/browser-smoke.mjs
 Audit date: 2026-12-27.
 
 No exact duplicate literal color values were found among the centralized color tokens. Several shades are intentionally close because they serve different existing component roles, including disabled surfaces, inputs, cards, borders, muted labels, hover states, and soft status backgrounds. Do not merge tokens based only on numeric color similarity. Keep them separate until the affected components have been reviewed together and exact rendered equivalence is confirmed.
+
+
+## Streamer card platform watermarks
+
+- Each streamer card displays a large, low-opacity watermark of its platform logo in the card background: Twitch cards use the same Twitch wordmark asset as the nickname logo; Kick cards use the official Kick wordmark asset.
+- Keep the watermark inside the card, visually subtle, and behind all card content and controls. It must not intercept pointer events or affect card dimensions, text readability, responsive layout, or dropdown/player interactions.
+- Tint each watermark with its platform identity token (--sh-platform-twitch or --sh-platform-kick); do not introduce new interface colors.
+- Preserve the small clickable platform logo beside the nickname unchanged.
