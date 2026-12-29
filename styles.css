@@ -389,16 +389,6 @@ html.workspace-hydrating body { overflow: hidden; }
   transform-origin: center;
   pointer-events: none;
 }
-/* The Russian hero headline wordplay is kept out of the English translation. */
-html[lang="en"] .hero-joke-prefix { display: none; }
-
-
-
-
-/* Language switch flag image */
-.language-switch{min-width:42px;padding:9px 10px}
-
-
 /* Keep the Telegram mark fully visible in the compact header. */
 #telegramButton {
   flex-shrink: 0;
