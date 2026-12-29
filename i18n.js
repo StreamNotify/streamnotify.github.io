@@ -4,7 +4,7 @@
     "Идет загрузка сайта...":"Website is loading...",
     "Выйти":"Log out",
     "Войти через":"Log in with",
-    "Войди через Kick.":"Log in with Kick first.","стримера":"streamer","Режим просмотра":"View mode","Стримеры":"Streamers","Клипы":"Clips","Статистика":"Statistics",
+    "Войди через Kick.":"Log in with Kick first.","стримера":"streamer","Режим просмотра":"View mode","Стримеры":"Streamers","Статистика":"Statistics",
     "Войди через Kick — твой личный список стримеров будет доступен только в твоём аккаунте.":"Log in with Kick — your personal streamer list will only be available in your account.",
     
     
@@ -22,15 +22,14 @@
     "Выберите стримеров для удаления":"Select streamers to remove","Удалить выбранные (0)":"Delete selected (0)",
     "Изменить порядок":"Reorder streamers","Сохранить порядок":"Save order","Перетащи карточки за значок с точками, затем сохрани порядок.":"Drag cards using the dotted handle, then save the order.","Перетащить карточку":"Drag card","Фильтр по платформе":"Filter by platform","Все":"All",
     "Добавь первого стримера — соберём все каналы в одной ленте.":"Add your first streamer to bring all channels into one feed.",
-    "Выберите одного стримера":"Select one streamer","Период":"Period","Загрузить клипы":"Load clips",
+    "Период":"Period",
     "Поиск по описанию":"Search descriptions","Например, лучший момент…":"e.g. best moment…","Просмотры":"Views",
-    "От":"Min","До":"Max","Выбери стримера и нажми «Найти клипы».":"Select a streamer and click “Find clips”.",
-    "Показать ещё 20 клипов":"Show 20 more clips","Клипы не найдены":"No clips found",
+    "От":"Min","До":"Max",
     "Измени фильтры или выбери другого стримера.":"Change the filters or choose another streamer.",
     "Единая лента стримеров":"One feed for all your streamers","НОВЫЙ КАНАЛ":"NEW CHANNEL",
     "Добавить канал":"Add channel","Ссылка на канал":"Channel URL","Отмена":"Cancel","Сохранить канал":"Save channel","Закрыть":"Close",
     "Push не поддерживается":"Push is not supported",
-    "Здесь пока пусто":"Nothing here yet","Клипы пока не загружены":"Clips haven't been loaded yet",
+    "Здесь пока пусто":"Nothing here yet",
     
     "За 24 часа":"Last 24 hours","За неделю":"Last week","За месяц":"Last month",
     "За всё время":"All time","В эфире":"Live","Не в эфире":"Offline","Ошибка проверки":"Status check failed",
@@ -40,8 +39,6 @@
     "Смена категории":"Category change","Ничего не найдено":"No results found",
     "Попробуй изменить запрос или сбросить фильтр.":"Try changing your search or reset the filter.",
     "Попробуй изменить поиск или минимальное количество просмотров.":"Try changing your search or minimum view count.",
-    "Выбери одного стримера и нажми «Загрузить клипы».":"Select one streamer and click “Load clips”.",
-    "Не удалось загрузить клипы":"Couldn't load clips","По этим фильтрам ничего нет":"No clips match these filters",
     "Без названия":"Untitled","просмотров":"views","Открыть на Kick":"Open on Kick","Открыть":"Open",
     "Эта платформа не предоставляет совместимый встроенный плеер.":"This platform doesn't provide a compatible embedded player.",
     "Дата неизвестна":"Date unknown","Включить уведомления":"Enable notifications","Начал стрим!":"Went live!","StreamNotify — стримы Twitch и Kick с уведомлениями в Telegram":"StreamNotify — Twitch & Kick stream notifications",
@@ -67,27 +64,19 @@
     "Ошибка настроек уведомлений":"Notification settings error","Ошибка Push":"Push error","Отключить Telegram от StreamNotify?":"Disconnect Telegram from StreamNotify?","Telegram успешно подключён! Теперь уведомления о новых эфирах будут приходить в бот.":"Telegram connected! You’ll now receive new stream notifications in the bot.","Не получили подтверждение от Telegram. Открой бота и нажми Start. Ссылка действует 10 минут — при необходимости создай новую.":"Telegram hasn’t confirmed the link yet. Open the bot and press Start. The link is valid for 10 minutes; create a new one if needed.",
     "Не удалось сохранить настройку уведомлений":"Couldn't save notification settings",
     "Войди через Kick, чтобы работать со своим списком.":"Log in with Kick to manage your list.",
-    "Не удалось получить видео клипа.":"Couldn't retrieve the clip video.",
     "Kick вернул недопустимую ссылку на видео.":"Kick returned an invalid video URL.",
     "Не удалось загрузить видеоплеер.":"Couldn't load the video player.",
-    "Браузер не поддерживает воспроизведение этого клипа.":"Your browser doesn't support playback of this clip.",
     "Нажми Play ещё раз, чтобы начать воспроизведение.":"Press Play again to start playback.",
-    "Kick не смог передать видео. Попробуй открыть клип на платформе.":"Kick couldn't deliver the video. Try opening the clip on the platform.",
     "Нажми Play, чтобы начать воспроизведение.":"Press Play to start playback.",
-    "Не удалось воспроизвести клип.":"Couldn't play the clip.",
-    "Клипы канала":"Clips from channel","загружаются":"are loading",
-    "Поиск клипов":"Clip search","Загрузка завершена":"Loading complete","достигнут лимит 1 000":"1,000 clip limit reached",
+"загружаются":"are loading",
     "показано":"shown","ошибок каналов":"channel errors",
     "Выбери ровно одного стримера.":"Select exactly one streamer.",
-    "Не удалось получить клипы":"Couldn't retrieve clips","ошибка поиска":"search error",
-    "Twitch не вернул клипы ни в одном режиме сортировки.":"Twitch returned no clips in any sort order.",
-    "Достигнут лимит выгрузки: 1 000 клипов. Фильтры разблокированы.":"Upload limit reached: 1,000 clips. Filters are now available.",
     "Пустой ответ":"Empty response","Удалить выбранные каналы":"Delete selected channels",
     "Не удалось удалить":"Couldn't delete","Не удалось сохранить канал":"Couldn't save channel",
     "Разреши уведомления в браузере":"Allow notifications in your browser","Войти через Kick":"Log in with Kick",
     "Ошибка входа через Kick":"Kick login error","Не удалось начать вход":"Couldn't start login",
     "Не удалось удалить канал":"Couldn't delete channel","Ошибка поиска":"Search error",
-    "Стрим":"Stream","Клип Kick":"Kick clip","Клип Twitch":"Twitch clip","Воспроизвести клип":"Play clip"
+    "Стрим":"Stream"
   };
   let language = "ru";
   try {
@@ -102,13 +91,9 @@
     [/^●\s*([\d,.]+)\s+зрителей$/, "● $1 viewers"],
     [/^Открыть канал (.+)$/, "Open channel $1"],
     [/^Настройки уведомлений для (.+)$/, "Notification settings for $1"],
-    [/^Открыть клип Kick$/, "Open Kick clip"],
-    [/^Клип Kick: (.*)$/, "Kick clip: $1"],
-    [/^Клип Twitch: (.*)$/, "Twitch clip: $1"],
     [/^Стрим (.+)$/, "Stream $1"],
     [/^Эфир начался (.+)$/, "Stream started $1"],
     [/^Последний эфир закончился (.+)$/, "Last stream ended $1"],
-    [/^Клипы канала (.+) загружаются$/, "Clips from $1 are loading"],
     [/^Загрузка завершена: (.+)$/, "Loading complete: $1"],
     [/^Ошибка поиска: (.+)$/, "Search error: $1"],
     [/^Ошибка Push: (.+)$/, "Push error: $1"],
@@ -127,7 +112,6 @@
     [/^От (.+)$/, "Min $1"],
     [/^До (.+)$/, "Max $1"],
     [/^Не удалось загрузить видео Kick \(ошибка (.+)\)\.$/, "Could not load Kick video (error $1)."],
-    [/^Поиск клипов$/, "Clip search"]
   ];
   function translate(value) {
     if (language === "ru") return value;
