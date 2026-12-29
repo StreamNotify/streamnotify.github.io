@@ -122,7 +122,7 @@ Existing component-specific shades, translucent colors, shadows, and compatibili
 
 ### Accessibility contrast refinements
 
-The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. Streamers and clips each expose a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, clip empty-state copy, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
+The Axe guest-page audit found insufficient contrast in the logo badge, landing eyebrow, green hero emphasis, and hero description. These components now use the existing `--sh-accent-contrast`, `--sh-text-label`, and `--sh-accent-strong` tokens. The language switch's localized `aria-label` includes the visible `RU`/`EN` code so its accessible and visible names stay aligned. Authenticated views retain a screen-reader-only H1 after the promotional hero is hidden. The streamer directory exposes a screen-reader-only H2 so empty-state headings keep a valid order. Active navigation, statistics labels, and footer branding use contrast-checked existing tokens. Keep these role assignments when adjusting the guest hero.
 
 ## Change checklist
 - Does the page render exactly as before?
@@ -140,25 +140,21 @@ The Axe guest-page audit found insufficient contrast in the logo badge, landing 
 
 ## JavaScript architecture
 
-The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. All Supabase Edge Function calls use the shared `supabaseFunctionFetch` and `readSupabaseFunctionJson` helpers in `app.js`. Kick token refresh is single-flight. The authenticated channel-load cycle owns an `AbortController`; logout, a new account load, or an expired session aborts outstanding account requests and clears private channel, clip, and notification state from memory and the visible UI. Polling also uses a session-generation guard so stale responses cannot repaint the signed-out or next session. Stream details and live/offline status for Twitch and Kick are refreshed together in one request; the latest channel list, stream details, and live/offline statuses are cached locally for up to 2 minutes and rendered immediately on reload while a fresh update runs in the background. Cached channel names are validated against their channel URLs; stream details expire independently after 2 minutes so a status refresh cannot keep stale metadata alive. Twitch profile-only or partial responses preserve the last confirmed live details instead of hiding viewer count, category, or title. Saved Twitch avatar URLs are preloaded from the document head before app rendering; when a profile picture URL changes, the current image remains visible until the replacement has loaded and decoded. Streamer-card updates reuse keyed card and avatar image nodes instead of replacing unchanged media. The service worker caches Twitch/Kick profile pictures and clip thumbnails for subsequent reloads. Notification preferences and up to 200 recent clip results are restored from local storage before their sections render; clip results expire from this local cache after 24 hours. The one-second stream-duration updater runs only while the streamer directory is visible. Clip pagination requests and their inter-page delay are both cancellable.
+The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. All Supabase Edge Function calls use the shared `supabaseFunctionFetch` and `readSupabaseFunctionJson` helpers in `app.js`. Kick token refresh is single-flight. The authenticated channel-load cycle owns an `AbortController`; logout, a new account load, or an expired session aborts outstanding account requests and clears private channel and notification state from memory and the visible UI. Polling also uses a session-generation guard so stale responses cannot repaint the signed-out or next session. Stream details and live/offline status for Twitch and Kick are refreshed together in one request; the latest channel list, stream details, and live/offline statuses are cached locally for up to 2 minutes and rendered immediately on reload while a fresh update runs in the background. Cached channel names are validated against their channel URLs; stream details expire independently after 2 minutes so a status refresh cannot keep stale metadata alive. Twitch profile-only or partial responses preserve the last confirmed live details instead of hiding viewer count, category, or title. Saved Twitch avatar URLs are preloaded from the document head before app rendering; when a profile picture URL changes, the current image remains visible until the replacement has loaded and decoded. Streamer-card updates reuse keyed card and avatar image nodes instead of replacing unchanged media. The service worker caches Twitch/Kick profile pictures for subsequent reloads. Notification preferences are restored from local storage before their section renders. The one-second stream-duration updater runs only while the streamer directory is visible.
 
 
 1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering, and per-account saved card order (default live/viewer/alphabetical sort until a user saves a custom order).
 2. `app-stream-players.js` — Twitch/Kick embed URLs and expandable players inside streamer cards.
-3. `app-clips.js` — clip search, filtering, playback, and rendering.
-4. `app-views.js` — top-level view switching.
-5. `app-stream-status.js` — Twitch/Kick status and stream detail polling.
-6. `app-channel-management.js` — channel selection, deletion, and add-channel dialog.
-7. `app-notifications.js` — Push subscription and notification preferences.
-8. `app-kick-auth.js` — Kick OAuth login, session lifecycle, and startup.
+3. `app-stream-status.js` — Twitch/Kick status and stream detail polling.
+4. `app-channel-management.js` — channel selection, deletion, and add-channel dialog.
+5. `app-notifications.js` — Push subscription and notification preferences.
+6. `app-kick-auth.js` — Kick OAuth login, session lifecycle, and startup.
 
 These are deliberately classic scripts, not isolated ES modules: the existing app shares state across features. Do not add `type="module"`, reorder these scripts, or move shared state without first migrating the relevant dependencies explicitly. The quality workflow syntax-checks every script, while regression tests read the combined application source.
 
 ## Stylesheet architecture
 
 - `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles. Inter and Manrope are declared as document stylesheets in `index.html` with preconnect hints rather than a blocking CSS `@import`.
-- `clips.css` contains the complete clips workspace, its filters, channel picker, loading states, and responsive rules. It loads after `styles.css` so existing cascade behavior is preserved. The dual-range slider's final track, thumb, input, and numeric-control values are consolidated into their base selectors; only state-specific and higher-specificity compatibility rules remain.
-- Keep new clip-only styles in `clips.css`; shared components and page-shell styles belong in `styles.css`. Both files must use tokens from `design-system.css`.
 
 ## Automated quality gates
 
@@ -167,7 +163,7 @@ The GitHub Actions quality workflow runs on every push and on pull requests targ
 - CSS font families, sizes, and weights use approved design tokens;
 - `styles.css` contains no hardcoded hexadecimal colors;
 - Russian source phrases have unique English translation entries and static page copy has matching translations.
-- Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic clip status is announced, and keyboard focus remains visible.
+- Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic status updates are announced, and keyboard focus remains visible.
 - The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and a narrow mobile viewport.
 - Axe reports no WCAG 2.0/2.1 A/AA or best-practice violations on the tested guest and authenticated states.
 - Lighthouse runs against the guest page and prints performance, accessibility, best-practice, and SEO scores in the workflow log. Scores are recorded rather than hidden behind a brittle pass threshold.
