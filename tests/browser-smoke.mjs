@@ -154,7 +154,7 @@ try {
   await workspace.reload({ waitUntil: "domcontentloaded" });
   await workspace.locator("#workspaceLoader").waitFor({ state: "hidden" });
   await workspace.locator(".streamer-card").first().waitFor();
-  assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel");
+  assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel-2");
 
   await workspace.locator("#addButton").click();
   assert.equal(await workspace.locator("#addDialog").isVisible(), true);
