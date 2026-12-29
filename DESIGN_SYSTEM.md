@@ -203,7 +203,9 @@ No exact duplicate literal color values were found among the centralized color t
 - Position the tab at `top: -1px`, slightly higher than before, and keep it at the same top-center position in both states.
 - Hovering the arrow itself changes the chevron icon to `--sh-accent-strong`, without adding a green background, glow, or shadow.
 - Keep all four sides of the tab outline visible, including the top border; do not suppress `border-top`.
-- Hovering anywhere over the card changes the complete tab outline to `--sh-accent-border-hover` only while the inline player is open. When the player is closed, the tab keeps its normal border color even while the card is hovered. The tab remains visually integrated with the card edge.
+- When the player is closed, hovering the card highlights only the tab's top border with `--sh-accent-border-hover`; its side and bottom borders retain their normal color.
+- When the inline player is open, hovering the card highlights the complete tab outline with `--sh-accent-border-hover`.
+- The tab remains visually integrated with the card edge.
 - Preserve the visible keyboard focus outline.
 - Show an upward chevron while the player is closed; show a downward chevron while it is open.
 - Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
