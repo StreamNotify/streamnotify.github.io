@@ -508,7 +508,6 @@ function render() {
     streamTitle.textContent = details?.title || "";
     streamTitle.title = details?.title || "";
     liveDetails.append(detailMeta, streamTitle);
-    info.append(liveDetails);
     const statusWrap = document.createElement("div");
     statusWrap.className = "streamer-status-wrap";
     const status = document.createElement("span");
@@ -567,6 +566,7 @@ function render() {
         statusWrap.append(endedDate);
       }
     }
+    info.append(statusWrap, liveDetails);
     const actions = document.createElement("div");
     actions.className = "streamer-actions";
     card.classList.toggle("delete-selection-mode", deleteSelectionMode);
@@ -648,13 +648,13 @@ function render() {
     const existingPlayer = existing?.querySelector(".streamer-inline-player") || null;
     if (expandedStreamIds.has(id)) {
       if (existingPlayer) {
-        card.replaceChildren(existingPlayer, avatarLink, info, statusWrap, actions, playerToggle);
+        card.replaceChildren(existingPlayer, avatarLink, info, actions, playerToggle);
       } else {
-        card.replaceChildren(createStreamerInlinePlayer(channel), avatarLink, info, statusWrap, actions, playerToggle);
+        card.replaceChildren(createStreamerInlinePlayer(channel), avatarLink, info, actions, playerToggle);
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
-      card.replaceChildren(avatarLink, info, statusWrap, actions, ...(playerToggle ? [playerToggle] : []));
+      card.replaceChildren(avatarLink, info, actions, ...(playerToggle ? [playerToggle] : []));
     }
     orderedCards.push(card);
   });
