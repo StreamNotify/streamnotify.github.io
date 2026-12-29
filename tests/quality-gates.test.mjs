@@ -405,6 +405,8 @@ test("streamer player toggle is icon-only, top-centered, and reflects expanded s
   assert.match(app, /playerToggle\.innerHTML = playerExpanded[\s\S]*?m6 9 6 6 6-6[\s\S]*?m6 15 6-6 6 6/);
   assert.match(app, /playerToggle\.setAttribute\("aria-expanded", String\(playerExpanded\)\)/);
   assert.match(styles, /\.streamer-card>\.streamer-player-toggle\{position:absolute;[^}]*top:7px;left:50%/);
-  assert.match(styles, /\.streamer-inline-player\{position:relative;order:1;/);
-  assert.doesNotMatch(styles, /\.streamer-card:has\(\.streamer-inline-player\)\{padding-top:38px\}/);
+  assert.match(styles, /\.streamer-inline-player\{position:relative;order:-1;/);
+  assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)\{padding-top:38px\}/);
+  assert.match(app, /card\.replaceChildren\(existingPlayer, avatarLink, info, statusWrap, actions, playerToggle\)/);
+  assert.match(app, /card\.replaceChildren\(createStreamerInlinePlayer\(channel\), avatarLink, info, statusWrap, actions, playerToggle\)/);
 });
