@@ -16,7 +16,7 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 
 - The `notify` lettering in the StreamNotify logo must reveal the actual background directly behind the logo (a transparent/cut-out effect).
 - `notify` must never be rendered as black, gray, white, or any other fixed foreground color. Do not assign it a fixed color or a fixed brand/background color as a substitute for transparency.
-- The cut-out must adapt to the actual background wherever the logo appears: header, loading screen, footer, and responsive/mobile layouts.
+- The cut-out must adapt to the actual background wherever the logo appears: header, loading screen, and footer.
 - Preserve the approved `stream` lettering and green brand mark styling; do not alter their colors or appearance as part of the cut-out treatment.
 - All three current logo instances (header, loading screen, and footer) must use the same visual treatment. Use unique SVG mask IDs for each inline SVG instance to avoid ID collisions.
 - Any logo markup or CSS change must preserve this cut-out behavior. Never replace `notify` with ordinary colored text or a simulated fixed-color fill.
@@ -159,7 +159,7 @@ These are deliberately classic scripts, not isolated ES modules: the existing ap
 
 ## Stylesheet architecture
 
-- `styles.css` contains shared site layout, navigation, streamer cards, account controls, and responsive shell styles. Inter and Manrope are declared as document stylesheets in `index.html` with preconnect hints rather than a blocking CSS `@import`.
+- `styles.css` contains shared site layout, navigation, streamer cards, account controls, and the fixed desktop shell. Inter and Manrope are declared as document stylesheets in `index.html` with preconnect hints rather than a blocking CSS `@import`.
 
 ## Automated quality gates
 
@@ -169,7 +169,7 @@ The GitHub Actions quality workflow runs on every push and on pull requests targ
 - `styles.css` contains no hardcoded hexadecimal colors;
 - Russian source phrases have unique English translation entries and static page copy has matching translations.
 - Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic status updates are announced, and keyboard focus remains visible.
-- The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and a narrow mobile viewport.
+- The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and narrow viewports with the fixed desktop layout.
 - Axe reports no WCAG 2.0/2.1 A/AA or best-practice violations on the tested guest and authenticated states.
 - Lighthouse runs against the guest page and prints performance, accessibility, best-practice, and SEO scores in the workflow log. Scores are recorded rather than hidden behind a brittle pass threshold.
 
@@ -198,7 +198,7 @@ No exact duplicate literal color values were found among the centralized color t
 - Each streamer card displays a large, low-opacity watermark of its platform logo in the card background: Twitch cards use the Twitch wordmark asset; Kick cards use the official Kick wordmark asset.
 - Keep the Twitch watermark at its original `contain` scale. Scale the Kick watermark to `70% 70%` (30% smaller) within the same centered watermark area. Do not change the shared watermark area, position, or opacity.
 - Center the watermark horizontally in the card's main information row. Anchor it to that row with a fixed bottom offset, not to the full expanded card height: when the player is open above the row, the watermark must stay in the same position behind the streamer information rather than moving with the taller card.
-- Keep the watermark inside the card, visually subtle, and behind all card content and controls. It must not intercept pointer events or affect card dimensions, text readability, responsive layout, or dropdown/player interactions.
+- Keep the watermark inside the card, visually subtle, and behind all card content and controls. It must not intercept pointer events or affect card dimensions, text readability, fixed layout, or dropdown/player interactions.
 - Tint each watermark with its platform identity token (--sh-platform-twitch or --sh-platform-kick); do not introduce new interface colors.
 - Do not display a platform logo beside the streamer nickname. The avatar itself is the channel link: clicking the avatar opens the corresponding Twitch or Kick channel in a new tab (with `noopener noreferrer`). Keep the nickname as plain text.
 
@@ -228,33 +228,15 @@ No exact duplicate literal color values were found among the centralized color t
 - Hide the platform watermark while the player is open. Restore all card content and the watermark when the player closes.
 
 
-## Responsive layout hardening
-
-- **Global button sizing contract:** every `<button>` is non-shrinking (`flex-shrink: 0`). Shared `.button` controls also keep their established padding, font size, and single-line label at every viewport width. Responsive media queries must not reduce button padding, font size, width, or height; reflow or shrink adjacent non-button content instead. This applies to header, language, authentication, directory, filter, modal, bulk-action, and icon buttons. Do not introduce mobile-only compact button variants unless the user explicitly requests a redesign.
-
-- Responsive changes may reflow existing elements, but must preserve approved design tokens, colors, typography, component appearance, content, and application behavior.
-- Keep the two-column streamer grid on desktop and its existing single-column layout on narrower screens. Streamer cards and inline players must stay within the available content width.
-- At compact widths, allow header controls and directory actions to wrap instead of forcing horizontal page scrolling. Keep all controls available.
-- Keep the streamer search field on the left and the “+ Добавить стримера” button on the right in the same row at compact widths. The search field may use the remaining width, but the button must retain its established dimensions and must not shrink or wrap its label.
-- Keep hero copy readable beside its decorative notification preview; reduce the preview's reserved width at intermediate and very narrow sizes rather than allowing it to squeeze or overflow the headline.
-- At very narrow widths, the three statistics filters may stack their number and label within equal grid columns. Preserve their order, labels, click behavior, and shared typography.
-- Long ended-stream dates and list metadata must wrap safely inside their existing regions.
-- Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. Assert that the document has no horizontal overflow at each width.
-- Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of responsive-only work.
-
-
-## Responsive header layout
-
-- At widths up to 980px, keep the StreamNotify brand in the top row on the left.
-- Keep **all Kick authentication elements** together in the same top row, aligned to the right opposite the brand: the guest “Войти через Kick” button, or the authenticated account profile (avatar and name) together with the “Выйти” button. No Kick authentication element may move into the lower control stack.
-- Keep the RU/EN language switch in the top row beside the complete Kick authentication group, opposite the brand; it must not drop into the lower controls when the viewport narrows.
-- Place the visible notification and Telegram status buttons directly beneath the brand, aligned left and side by side on one horizontal row. They may wrap only if the available width genuinely requires it.
-- At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
-- Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
-- Check guest and authenticated headers at 320, 360, 390, 430, 470, 600, 760, 820, and 980px.
-
-
 ## Fixed desktop layout — no viewport responsiveness
+
+- Every screen width uses the same desktop composition and component dimensions. The page has a minimum layout width of `1180px`; narrower screens scroll horizontally instead of shrinking, wrapping, hiding, stacking, or rearranging interface elements.
+- **Global button sizing contract:** every `<button>` is non-shrinking (`flex-shrink: 0`). Shared `.button` controls keep their established padding, font size, dimensions, and single-line labels at every viewport width.
+- Keep the two-column streamer grid, the desktop header arrangement, and the search field / “+ Добавить стримера” row unchanged at all viewport widths.
+- Preserve the approved hero composition, typography, statistics layout, card dimensions, ended-stream dates, controls, and footer exactly as on desktop.
+- Remove all viewport-width media-query overrides and fluid viewport-width sizing. The only permitted media query is `prefers-reduced-motion`, which responds to an accessibility preference rather than screen dimensions.
+- Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of this layout change.
+- Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. At widths below 1180px, assert that the fixed layout width remains 1180px and horizontal scrolling is available.
 
 - StreamNotify keeps the approved desktop composition at every screen width. The page has a minimum layout width of `1180px`; narrower screens scroll horizontally instead of shrinking, wrapping, hiding, stacking, or rearranging interface elements.
 - Remove all `max-width` and `min-width` viewport media-query overrides from the site stylesheet. The only permitted media query is `prefers-reduced-motion` because it responds to an accessibility preference, not screen dimensions.
