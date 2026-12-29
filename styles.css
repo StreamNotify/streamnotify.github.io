@@ -765,16 +765,30 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     justify-content: flex-start;
     gap: 8px;
   }
-  .topbar-right > .button,
-  .topbar-right > .kick-profile {
+  .topbar-right > .button {
     flex: 0 0 auto;
     min-width: 0;
     align-self: flex-start;
   }
-  .topbar-right > .kick-profile {
+  /* Keep the complete Kick authentication group opposite the brand. */
+  .topbar-auth {
     position: absolute;
     top: 12px;
     right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: calc(100% - 140px);
+  }
+  .topbar-auth > .button {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .topbar-auth > .kick-profile {
+    flex: 0 1 auto;
+    min-width: 0;
     max-width: clamp(72px, 18vw, 180px);
   }
 }
@@ -790,7 +804,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   .topbar-right > .button {
     white-space: nowrap;
   }
-  .topbar-right > .kick-profile {
+  .topbar-auth > .kick-profile {
     max-width: clamp(72px, 18vw, 120px);
   }
 }
@@ -804,7 +818,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   .topbar-right > .button-quiet {
     padding: 9px 10px;
   }
-  .topbar-right > .kick-profile {
+  .topbar-auth > .kick-profile {
     max-width: 90px;
   }
 }
