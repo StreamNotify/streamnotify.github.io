@@ -72,14 +72,9 @@ function notificationLanguage(_value: unknown): "ru" {
 }
 
 async function sendCategoryPush(row: any, channel: any, previousCategory: string | null, nextCategory: string) {
-  const language = notificationLanguage(row.subscription?.language);
   const payload = JSON.stringify({
-    title: channel.name + (previousCategory
-      ? (language === "ru" ? " сменил категорию" : " changed category")
-      : (language === "ru" ? " начал эфир в выбранной категории" : " went live in a selected category")),
-    body: previousCategory
-      ? previousCategory + " → " + nextCategory
-      : (language === "ru" ? "Категория: " : "Category: ") + nextCategory,
+    title: channel.name + (previousCategory ? " сменил категорию" : " начал эфир в выбранной категории"),
+    body: previousCategory ? previousCategory + " → " + nextCategory : "Категория: " + nextCategory,
     url: channel.url,
     tag: "streamnotify-category-" + channel.id,
   });
@@ -87,10 +82,9 @@ async function sendCategoryPush(row: any, channel: any, previousCategory: string
   await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
 }
 async function sendLivePush(row: any, channel: any) {
-  const language = notificationLanguage(row.subscription?.language);
   const payload = JSON.stringify({
-    title: channel.name + (language === "ru" ? " начал трансляцию" : " went live"),
-    body: (language === "ru" ? "Сейчас в эфире на " : "Live now on ") + channel.platform,
+    title: channel.name + " начал трансляцию",
+    body: "Сейчас в эфире на " + channel.platform,
     url: channel.url,
     tag: "streamhub-live-" + channel.id,
   });
@@ -116,24 +110,16 @@ async function sendTelegramMessage(chatId: number, text: string) {
   }
 }
 async function sendLiveTelegram(row: any, channel: any) {
-  const language = notificationLanguage(row.language);
-  const message = language === "ru"
-    ? "<b>" + escapeTelegramHtml(channel.name) + " начал трансляцию!</b>\n" +
-      "Сейчас в эфире на " + escapeTelegramHtml(channel.platform) + ".\n" +
-      '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>'
-    : "<b>" + escapeTelegramHtml(channel.name) + " went live!</b>\n" +
-      "Live now on " + escapeTelegramHtml(channel.platform) + ".\n" +
-      '<a href="' + escapeTelegramHtml(channel.url) + '">Watch stream</a>';
+  const message = "<b>" + escapeTelegramHtml(channel.name) + " начал трансляцию!</b>\n" +
+    "Сейчас в эфире на " + escapeTelegramHtml(channel.platform) + ".\n" +
+    '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>';
   await sendTelegramMessage(Number(row.chat_id), message);
 }
 async function sendViewerThresholdPush(row: any, channel: any, viewers: number, threshold: number) {
-  const language = notificationLanguage(row.subscription?.language);
-  const number = new Intl.NumberFormat(language === "ru" ? "ru-RU" : "en-US");
+  const number = new Intl.NumberFormat("ru-RU");
   const payload = JSON.stringify({
-    title: channel.name + (language === "ru" ? " превысил порог онлайна" : " passed the viewer threshold"),
-    body: language === "ru"
-      ? "Сейчас " + number.format(viewers) + " зрителей (порог: " + number.format(threshold) + ")."
-      : "Now at " + number.format(viewers) + " viewers (threshold: " + number.format(threshold) + ").",
+    title: channel.name + " превысил порог онлайна",
+    body: "Сейчас " + number.format(viewers) + " зрителей (порог: " + number.format(threshold) + ").",
     url: channel.url,
     tag: "streamnotify-viewers-" + channel.id,
   });
@@ -142,31 +128,21 @@ async function sendViewerThresholdPush(row: any, channel: any, viewers: number, 
 }
 
 async function sendViewerThresholdTelegram(row: any, channel: any, viewers: number, threshold: number) {
-  const language = notificationLanguage(row.language);
-  const number = new Intl.NumberFormat(language === "ru" ? "ru-RU" : "en-US");
-  const message = language === "ru"
-    ? "<b>" + escapeTelegramHtml(channel.name) + ": онлайн выше заданной отметки!</b>\n" +
-      "Сейчас " + number.format(viewers) + " зрителей (порог: " + number.format(threshold) + ").\n" +
-      '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>'
-    : "<b>" + escapeTelegramHtml(channel.name) + ": viewer threshold exceeded!</b>\n" +
-      "Now at " + number.format(viewers) + " viewers (threshold: " + number.format(threshold) + ").\n" +
-      '<a href="' + escapeTelegramHtml(channel.url) + '">Watch stream</a>';
+  const number = new Intl.NumberFormat("ru-RU");
+  const message = "<b>" + escapeTelegramHtml(channel.name) + ": онлайн выше заданной отметки!</b>\n" +
+    "Сейчас " + number.format(viewers) + " зрителей (порог: " + number.format(threshold) + ").\n" +
+    '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>';
   await sendTelegramMessage(Number(row.chat_id), message);
 }
 
 async function sendCategoryTelegram(row: any, channel: any, previousCategory: string | null, nextCategory: string) {
-  const language = notificationLanguage(row.language);
-  const heading = previousCategory
-    ? (language === "ru" ? ": смена категории" : ": category changed")
-    : (language === "ru" ? ": начал эфир в выбранной категории" : ": went live in a selected category");
+  const heading = previousCategory ? ": смена категории" : ": начал эфир в выбранной категории";
   const categoryLine = previousCategory
     ? escapeTelegramHtml(previousCategory) + " → " + escapeTelegramHtml(nextCategory)
-    : (language === "ru" ? "Категория: " : "Category: ") + escapeTelegramHtml(nextCategory);
+    : "Категория: " + escapeTelegramHtml(nextCategory);
   const message = "<b>" + escapeTelegramHtml(channel.name) + heading + "</b>\n" +
     categoryLine + "\n" +
-    (language === "ru"
-      ? '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>'
-      : '<a href="' + escapeTelegramHtml(channel.url) + '">Watch stream</a>');
+    '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>';
   await sendTelegramMessage(Number(row.chat_id), message);
 }
 
@@ -250,7 +226,7 @@ async function statusOf(channel: any, kickToken: string): Promise<string> {
     if (channel.platform === "YouTube") {
       const path = u.pathname.endsWith("/") ? u.pathname.slice(0, -1) : u.pathname;
       const r = await fetch(new URL(path + "/live", "https://www.youtube.com"), {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" },
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36", "Accept-Language": "ru-RU,ru;q=0.9" },
         redirect: "follow",
       });
       if (!r.ok) return "error";
@@ -511,18 +487,15 @@ Deno.serve(async (req: Request) => {
       configurePush();
       const rows = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
       if (!rows.length) return json({ error: "Push-подписка не найдена" }, 404);
-      const payloads = rows.map((row: any) => {
-        const language = notificationLanguage(row.subscription?.language);
-        return {
-          row,
-          payload: JSON.stringify({
-            title: language === "ru" ? "StreamNotify — тестовое уведомление" : "StreamNotify — test notification",
-            body: language === "ru" ? "Push работает! Уведомления о начале стримов готовы." : "Push is working! You're ready to receive live stream notifications.",
-            url: "https://streamnotify.github.io/",
-            tag: "streamhub-test-" + Date.now()
-          })
-        };
-      });
+      const payloads = rows.map((row: any) => ({
+        row,
+        payload: JSON.stringify({
+          title: "StreamNotify — тестовое уведомление",
+          body: "Push работает! Уведомления о начале стримов готовы.",
+          url: "https://streamnotify.github.io/",
+          tag: "streamhub-test-" + Date.now()
+        })
+      }));
       const results = await Promise.all(payloads.map(async ({ row, payload }: any) => {
         try {
           const endpoint = validatePushEndpoint(row.subscription?.endpoint);
