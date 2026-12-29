@@ -160,7 +160,7 @@
       if (meta) meta.content = language === "en" ? "Follow streamers on Twitch and Kick. Get live notifications on the web and in Telegram with StreamNotify." : "Отслеживай стримеров на Twitch и Kick. Получай уведомления о начале эфиров на сайте и в Telegram с StreamNotify.";
     }
     const button = document.getElementById("languageSwitch");
-    if (button) { const flag = language === "en" ? "🇬🇧" : "🇷🇺"; if (button.textContent !== flag) button.textContent = flag; button.setAttribute("aria-label", language === "en" ? "Current language: English" : "Текущий язык: русский"); }
+    if (button) { const code = language === "en" ? "EN" : "RU"; if (button.textContent !== code) button.textContent = code; button.setAttribute("aria-label", language === "en" ? "EN — Switch to English" : "RU — Переключить на русский"); }
   }
   function setLanguage(next) {
     language = next === "ru" ? "ru" : "en";
