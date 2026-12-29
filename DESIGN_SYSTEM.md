@@ -207,6 +207,7 @@ No exact duplicate literal color values were found among the centralized color t
 
 ### Collapsed streamer card while the player is open
 
-- When an inline player is open, visually hide the card's avatar, streamer information, status, and action controls; show only the player and its existing arrow toggle.
-- Preserve the hidden card content's layout space so the player dimensions and the arrow's established position do not shift. Hidden controls must not receive pointer interaction.
-- Hide the platform watermark while the card is in this player-only state. Restore all card content and the watermark when the player closes.
+- When an inline player is open, remove the avatar, streamer information, status, and action controls from the card's layout with `display: none`; do not reserve invisible space for them. Show only the player and its existing arrow toggle.
+- Keep the arrow absolutely positioned at the card's top center (`top: 7px`) in both states. The player begins immediately below the arrow: use `31px` top padding so there is no empty strip above the player.
+- Let the expanded card height be determined by the player and the existing card padding. Do not retain the original card height or leave blank areas above or below the player.
+- Hide the platform watermark while the player is open. Restore all card content and the watermark when the player closes.
