@@ -304,7 +304,7 @@ async function categoryOf(channel: any, kickToken: string): Promise<string | nul
 async function poll() {
   if (!supa || !service || !kickId || !kickSecret || !privateKey) throw new Error("Required server secrets are missing");
   configurePush();
-  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
+  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_selected_categories,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
   const subscriptions = await db("streamhub_push_subscriptions?select=owner_kick_id,endpoint,subscription");
   const telegramAccounts = telegramToken ? await db("streamnotify_telegram_accounts?select=owner_kick_id,chat_id,language") : [];
   const kickToken = await getKickToken();
@@ -324,6 +324,7 @@ async function poll() {
     );
     const notifyLive = channel.notify_live !== false;
     const notifyCategory = channel.notify_category === true;
+    const notifySelectedCategories = channel.notify_selected_categories === true;
     const selectedCategories = Array.isArray(channel.notify_categories) ? channel.notify_categories : [];
     const notifyViewers = channel.notify_viewers === true;
     const viewerThreshold = Number.isSafeInteger(Number(channel.viewer_threshold)) ? Number(channel.viewer_threshold) : 10000;
@@ -344,7 +345,9 @@ async function poll() {
       typeof category?.name === "string" &&
       category.name.trim().normalize("NFKC").toLocaleLowerCase() === currentCategory.trim().normalize("NFKC").toLocaleLowerCase()
     );
-    const categoryAlertTriggered = notifyCategory && selectedCategoryMatch && (liveStarted || categoryChanged);
+    const categoryAlertTriggered = notifyCategory && categoryChanged;
+    const selectedCategoryAlertTriggered = notifySelectedCategories && selectedCategoryMatch && (liveStarted || categoryChanged);
+    const categoryNotificationTriggered = categoryAlertTriggered || selectedCategoryAlertTriggered;
     await db("streamhub_channel_states", {
       method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({
@@ -359,12 +362,13 @@ async function poll() {
       }),
     });
     checked++;
-    if ((liveStarted && notifyLive) || categoryAlertTriggered || viewerThresholdReached) {
+    if ((liveStarted && notifyLive) || categoryNotificationTriggered || viewerThresholdReached) {
       const owners = subscriptions.filter((s: any) => String(s.owner_kick_id) === String(channel.owner_kick_id));
       for (const row of owners) {
         try {
           if (liveStarted && notifyLive) await sendLivePush(row, channel);
-          if (categoryAlertTriggered) await sendCategoryPush(row, channel, previousCategory, currentCategory!);
+          if (selectedCategoryAlertTriggered) await sendCategoryPush(row, channel, previousCategory, currentCategory!);
+          else if (categoryAlertTriggered) await sendCategoryPush(row, channel, previousCategory, currentCategory!);
           if (viewerThresholdReached) await sendViewerThresholdPush(row, channel, currentViewers!, viewerThreshold);
           notified++;
         } catch (e) {
@@ -378,7 +382,8 @@ async function poll() {
       for (const account of telegramOwners) {
         try {
           if (liveStarted && notifyLive) await sendLiveTelegram(account, channel);
-          if (categoryAlertTriggered) await sendCategoryTelegram(account, channel, previousCategory, currentCategory!);
+          if (selectedCategoryAlertTriggered) await sendCategoryTelegram(account, channel, previousCategory, currentCategory!);
+          else if (categoryAlertTriggered) await sendCategoryTelegram(account, channel, previousCategory, currentCategory!);
           if (viewerThresholdReached) await sendViewerThresholdTelegram(account, channel, currentViewers!, viewerThreshold);
           notified++;
         } catch (e) {
@@ -453,11 +458,12 @@ Deno.serve(async (req: Request) => {
       return json({ categories });
     }
     if (body.action === "preferences_get") {
-      const rows = await db("channels?select=id,notify_live,notify_category,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
+      const rows = await db("channels?select=id,notify_live,notify_category,notify_selected_categories,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
       return json({ preferences: (rows || []).map((row: any) => ({
         channel_id: row.id,
         notify_live: row.notify_live !== false,
         notify_category: row.notify_category === true,
+        notify_selected_categories: row.notify_selected_categories === true,
         notify_viewers: row.notify_viewers === true,
         viewer_threshold: Number.isInteger(Number(row.viewer_threshold)) ? Number(row.viewer_threshold) : 10000,
         notify_categories: Array.isArray(row.notify_categories) ? row.notify_categories : []
@@ -469,7 +475,7 @@ Deno.serve(async (req: Request) => {
       const enabled = body.enabled;
       const isThreshold = preference === "viewer_threshold";
       const isCategories = preference === "notify_categories";
-      const validBooleanPreference = ["notify_live", "notify_category", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
+      const validBooleanPreference = ["notify_live", "notify_category", "notify_selected_categories", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
       const validThreshold = isThreshold && Number.isSafeInteger(body.value) && body.value >= 1 && body.value <= 100000000;
       const validCategories = isCategories && Array.isArray(body.value) && body.value.length <= 20 &&
         body.value.every((category: any) => category && Number.isSafeInteger(Number(category.id)) &&
