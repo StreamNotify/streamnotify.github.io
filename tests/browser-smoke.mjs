@@ -66,11 +66,15 @@ try {
     await guest.setViewportSize({ width, height: 900 });
     const dimensions = await guest.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth
+      content: document.documentElement.scrollWidth,
+      bodyMinWidth: getComputedStyle(document.body).minWidth,
+      shellWidth: document.querySelector(".app-shell").getBoundingClientRect().width
     }));
+    assert.equal(dimensions.bodyMinWidth, "1180px");
+    assert.equal(dimensions.shellWidth, 1180);
     assert.ok(
-      dimensions.content <= dimensions.viewport + 1,
-      `guest layout overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`
+      dimensions.content >= Math.max(dimensions.viewport, 1180),
+      `guest layout must retain its fixed 1180px width at ${width}px: ${JSON.stringify(dimensions)}`
     );
   }
   await guest.setViewportSize({ width: 1280, height: 900 });
@@ -167,26 +171,16 @@ try {
     const dimensions = await workspace.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
-      offenders: [...document.querySelectorAll(".topbar, .topbar-right, .view-tabs, .section-heading, .directory-actions, .streamer-card, footer")]
-        .map(element => {
-          const rect = element.getBoundingClientRect();
-          return {
-            selector: element.id ? "#" + element.id : "." + String(element.className).split(" ")[0],
-            left: Math.round(rect.left),
-            right: Math.round(rect.right)
-          };
-        })
-        .filter(element => element.right > window.innerWidth + 1 || element.left < -1)
-        .slice(0, 8)
+      bodyMinWidth: getComputedStyle(document.body).minWidth,
+      shellWidth: document.querySelector(".app-shell").getBoundingClientRect().width,
+      cardColumns: getComputedStyle(document.querySelector(".streamer-grid")).gridTemplateColumns
     }));
+    assert.equal(dimensions.bodyMinWidth, "1180px");
+    assert.equal(dimensions.shellWidth, 1180);
+    assert.equal(dimensions.cardColumns.split(" ").length, 2);
     assert.ok(
-      dimensions.content <= dimensions.viewport + 1,
-      `authenticated layout overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`
-    );
-    assert.deepEqual(
-      dimensions.offenders,
-      [],
-      `visible layout regions extend beyond the viewport at ${width}px: ${JSON.stringify(dimensions.offenders)}`
+      dimensions.content >= Math.max(dimensions.viewport, 1180),
+      `authenticated layout must retain its fixed 1180px width at ${width}px: ${JSON.stringify(dimensions)}`
     );
   }
   await workspace.setViewportSize({ width: 1280, height: 844 });
@@ -240,7 +234,7 @@ try {
     await auditChrome.kill();
   }
 
-  console.log("Browser smoke tests passed: guest, language switching, authenticated navigation, dialog keyboard behavior, and mobile layout.");
+  console.log("Browser smoke tests passed: guest, language switching, authenticated navigation, dialog keyboard behavior, and fixed desktop layout at narrow viewport widths.");
 } finally {
   await browser?.close();
   await new Promise(resolveClose => server.close(resolveClose));
