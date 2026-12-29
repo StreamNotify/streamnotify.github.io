@@ -230,6 +230,8 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Fixed desktop layout — no viewport responsiveness
 
+- **Permanent rule: do not perform any further responsive or adaptive design work based on screen size.** Do not add, restore, or modify mobile/tablet layouts, viewport breakpoints, fluid sizing, or screen-width-specific overrides. This prohibition applies to the entire site and all future changes.
+- The site must remain exactly in its approved original desktop presentation: preserve the existing desktop composition, component dimensions, positions, spacing, typography, and behavior. Do not redesign or optimize the interface for narrower screens.
 - Every screen width uses the same desktop composition and component dimensions. The page has a minimum layout width of `1180px`; narrower screens scroll horizontally instead of shrinking, wrapping, hiding, stacking, or rearranging interface elements.
 - **Global button sizing contract:** every `<button>` is non-shrinking (`flex-shrink: 0`). Shared `.button` controls keep their established padding, font size, dimensions, and single-line labels at every viewport width.
 - Keep the two-column streamer grid, the desktop header arrangement, and the search field / “+ Добавить стримера” row unchanged at all viewport widths.
