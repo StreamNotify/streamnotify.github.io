@@ -201,7 +201,9 @@ No exact duplicate literal color values were found among the centralized color t
 - Preserve the inline player's original placement at the beginning of the expanded card. Do not move the player as part of a toggle-position adjustment.
 - The control is icon-only: no text. Integrate it into the card's top edge as a small centered tab with the card surface color, subtle card-border side/bottom edges, and rounded lower corners.
 - Position the tab at `top: -1px`, slightly higher than before, and keep it at the same top-center position in both states.
-- Hover must not add the green accent glow or green background; retain a subtle neutral hover response. Preserve the visible keyboard focus outline.
+- Hovering the arrow itself changes the chevron icon to `--sh-accent-strong`, without adding a green background, glow, or shadow.
+- Hovering anywhere over the card changes the tab outline (side and bottom border) to `--sh-accent-border-hover`, matching the card hover outline. The tab remains visually integrated with the card edge.
+- Preserve the visible keyboard focus outline.
 - Show an upward chevron while the player is closed; show a downward chevron while it is open.
 - Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
 - Keep the player toggle absolutely positioned at the card's top center so opening the player does not shift the control. Preserve the existing player placement and all other card content positions.
