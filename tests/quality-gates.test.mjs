@@ -219,12 +219,12 @@ test("authenticated workspace keeps page headings and high-contrast footer brand
   assert.match(index, /class="footer-brand"[\s\S]*?class="brand-cutout"/);
 });
 
-test("keyboard focus and dynamic status updates are accessible", () => {
-  assert.match(styles, /button:focus-visible/);
+test("focus outlines stay disabled and dynamic status updates remain accessible", () => {
+  assert.match(styles, /\*:focus\{outline:none\}/);
+  assert.doesNotMatch(styles, /:focus-visible/);
   assert.match(styles, /\.view-tabs \.stat-filter \.stat-label\s*\{[^}]*color:\s*var\(--sh-text-label\)/);
   assert.match(styles, /\.view-tabs\s*\{[^}]*justify-content:\s*center/);
   assert.match(styles, /\.view-tabs \.stat-filter \.stat-value,[\s\S]*?\.view-tabs \.stat-filter \.stat-label\s*\{[^}]*color:\s*var\(--sh-text-label\)/);
-  assert.match(styles, /outline: 2px solid var\(--sh-accent-strong\)/);
   assert.match(index, /id="addDialog"[^>]*aria-labelledby="addDialogTitle"/);
   assert.match(index, /id="totalCountButton"[^>]*aria-pressed="true"/);
   assert.match(index, /id="twitchLiveButton"[^>]*aria-pressed="false"/);
