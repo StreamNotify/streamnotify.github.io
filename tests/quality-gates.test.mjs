@@ -17,7 +17,6 @@ const [tokens, styles, ...appAndTranslations] = await Promise.all([
 ]);
 const translations = appAndTranslations.pop();
 const coreApp = appAndTranslations[0];
-const translationTable = translations.match(/const translations = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
@@ -67,10 +66,11 @@ test("CSS rule blocks have balanced braces", () => {
   }
 });
 
-test("translation keys are unique", () => {
-  const keys = [...translationTable.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
-  assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
-});
+test("the interface has no English translation layer", () => {
+  assert.doesNotMatch(translations, /const translations|languageSwitch|English|Switch to English/);
+  assert.match(index, /<html lang="ru">/);
+  assert.doesNotMatch(index, /id="languageSwitch"/);
+});;
 
 
 test("static form controls have accessible names", () => {
@@ -119,15 +119,14 @@ test("application feature scripts load in dependency order", () => {
 });
 
 
-test("static Russian interface copy has English translations", () => {
-  const translationKeys = new Set([...translationTable.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
-  const staticText = [...index.matchAll(/>([^<>]+)</g)].map(match => match[1].trim()).filter(Boolean);
-  const missing = [...new Set(staticText.filter(value => /[А-Яа-яЁё]/.test(value) && !translationKeys.has(value)))];
-  assert.deepEqual(missing, [], "every static Russian interface string must have an English translation");
-});
+test("the page declares Russian as its only interface language", () => {
+  assert.match(index, /<html lang="ru">/);
+  assert.doesNotMatch(index, /language-switch|languageSwitch/);
+  assert.doesNotMatch(translations, /"en"|English|translationTable/);
+});;
 
 test("Russian-only runtime preserves application messages unchanged", () => {
-  assert.match(translations, /const identity = value => String\\(value\\)/);
+  assert.ok(translations.includes("const identity = value => String(value)"));
   assert.match(translations, /language: "ru"/);
   assert.doesNotMatch(translations, /"en"|English|translationTable/);
 });
@@ -166,11 +165,12 @@ test("streamer avatars are eagerly requested instead of waiting for lazy loading
   assert.match(app, /avatarImage\.fetchPriority = "high"/);
 });
 
-test("stream date labels rerender when the selected language changes", () => {
-  const signature = coreApp.match(/const renderSignature = JSON.stringify\(\[([\s\S]*?)\]\);/)?.[1] || "";
-  assert.match(signature, /activeLocale\(\)/);
-  assert.match(coreApp, /document\.addEventListener\("streamhub:languagechange", render\)/);
-});
+test("stream date labels always use Russian locale and separator", () => {
+  assert.ok(coreApp.includes('const activeLocale = () => "ru-RU"'));
+  assert.ok(coreApp.includes('startedDateLabel + " в " + startedTimeLabel'));
+  assert.ok(coreApp.includes('endedDateLabel + " в " + endedTimeLabel'));
+  assert.doesNotMatch(coreApp, /en-US|languagechange/);
+});;
 
 test("stream duration polling exists only while duration elements are rendered", () => {
   assert.match(app, /function syncStreamDurationTimer\(\)/);
@@ -204,12 +204,11 @@ test("shared fonts load as document stylesheets", () => {
 });
 
 
-test("language switch shows the current-language code and has a localized accessible label", () => {
-  assert.match(index, /id="languageSwitch"/);
-  assert.match(translations, /const code = language === "en" \? "EN" : "RU"/);
-  assert.match(translations, /button\.textContent !== code/);
-  assert.match(translations, /button\.setAttribute\("aria-label", language === "en" \? "EN — Switch to English" : "RU — Переключить на русский"\)/);
-});
+test("no language switch is rendered and Russian locale is fixed", () => {
+  assert.doesNotMatch(index, /languageSwitch|language-switch/);
+  assert.match(index, /<html lang="ru">/);
+  assert.ok(coreApp.includes('const activeLocale = () => "ru-RU"'));
+});;
 
 test("guest landing text uses approved high-contrast color tokens", () => {
   assert.match(styles, /\.brand-word\{color:var\(--sh-text\)\}/);
