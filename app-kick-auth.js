@@ -2,7 +2,6 @@ let KICK_CLIENT_ID = "";
 const KICK_REDIRECT_URI = "https://streamnotify.github.io/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
-const TWITCH_CLIPS_FUNCTION_URL = SUPABASE_URL + "/functions/v1/twitch-clips";
 const KICK_SESSION_KEY = "streamhub.kick.session.v1";
 const KICK_PROFILE_CACHE_KEY = "streamhub.kick.profile.v1";
 let kickProfileData = (() => {
