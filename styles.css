@@ -211,10 +211,16 @@ body.clips-view .view-tabs .stats{
 }
 
 
-/* Remove only the extra focus rectangle from these two compact fields.
-   Keep their original 1px border and component-specific focus colors. */
-.notification-category-search:focus-visible,
-.notification-threshold-input:focus-visible {
+/* Remove the browser focus ring from the numeric "Online above" field
+   in both mouse and keyboard focus states; preserve its normal thin border. */
+.notification-threshold-input:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--sh-border-input);
+}
+
+/* The category search keeps its own component-specific focus styling. */
+.notification-category-search:focus-visible {
   outline: none;
 }
 
