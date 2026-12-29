@@ -423,11 +423,33 @@ Deno.serve(async (req: Request) => {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) return json({ error: data?.message || "Kick category search failed" }, response.status);
-      const categories = Array.isArray(data?.data) ? data.data
+      let categories = Array.isArray(data?.data) ? data.data
         .filter((category: any) => Number.isSafeInteger(Number(category?.id)) && typeof category?.name === "string")
         .map((category: any) => ({ id: Number(category.id), name: category.name.trim() }))
         .filter((category: any) => category.name)
         .slice(0, 50) : [];
+      // Categories V2 filters by names. If a partial prefix has no direct match,
+      // use the still-available V1 search endpoint for autocomplete until Kick
+      // provides a prefix-search equivalent in V2. V1 is deprecated, so failure
+      // of this fallback does not break exact-name lookup through V2.
+      if (!categories.length) {
+        try {
+          const legacyParams = new URLSearchParams({ q: query });
+          const legacyResponse = await fetch("https://api.kick.com/public/v1/categories?" + legacyParams.toString(), {
+            headers: { Authorization: "Bearer " + kickToken }
+          });
+          if (legacyResponse.ok) {
+            const legacyData = await legacyResponse.json();
+            categories = Array.isArray(legacyData?.data) ? legacyData.data
+              .filter((category: any) => Number.isSafeInteger(Number(category?.id)) && typeof category?.name === "string")
+              .map((category: any) => ({ id: Number(category.id), name: category.name.trim() }))
+              .filter((category: any) => category.name)
+              .slice(0, 50) : [];
+          }
+        } catch (error) {
+          console.warn("Legacy Kick category search fallback failed:", error);
+        }
+      }
       return json({ categories });
     }
     if (body.action === "preferences_get") {
