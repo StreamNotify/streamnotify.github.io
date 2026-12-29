@@ -60,6 +60,18 @@ try {
   assert.equal((await guest.locator('[data-view="list"]').innerText()).trim(), "Стримеры");
   await guest.locator("#languageSwitch").click();
   assert.equal(await guest.locator("html").getAttribute("lang"), "en");
+  for (const width of [320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, 1280]) {
+    await guest.setViewportSize({ width, height: 900 });
+    const dimensions = await guest.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    assert.ok(
+      dimensions.content <= dimensions.viewport + 1,
+      `guest layout overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`
+    );
+  }
+  await guest.setViewportSize({ width: 1280, height: 900 });
   const guestA11y = await new AxeBuilder({ page: guest })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
     .analyze();
@@ -151,28 +163,34 @@ try {
   await workspace.keyboard.press("Escape");
   assert.equal(await workspace.locator("#addDialog").isVisible(), false);
 
-  await workspace.setViewportSize({ width: 390, height: 844 });
-  const dimensions = await workspace.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth,
-    offenders: [...document.querySelectorAll("body *")].map(element => {
-      const rect = element.getBoundingClientRect();
-      return {
-        tag: element.tagName.toLowerCase(),
-        id: element.id,
-        className: typeof element.className === "string" ? element.className : "",
-        left: Math.round(rect.left),
-        right: Math.round(rect.right),
-        width: Math.round(rect.width)
-      };
-    }).filter(element => element.right > window.innerWidth + 1 || element.left < -1)
-      .sort((a, b) => b.right - a.right)
-      .slice(0, 12)
-  }));
-  assert.ok(
-    dimensions.content <= dimensions.viewport + 1,
-    `mobile layout overflows horizontally: ${JSON.stringify(dimensions)}`
-  );
+  for (const width of [320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, 1280]) {
+    await workspace.setViewportSize({ width, height: 844 });
+    const dimensions = await workspace.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      offenders: [...document.querySelectorAll(".topbar, .topbar-right, .view-tabs, .section-heading, .directory-actions, .streamer-card, footer")]
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          return {
+            selector: element.id ? "#" + element.id : "." + String(element.className).split(" ")[0],
+            left: Math.round(rect.left),
+            right: Math.round(rect.right)
+          };
+        })
+        .filter(element => element.right > window.innerWidth + 1 || element.left < -1)
+        .slice(0, 8)
+    }));
+    assert.ok(
+      dimensions.content <= dimensions.viewport + 1,
+      `authenticated layout overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`
+    );
+    assert.deepEqual(
+      dimensions.offenders,
+      [],
+      `visible layout regions extend beyond the viewport at ${width}px: ${JSON.stringify(dimensions.offenders)}`
+    );
+  }
+  await workspace.setViewportSize({ width: 1280, height: 844 });
   const workspaceA11y = await new AxeBuilder({ page: workspace })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
     .analyze();
