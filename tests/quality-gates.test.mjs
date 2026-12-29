@@ -2,14 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [tokens, styles, clips, ...appAndTranslations] = await Promise.all([
+const [tokens, styles, ...appAndTranslations] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
   readFile(new URL("../styles.css", import.meta.url), "utf8"),
-  readFile(new URL("../clips.css", import.meta.url), "utf8"),
   ...[
     readFile(new URL("../app.js", import.meta.url), "utf8"),
     readFile(new URL("../app-stream-players.js", import.meta.url), "utf8"),
-    readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
     readFile(new URL("../app-views.js", import.meta.url), "utf8"),
     readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
     readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
@@ -29,14 +27,14 @@ const app = appAndTranslations.join("\n");
 test("all CSS custom properties used by the app are defined", () => {
   const definitions = [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
   const definitionSet = new Set(definitions);
-  const references = [...styles, ...clips, ...app].join("").match(/var\((--[\w-]+)/g) ?? [];
+  const references = [...styles, ...app].join("").match(/var\((--[\w-]+)/g) ?? [];
   const missing = [...new Set(references.map((reference) => reference.slice(4)))].filter((name) => !definitionSet.has(name));
   assert.equal(new Set(definitions).size, definitions.length, "design tokens must not be declared more than once");
   assert.deepEqual(missing, [], "every referenced design token must be defined");
 });
 
 test("CSS typography uses shared design-system tokens", () => {
-  const allStyles = styles + "\n" + clips;
+  const allStyles = styles;
   const declarations = (property) => [...allStyles.matchAll(new RegExp(property + "\\s*:\\s*([^;}]+)", "g"))].map((match) => match[1].trim());
   for (const value of declarations("font-size")) {
     assert.match(value, /^var\(--sh-(?:type|font-size)-[\w-]+\)$/, "font-size must use a shared typography token");
@@ -47,7 +45,7 @@ test("CSS typography uses shared design-system tokens", () => {
   for (const value of declarations("font-family")) {
     assert.match(value, /^var\(--sh-font-[\w-]+\)$/, "font-family must use an approved font token");
   }
-  assert.doesNotMatch(allStyles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css and clips.css must not contain hardcoded hex colors");
+  assert.doesNotMatch(allStyles, /#(?:[0-9a-f]{3,8})\b/i, "styles.css must not contain hardcoded hex colors");
 
   const colorValues = [...allStyles.matchAll(/(?:^|[;{])\s*(?:color|background|background-color|border-color|outline-color)\s*:\s*([^;}]+)/g)]
     .map((match) => match[1].trim());
@@ -59,7 +57,7 @@ test("CSS typography uses shared design-system tokens", () => {
 });
 
 test("CSS rule blocks have balanced braces", () => {
-  for (const [file, source] of [["styles.css", styles], ["clips.css", clips]]) {
+  for (const [file, source] of [["styles.css", styles]]) {
     let depth = 0;
     for (const character of source) {
       if (character === "{") depth += 1;
@@ -73,12 +71,6 @@ test("CSS rule blocks have balanced braces", () => {
 test("translation keys are unique", () => {
   const keys = [...translationTable.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map((match) => match[1]);
   assert.equal(new Set(keys).size, keys.length, "each Russian source phrase must have one English translation");
-});
-
-
-test("clip workspace styles are isolated from the shared stylesheet", () => {
-  assert.match(clips, /\.clips-section/);
-  assert.doesNotMatch(styles, /\.clips-section\s*\{/);
 });
 
 
@@ -184,12 +176,6 @@ test("streamer avatars are eagerly requested instead of waiting for lazy loading
   assert.match(app, /avatarImage\.fetchPriority = "high"/);
 });
 
-test("clip channel controls and results preserve unchanged DOM during status refreshes", () => {
-  assert.match(app, /option\.dataset\.renderSignature = signature/);
-  assert.match(app, /list\.insertBefore\(option, current\)/);
-  assert.match(app, /grid\.dataset\.renderSignature === renderSignature/);
-});
-
 test("stream date labels rerender when the selected language changes", () => {
   const signature = coreApp.match(/const renderSignature = JSON.stringify\(\[([\s\S]*?)\]\);/)?.[1] || "";
   assert.match(signature, /activeLocale\(\)/);
@@ -201,13 +187,6 @@ test("stream duration polling exists only while duration elements are rendered",
   assert.match(app, /directory\.querySelector\("\.streamer-duration\[data-started-at\]"\)/);
   assert.match(app, /clearInterval\(streamDurationTimer\)/);
   assert.match(app, /syncStreamDurationTimer\(\);/);
-});
-
-test("clip search requests can be aborted when the session ends", () => {
-  assert.match(app, /function cancelClipSearch\(\)/);
-  assert.match(app, /clipsAbortController\?\.abort\(\)/);
-  assert.match(app, /signal:\s*requestController\.signal/);
-  assert.match(app, /cancelClipSearch\(\);/);
 });
 
 test("polling responses from an expired session are ignored", () => {
@@ -225,18 +204,15 @@ test("Supabase requests are centralized, refresh is single-flight, and account d
   assert.match(app, /notificationPreferences\.clear\(\)/);
   assert.match(app, /channelPollingController\?\.abort\(\)/);
   assert.match(app, /options\.signal = signal/);
-  assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL|TWITCH_CLIPS_FUNCTION_URL)/);
+  assert.doesNotMatch(app, /fetch\((?:KICK_FUNCTION_URL|PUSH_FUNCTION_URL)/);
   assert.match(app, /function abortableDelay\(/);
   assert.match(app, /abortableDelay\(450, requestController\.signal\)/);
 });
 
-test("shared fonts load as document stylesheets and clip range controls have one canonical base rule", () => {
+test("shared fonts load as document stylesheets", () => {
   assert.doesNotMatch(styles, /@import\s+url\([^)]*fonts\.googleapis\.com/i);
   assert.match(index, /rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/);
   assert.match(index, /rel="preconnect" href="https:\/\/fonts\.gstatic\.com"/);
-  assert.equal((clips.match(/(?:^|\n)\s*\.clips-range-input\s*\{/g) || []).length, 1);
-  assert.equal((clips.match(/\.clips-range-input::-webkit-slider-runnable-track\s*\{/g) || []).length, 1);
-  assert.equal((clips.match(/\.clips-range-input::-moz-range-track\s*\{/g) || []).length, 1);
 });
 
 
@@ -261,7 +237,6 @@ test("authenticated workspace keeps a page heading and high-contrast labels", ()
   assert.match(styles, /\.stat-label\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /footer\{[^}]*color:var\(--sh-text-label\)/);
   assert.match(styles, /\.footer-hub\{[^}]*color:var\(--sh-accent-contrast\)!important/);
-  assert.match(clips, /\.clips-empty p\{[^}]*color:var\(--sh-text-label\)/);
 });
 
 test("keyboard focus and dynamic status updates are accessible", () => {
@@ -381,17 +356,6 @@ test("streamer cards expose an expandable inline player and preserve its iframe 
   assert.match(appAndTranslations[1], /player\.twitch\.tv/);
   assert.match(appAndTranslations[1], /player\.kick\.com/);
 });
-
-test("clip search shows its loading placeholder and blocks controls during refresh", () => {
-  const clipsModule = appAndTranslations[2];
-  assert.doesNotMatch(clipsModule, /restoreClipWorkspaceCache|CLIPS_WORKSPACE_CACHE_TTL/);
-  assert.ok(clipsModule.includes("const displayed = clipsLoading ? [] : visible.slice(0, clipsDisplayLimit)"));
-  assert.ok(clipsModule.includes("if (clipsLoading) {"));
-  assert.ok(clipsModule.includes("clipsLoading = true;"));
-  assert.ok(clipsModule.includes("clipsLoading = false;"));
-});
-
-
 
 test("streamer cards retain automatic default sorting without manual reorder or saved order", () => {
   assert.match(coreApp, /const sortedChannels = getDefaultSortedChannels\(\)/);
