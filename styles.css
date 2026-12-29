@@ -409,6 +409,9 @@ html.workspace-hydrating body { overflow: hidden; }
 .view-tabs .stat-filter:not(:last-child)::after {
   content: "·";
   color: var(--sh-text-label);
+  font-size: calc(var(--sh-type-17) / 2);
+  line-height: 1;
+  align-self: center;
   margin: 0 15px;
 }
 @media (max-width: 760px) {
@@ -428,6 +431,7 @@ html.workspace-hydrating body { overflow: hidden; }
     margin: 0;
   }
   .view-tabs .stat-filter:not(:last-child)::after {
+    font-size: calc(var(--sh-type-15) / 2);
     margin: 0 7px;
   }
 }
