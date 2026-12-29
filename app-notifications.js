@@ -33,18 +33,15 @@ async function pushAccountAction(action, payload = {}, { signal = channelPolling
   return readSupabaseFunctionJson(response, "Ошибка настроек уведомлений");
 }
 
-async function syncNotificationLanguage(language = window.StreamNotifyI18n?.language || "ru") {
+async function syncNotificationLanguage() {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
   if (!session?.access_token) return;
   try {
-    await pushAccountAction("language_update", { language: language === "ru" ? "ru" : "en" });
+    await pushAccountAction("language_update", { language: "ru" });
   } catch (error) {
     if (error.name !== "AbortError") console.warn("Notification language sync failed:", error);
   }
 }
-document.addEventListener("streamhub:languagechange", event => {
-  syncNotificationLanguage(event.detail?.language);
-});
 syncNotificationLanguage();
 
 async function loadChannelStates({ signal, generation = channelPollingGeneration } = {}) {
@@ -228,7 +225,7 @@ async function enablePushNotifications() {
     const response = await supabaseFunctionFetch(PUSH_FUNCTION_URL, {
       action: "subscribe",
       subscription: subscription.toJSON(),
-      language: window.StreamNotifyI18n?.language === "ru" ? "ru" : "en"
+      language: "ru"
     }, { token: session.access_token, signal: channelPollingController?.signal });
     await readSupabaseFunctionJson(response, "Не удалось сохранить Push-подписку");
     label.textContent = "Уведомления включены";
