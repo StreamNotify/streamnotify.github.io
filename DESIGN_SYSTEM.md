@@ -41,6 +41,11 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Keep the counters clickable as platform filters; enabling `user-select: text` must not change their button behavior or layout.
 - Scope this rule to `.view-tabs .stat-filter`. Do not change text-selection behavior for other buttons or controls.
 
+## Statistics filter appearance
+
+- Clicking a statistics counter applies its filter but must not change the text color or visual emphasis of the selected counter. Keep all three counters' number and label colors constant in both active and inactive states.
+- Preserve the existing keyboard `:focus-visible` outline; it is separate from the selected-filter appearance.
+
 ## Statistics typography
 
 - In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` on desktop and `--sh-type-15` on narrow mobile screens; keep all three counters visually consistent.
