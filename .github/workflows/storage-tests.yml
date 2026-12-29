@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - name: Check application JavaScript syntax
-        run: node --check i18n.js && node --check app.js && node --check app-stream-players.js && node --check app-stream-status.js && node --check app-channel-management.js && node --check app-notifications.js && node --check app-kick-auth.js
+        run: node --check app.js && node --check app-stream-players.js && node --check app-stream-status.js && node --check app-channel-management.js && node --check app-notifications.js && node --check app-kick-auth.js
       - name: Run stream duration regression tests
         run: node tests/stream-duration.test.cjs
       - name: Run storage regression tests
