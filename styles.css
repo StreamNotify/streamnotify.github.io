@@ -532,3 +532,45 @@ html[lang="en"] .hero-joke-prefix { display: none; }
   flex: 0 0 18px;
   overflow: visible;
 }
+
+
+/* Subtle platform watermark inside each streamer card. */
+.streamer-card{isolation:isolate}
+.streamer-card::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:50%;
+  right:18px;
+  width:104px;
+  height:64px;
+  transform:translateY(-50%);
+  opacity:.075;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+}
+.streamer-card.platform-twitch::before{
+  background-color:var(--sh-platform-twitch);
+  -webkit-mask-image:url("https://upload.wikimedia.org/wikipedia/commons/e/ef/Twitch_Unextruded_Wordmark_Logo_Purple.svg");
+  mask-image:url("https://upload.wikimedia.org/wikipedia/commons/e/ef/Twitch_Unextruded_Wordmark_Logo_Purple.svg");
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:center;
+  mask-position:center;
+  -webkit-mask-size:contain;
+  mask-size:contain;
+}
+.streamer-card.platform-kick::before{
+  background-color:var(--sh-platform-kick);
+  -webkit-mask-image:url("https://static.kick.com/kick-logo.svg");
+  mask-image:url("https://static.kick.com/kick-logo.svg");
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:center;
+  mask-position:center;
+  -webkit-mask-size:contain;
+  mask-size:contain;
+}
+.streamer-card > *{position:relative;z-index:1}
