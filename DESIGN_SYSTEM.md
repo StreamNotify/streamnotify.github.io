@@ -259,3 +259,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Deliver threshold alerts through the existing browser Push and connected Telegram channels, using the account's selected notification language.
 - Viewer counts are checked by the server-side scheduled notification poll for Twitch and Kick. A missing/failed viewer-count response must not be interpreted as zero or trigger an alert.
 - Keep the existing card layout, typography, colors, and all other notification behavior unchanged. Do not add responsive rules or screen-width-specific layout changes.
+
+
+## Per-streamer selected-category notifications
+
+- The existing per-streamer category notification checkbox enables alerts only for categories explicitly selected by the user; do not send an alert for every arbitrary category change.
+- Category selection is a text-only autocomplete overlay inside the streamer card. Search the Kick category API after at least three characters; show category names only, with no thumbnails or images.
+- Users may select up to 20 categories per streamer. Display selected names as removable text chips and persist the category IDs and names independently per channel in Supabase.
+- Keep the picker as an overlay so it does not change the approved streamer-card dimensions, grid, spacing, or layout. Reuse existing design tokens; do not add viewport-specific rules.
+- Notify through the existing browser Push and connected Telegram channels when a stream starts in a selected category or switches into one. Do not repeat notifications while the stream remains in the same category.
