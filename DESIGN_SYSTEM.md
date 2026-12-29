@@ -249,3 +249,13 @@ No exact duplicate literal color values were found among the centralized color t
 - Keep both checkboxes connected to the existing per-channel preference save flow and preserve their saved/default values. This is a presentation change only; do not alter Push, Telegram, or notification delivery behavior.
 - Keep the settings compact and aligned within the existing card layout. Reuse the current typography and color tokens; do not add new colors, tokens, responsive rules, or screen-width-specific layout changes.
 - Do not show these account-specific controls to signed-out visitors. Preserve the existing card and player-toggle behavior.
+
+
+## Per-streamer viewer-threshold notifications
+
+- Each authenticated streamer card includes an “Онлайн выше” notification option with a numeric viewer threshold field (default 10,000).
+- When enabled, send one notification when the live viewer count rises above that channel's saved threshold. If the count later falls to or below the threshold and rises above it again, notify again.
+- The checkbox and threshold are saved independently per channel in Supabase. Disabling the checkbox suppresses viewer-threshold alerts; the threshold value remains saved.
+- Deliver threshold alerts through the existing browser Push and connected Telegram channels, using the account's selected notification language.
+- Viewer counts are checked by the server-side scheduled notification poll for Twitch and Kick. A missing/failed viewer-count response must not be interpreted as zero or trigger an alert.
+- Keep the existing card layout, typography, colors, and all other notification behavior unchanged. Do not add responsive rules or screen-width-specific layout changes.
