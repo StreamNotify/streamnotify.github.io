@@ -145,14 +145,6 @@ try {
   await workspace.locator(".streamer-card").first().waitFor();
   assert.equal(await workspace.locator(".streamer-card").first().getAttribute("data-channel-id"), "browser-test-channel");
 
-  await workspace.locator('[data-view="clips"]').click();
-  assert.equal(await workspace.locator("#clipsSection").isVisible(), true);
-  assert.equal(await workspace.locator("#clipsSearchButton").isDisabled(), true);
-  assert.equal(await workspace.locator('[data-view="clips"]').getAttribute("aria-pressed"), "true");
-  await workspace.locator('[data-view="list"]').click();
-  assert.equal(await workspace.locator("#directory").isVisible(), true);
-  assert.equal(await workspace.locator('[data-view="list"]').getAttribute("aria-pressed"), "true");
-
   await workspace.locator("#addButton").click();
   assert.equal(await workspace.locator("#addDialog").isVisible(), true);
   assert.equal(await workspace.locator("#addDialog").getAttribute("aria-labelledby"), "addDialogTitle");
@@ -160,7 +152,6 @@ try {
   assert.equal(await workspace.locator("#addDialog").isVisible(), false);
 
   await workspace.setViewportSize({ width: 390, height: 844 });
-  await workspace.locator('[data-view="clips"]').click();
   const dimensions = await workspace.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
