@@ -534,17 +534,17 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 }
 
 
-/* Subtle platform watermark inside each streamer card. */
+/* Center the platform watermark in the card's info row, even when its player is expanded above it. */
 .streamer-card{isolation:isolate}
 .streamer-card::before{
   content:"";
   position:absolute;
   z-index:0;
-  top:50%;
-  right:18px;
+  left:50%;
+  bottom:18px;
   width:104px;
   height:64px;
-  transform:translateY(-50%);
+  transform:translateX(-50%);
   opacity:.075;
   pointer-events:none;
   background-repeat:no-repeat;
