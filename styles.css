@@ -1,3 +1,4 @@
+*:focus{outline:none}
 .sr-only{
   position:absolute!important;
   width:1px;
