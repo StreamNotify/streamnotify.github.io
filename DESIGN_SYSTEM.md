@@ -230,6 +230,8 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Responsive layout hardening
 
+- **Global button sizing contract:** every `<button>` is non-shrinking (`flex-shrink: 0`). Shared `.button` controls also keep their established padding, font size, and single-line label at every viewport width. Responsive media queries must not reduce button padding, font size, width, or height; reflow or shrink adjacent non-button content instead. This applies to header, language, authentication, directory, filter, modal, bulk-action, and icon buttons. Do not introduce mobile-only compact button variants unless the user explicitly requests a redesign.
+
 - Responsive changes may reflow existing elements, but must preserve approved design tokens, colors, typography, component appearance, content, and application behavior.
 - Keep the two-column streamer grid on desktop and its existing single-column layout on narrower screens. Streamer cards and inline players must stay within the available content width.
 - At compact widths, allow header controls and directory actions to wrap instead of forcing horizontal page scrolling. Keep all controls available.
