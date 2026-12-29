@@ -187,8 +187,8 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Streamer card platform watermarks
 
-- Each streamer card displays a large, low-opacity watermark of its platform logo in the card background: Twitch cards use the same Twitch wordmark asset as the nickname logo; Kick cards use the official Kick wordmark asset.
+- Each streamer card displays a large, low-opacity watermark of its platform logo in the card background: Twitch cards use the Twitch wordmark asset; Kick cards use the official Kick wordmark asset.
 - Center the watermark horizontally in the card's main information row. Anchor it to that row with a fixed bottom offset, not to the full expanded card height: when the player is open above the row, the watermark must stay in the same position behind the streamer information rather than moving with the taller card.
 - Keep the watermark inside the card, visually subtle, and behind all card content and controls. It must not intercept pointer events or affect card dimensions, text readability, responsive layout, or dropdown/player interactions.
 - Tint each watermark with its platform identity token (--sh-platform-twitch or --sh-platform-kick); do not introduce new interface colors.
-- Preserve the small clickable platform logo beside the nickname unchanged.
+- Do not display a platform logo beside the streamer nickname. The avatar itself is the channel link: clicking the avatar opens the corresponding Twitch or Kick channel in a new tab (with `noopener noreferrer`). Keep the nickname as plain text.
