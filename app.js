@@ -573,7 +573,7 @@ function render() {
     if (!existing) {
       card.addEventListener("click", event => {
         const currentChannel = channels.find(item => String(item.id) === card.dataset.channelId);
-        if (!currentChannel || !deleteSelectionMode || event.target.closest(".streamer-actions")) return;
+        if (!currentChannel || !deleteSelectionMode || event.target.closest(".streamer-actions, .streamer-player-toggle")) return;
         toggleDeleteSelection(currentChannel);
       });
       card.addEventListener("keydown", event => {
@@ -587,7 +587,7 @@ function render() {
     if (["Twitch", "Kick"].includes(channel.platform)) {
       const playerToggle = document.createElement("button");
       const playerExpanded = expandedStreamIds.has(id);
-      playerToggle.className = "icon-button streamer-player-toggle";
+      playerToggle.className = "streamer-player-toggle";
       playerToggle.type = "button";
       playerToggle.innerHTML = playerExpanded
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
@@ -634,9 +634,9 @@ function render() {
           settings.append(setting);
         });
         notificationMenu.append(trigger, settings);
-        actions.append(playerToggle, notificationMenu);
+        actions.append(notificationMenu);
       } else {
-        actions.append(playerToggle);
+        // The player toggle is positioned independently at the top-center of the card.
       }
     } else {
       // Platform navigation is available through the platform label beside the nickname.
@@ -647,14 +647,13 @@ function render() {
         for (const child of Array.from(card.children)) {
           if (child !== existingPlayer) child.remove();
         }
-        card.append(avatarLink, info, statusWrap, actions);
+        card.append(avatarLink, info, statusWrap, actions, playerToggle);
       } else {
-        card.replaceChildren(avatarLink, info, statusWrap, actions);
-        card.prepend(createStreamerInlinePlayer(channel));
+        card.replaceChildren(createStreamerInlinePlayer(channel), avatarLink, info, statusWrap, actions, playerToggle);
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
-      card.replaceChildren(avatarLink, info, statusWrap, actions);
+      card.replaceChildren(avatarLink, info, statusWrap, actions, ...(playerToggle ? [playerToggle] : []));
     }
     orderedCards.push(card);
   });
