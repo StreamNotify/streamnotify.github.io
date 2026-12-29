@@ -32,7 +32,7 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 ## Keyboard focus
 
 - Keep the green `:focus-visible` outline for buttons, links, selects, textareas, and other keyboard-operable controls so keyboard navigation remains clear.
-- **Exception — streamer search field:** do not show a focus outline, green border, or focus glow when the search input receives focus. The search field remains fully keyboard-operable; only its visual focus highlight is suppressed.
+- **Exception — streamer search field:** suppress only the rectangular `:focus-visible` outline on the search input. Preserve the search container's existing green focus border and soft green focus glow from `.searchbox:focus-within`.
 - Keep this exception scoped to `.searchbox`; do not weaken keyboard-focus visibility for other inputs or controls.
 
 ## Typography
