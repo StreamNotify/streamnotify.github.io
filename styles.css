@@ -35,7 +35,7 @@ html.logged-out .app-page-title{display:none!important}
     transition-duration: 0.01ms !important;
   }
 }
-.streamer-card>.streamer-player-toggle{position:absolute;z-index:5;top:-1px;left:50%;transform:translateX(-50%);width:36px;height:19px;padding:0;border:1px solid var(--sh-border-card);border-top:0;border-radius:0 0 8px 8px;background:var(--sh-white);color:var(--sh-text-icon);display:grid;place-items:center;cursor:pointer;line-height:1}
+.streamer-card>.streamer-player-toggle{position:absolute;z-index:5;top:-1px;left:50%;transform:translateX(-50%);width:36px;height:19px;padding:0;border:1px solid var(--sh-border-card);border-radius:0 0 8px 8px;background:var(--sh-white);color:var(--sh-text-icon);display:grid;place-items:center;cursor:pointer;line-height:1}
 .streamer-card>.streamer-player-toggle:hover{color:var(--sh-accent-strong);background:var(--sh-white);opacity:1}
 .streamer-card:hover>.streamer-player-toggle{border-color:var(--sh-accent-border-hover)}
 .streamer-card>.streamer-player-toggle:focus-visible{outline:2px solid var(--sh-accent-strong);outline-offset:2px}
