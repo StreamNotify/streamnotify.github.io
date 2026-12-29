@@ -163,6 +163,17 @@ test("authenticated workspace is revealed only after initial data hydration", ()
   assert.match(app, /document\.documentElement\.classList\.remove\("workspace-hydrating"\)/);
 });
 
+
+test("streamer avatars open their channel in a new tab and nicknames have no platform logo", () => {
+  const renderFunction = app.slice(app.indexOf("function render()"), app.indexOf("function "));
+  assert.match(renderFunction, /avatarLink\.href = channel\.url/);
+  assert.match(renderFunction, /avatarLink\.target = "_blank"/);
+  assert.match(renderFunction, /avatarLink\.rel = "noopener noreferrer"/);
+  assert.match(renderFunction, /avatarLink\.replaceChildren\(avatar\)/);
+  assert.doesNotMatch(renderFunction, /streamer-name-platform|platformLink/);
+  assert.match(renderFunction, /card\.replaceChildren\(avatarLink, info, statusWrap, actions\)/);
+});
+
 test("streamer avatars are eagerly requested instead of waiting for lazy loading", () => {
   assert.match(app, /avatarImage\.loading = "eager"/);
   assert.match(app, /avatarImage\.fetchPriority = "high"/);
