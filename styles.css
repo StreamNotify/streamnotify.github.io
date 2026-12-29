@@ -379,8 +379,8 @@ html.workspace-hydrating body { overflow: hidden; }
   color: inherit;
   font: inherit;
   cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
+  user-select: text;
+  -webkit-user-select: text;
 }
 .view-tabs .stat-filter[aria-pressed="true"] .stat-value,
 .view-tabs .stat-filter[aria-pressed="true"] .stat-label {
