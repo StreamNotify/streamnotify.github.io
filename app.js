@@ -614,12 +614,13 @@ function render() {
         menuTitle.className = "notification-menu-title";
         menuTitle.textContent = "Уведомления";
         settings.append(menuTitle);
-        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false };
-        settings.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category);
-        settings.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category);
+        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000 };
+        settings.classList.toggle("notifications-all-enabled", prefs.notify_live && prefs.notify_category && prefs.notify_viewers);
+        settings.classList.toggle("notifications-none-enabled", !prefs.notify_live && !prefs.notify_category && !prefs.notify_viewers);
         [
           { key: "notify_live", label: "Начало трансляции" },
-          { key: "notify_category", label: "Смена категории" }
+          { key: "notify_category", label: "Смена категории" },
+          { key: "notify_viewers", label: "Онлайн выше" }
         ].forEach(item => {
           const setting = document.createElement("label");
           setting.className = "notification-option";
@@ -630,7 +631,31 @@ function render() {
           const caption = document.createElement("span");
           caption.textContent = item.label;
           setting.append(checkbox, caption);
-          settings.append(setting);
+          if (item.key === "notify_viewers") {
+            const thresholdRow = document.createElement("div");
+            thresholdRow.className = "notification-threshold-row";
+            const thresholdInput = document.createElement("input");
+            thresholdInput.className = "notification-threshold-input";
+            thresholdInput.type = "number";
+            thresholdInput.min = "1";
+            thresholdInput.max = "100000000";
+            thresholdInput.step = "1";
+            thresholdInput.inputMode = "numeric";
+            thresholdInput.value = String(Number.isInteger(Number(prefs.viewer_threshold)) ? Number(prefs.viewer_threshold) : 10000);
+            thresholdInput.setAttribute("aria-label", "Порог зрителей для " + channel.name);
+            thresholdInput.addEventListener("change", () => {
+              const value = Number(thresholdInput.value);
+              if (!Number.isSafeInteger(value) || value < 1 || value > 100000000) {
+                thresholdInput.value = String(prefs.viewer_threshold || 10000);
+                return;
+              }
+              saveNotificationPreference(channel, "viewer_threshold", value);
+            });
+            thresholdRow.append(setting, thresholdInput);
+            settings.append(thresholdRow);
+          } else {
+            settings.append(setting);
+          }
         });
         actions.append(settings);
       }
