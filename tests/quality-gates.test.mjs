@@ -64,13 +64,12 @@ test("CSS rule blocks have balanced braces", () => {
   }
 });
 
-;
 
 
 test("the page declares Russian as its only interface language", () => {
   assert.match(index, /<html lang="ru">/);
   assert.doesNotMatch(index, /language-switch|languageSwitch/);
-  assert.doesNotMatch(index, /NOTIFICATIONS|\\bLIVE\\b/);
+  assert.doesNotMatch(index, /NOTIFICATIONS|\bLIVE\b/);
 });
 
 test("static form controls have accessible names", () => {
@@ -119,7 +118,6 @@ test("application feature scripts load in dependency order", () => {
 });
 
 
-;
 
 
 
@@ -200,7 +198,7 @@ test("no language switch is rendered and Russian locale is fixed", () => {
   assert.doesNotMatch(index, /languageSwitch|language-switch/);
   assert.match(index, /<html lang="ru">/);
   assert.ok(coreApp.includes('const activeLocale = () => "ru-RU"'));
-});;
+});
 
 test("guest landing text uses approved high-contrast color tokens", () => {
   assert.match(styles, /\.brand-word\{color:var\(--sh-text\)\}/);
