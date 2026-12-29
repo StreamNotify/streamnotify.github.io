@@ -772,6 +772,9 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     align-self: flex-start;
   }
   .topbar-right > .kick-profile {
+    position: absolute;
+    top: 12px;
+    right: 0;
     max-width: clamp(72px, 18vw, 180px);
   }
 }
