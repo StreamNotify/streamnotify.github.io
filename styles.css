@@ -211,23 +211,13 @@ body.clips-view .view-tabs .stats{
 }
 
 
-/* Remove the browser focus ring from the numeric "Online above" field
-   in both mouse and keyboard focus states; preserve its normal thin border. */
-.notification-threshold-input:focus {
-  outline: none;
-  box-shadow: none;
-  border-color: var(--sh-border-input);
-}
-
-/* The category search keeps its own component-specific focus styling. */
-.notification-category-search:focus-visible {
-  outline: none;
-}
-
-/* Visible keyboard focus for non-text-entry controls and navigation. */
+/* Visible keyboard focus for navigation, controls, links, and dialogs. */
 button:focus-visible,
 a:focus-visible,
-select:focus-visible {
+input:focus-visible:not(.searchbox input),
+select:focus-visible,
+textarea:focus-visible,
+.field:focus-visible {
   outline: 2px solid var(--sh-accent-strong);
   outline-offset: 2px;
 }
