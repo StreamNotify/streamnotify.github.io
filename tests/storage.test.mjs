@@ -4,8 +4,6 @@ import { readFile } from "node:fs/promises";
 const appFiles = await Promise.all([
   readFile(new URL("../app.js", import.meta.url), "utf8"),
   readFile(new URL("../app-stream-players.js", import.meta.url), "utf8"),
-  readFile(new URL("../app-clips.js", import.meta.url), "utf8"),
-  readFile(new URL("../app-views.js", import.meta.url), "utf8"),
   readFile(new URL("../app-stream-status.js", import.meta.url), "utf8"),
   readFile(new URL("../app-channel-management.js", import.meta.url), "utf8"),
   readFile(new URL("../app-notifications.js", import.meta.url), "utf8"),
