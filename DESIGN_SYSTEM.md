@@ -233,6 +233,7 @@ No exact duplicate literal color values were found among the centralized color t
 - Responsive changes may reflow existing elements, but must preserve approved design tokens, colors, typography, component appearance, content, and application behavior.
 - Keep the two-column streamer grid on desktop and its existing single-column layout on narrower screens. Streamer cards and inline players must stay within the available content width.
 - At compact widths, allow header controls and directory actions to wrap instead of forcing horizontal page scrolling. Keep all controls available.
+- Keep the streamer search field on the left and the “+ Добавить стримера” button on the right in the same row at compact widths. The search field may use the remaining width, but the button must retain its established dimensions and must not shrink or wrap its label.
 - Keep hero copy readable beside its decorative notification preview; reduce the preview's reserved width at intermediate and very narrow sizes rather than allowing it to squeeze or overflow the headline.
 - At very narrow widths, the three statistics filters may stack their number and label within equal grid columns. Preserve their order, labels, click behavior, and shared typography.
 - Long ended-stream dates and list metadata must wrap safely inside their existing regions.
