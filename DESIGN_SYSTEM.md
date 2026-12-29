@@ -193,3 +193,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Keep the watermark inside the card, visually subtle, and behind all card content and controls. It must not intercept pointer events or affect card dimensions, text readability, responsive layout, or dropdown/player interactions.
 - Tint each watermark with its platform identity token (--sh-platform-twitch or --sh-platform-kick); do not introduce new interface colors.
 - Do not display a platform logo beside the streamer nickname. The avatar itself is the channel link: clicking the avatar opens the corresponding Twitch or Kick channel in a new tab (with `noopener noreferrer`). Keep the nickname as plain text.
+
+
+## Streamer card player toggle
+
+- Place the inline-player toggle at the top center of each Twitch/Kick streamer card, independently of the card's flex content and expanded player.
+- The control is icon-only: no text, button border, or filled button background in its resting state.
+- Show an upward chevron while the player is closed; show a downward chevron while it is open. Keep the toggle at the same top-center position in both states.
+- Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
+- Keep the player toggle separate from the notification-actions group so opening the player does not shift the toggle or streamer information.
