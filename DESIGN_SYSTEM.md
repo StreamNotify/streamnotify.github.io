@@ -54,7 +54,9 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 ## Input focus appearance
 
 - All text, numeric, search, and category input fields must use a border only when focused. Never show a glow, halo, or box-shadow around an input field or its search container.
-- Keep the existing focus border color for each field; remove only the focus shadow. Do not change field dimensions, typography, spacing, or input behavior.
+- Every focused text, numeric, search, and category field must use exactly `var(--sh-accent-border-hover)` for its border color — the same token used by streamer-card borders on hover.
+- Apply this consistently to all fields, including the streamer search container, modal `.field` controls, the “Онлайн выше” threshold, and category search. Never use a different focus-border color for an individual field.
+- Remove focus shadows/glows everywhere. Do not change field dimensions, typography, spacing, or input behavior.
 
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
