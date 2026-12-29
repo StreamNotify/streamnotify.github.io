@@ -29,12 +29,6 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Keep the existing StreamNotify green button background and established button dimensions, spacing, and typography. Do not introduce a separate Kick-colored background for this authentication button.
 - If the official asset URL or format changes, verify the replacement against Kick's official brand resources before updating the implementation and this rule.
 
-## Keyboard focus
-
-- Keep the green `:focus-visible` outline for buttons, links, selects, textareas, and other keyboard-operable controls so keyboard navigation remains clear.
-- **Exception — streamer search field:** suppress only the rectangular `:focus-visible` outline on the search input. Preserve the search container's existing green focus border and soft green focus glow from `.searchbox:focus-within`.
-- Keep this exception scoped to `.searchbox`; do not weaken keyboard-focus visibility for other inputs or controls.
-
 ## Statistics text selection
 
 - The three interactive statistics counters in `.view-tabs` (total streamers, Twitch live, and Kick live) must allow mouse text selection and copying, including both numeric values and labels.
@@ -46,7 +40,6 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Clicking a statistics counter applies its filter but must not change the text color or visual emphasis of the selected counter. Keep all three counters' number and label colors constant in both active and inactive states.
 - Within each counter, the numeric value and label must use the same `--sh-text-label` color.
 - Do not place dots or other separator marks between the statistics counters. Create separation with spacing only: use a fixed `30px` gap at every viewport width. Keep the counters centered and preserve their existing colors and typography.
-- Preserve the existing keyboard `:focus-visible` outline; it is separate from the selected-filter appearance.
 
 ## Statistics typography
 
@@ -168,7 +161,7 @@ The GitHub Actions quality workflow runs on every push and on pull requests targ
 - CSS font families, sizes, and weights use approved design tokens;
 - `styles.css` contains no hardcoded hexadecimal colors;
 - Russian source phrases have unique English translation entries and static page copy has matching translations.
-- Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, dynamic status updates are announced, and keyboard focus remains visible.
+- Static form controls have accessible names, active tab/filter state is exposed through `aria-pressed`, and dynamic status updates are announced.
 - The browser smoke test covers guest and authenticated shells, language switching, view navigation, dialog keyboard dismissal, and narrow viewports with the fixed desktop layout.
 - Axe reports no WCAG 2.0/2.1 A/AA or best-practice violations on the tested guest and authenticated states.
 - Lighthouse runs against the guest page and prints performance, accessibility, best-practice, and SEO scores in the workflow log. Scores are recorded rather than hidden behind a brittle pass threshold.
@@ -214,9 +207,8 @@ No exact duplicate literal color values were found among the centralized color t
 - When the player is closed, hovering the card highlights only the tab's top border with `--sh-accent-border-hover`; its side and bottom borders retain their normal color.
 - When the inline player is open, hovering the card highlights the complete tab outline with `--sh-accent-border-hover`.
 - The tab remains visually integrated with the card edge.
-- Preserve the visible keyboard focus outline.
 - Show an upward chevron while the player is closed; show a downward chevron while it is open.
-- Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state. Keep a visible keyboard focus outline.
+- Preserve an accessible, channel-specific `aria-label`, an explanatory `title`, and the `aria-expanded` state.
 - Keep the player toggle absolutely positioned at the card's top center so opening the player does not shift the control. Preserve the existing player placement and all other card content positions.
 
 
