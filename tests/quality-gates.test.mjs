@@ -213,8 +213,8 @@ test("shared fonts load as document stylesheets", () => {
 test("language switch shows the current-language flag and has a localized accessible label", () => {
   assert.match(index, /id="languageSwitch"/);
   assert.match(translations, /const flag = language === "en" \? "🇬🇧" : "🇷🇺"/);
-  assert.match(i18n, /button\.textContent !== flag/);
-  assert.match(i18n, /button\.setAttribute\("aria-label", language === "en" \? "Current language: English" : "Текущий язык: русский"\)/);
+  assert.match(translations, /button\.textContent !== flag/);
+  assert.match(translations, /button\.setAttribute\("aria-label", language === "en" \? "Current language: English" : "Текущий язык: русский"\)/);
 });
 
 test("guest landing text uses approved high-contrast color tokens", () => {
