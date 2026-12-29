@@ -173,7 +173,9 @@ test("streamer avatars open their channel in a new tab and nicknames have no pla
   assert.match(renderFunction, /avatarLink\.rel = "noopener noreferrer"/);
   assert.match(renderFunction, /avatarLink\.replaceChildren\(avatar\)/);
   assert.doesNotMatch(renderFunction, /streamer-name-platform|platformLink/);
-  assert.match(renderFunction, /card\.replaceChildren\(avatarLink, info, statusWrap, actions\)/);
+  assert.match(renderFunction, /card\.replaceChildren\(avatarLink, info, statusWrap, actions, \.\.\.\(playerToggle \? \[playerToggle\] : \[\]\)\)/);
+  assert.match(renderFunction, /playerToggle\.className = "streamer-player-toggle"/);
+  assert.match(renderFunction, /card\.append\(avatarLink, info, statusWrap, actions, playerToggle\)/);
 });
 
 test("streamer avatars are eagerly requested instead of waiting for lazy loading", () => {
@@ -395,4 +397,12 @@ test("streamer cards retain automatic default sorting without manual reorder or 
   assert.match(coreApp, /const getDefaultSortedChannels = \(\) =>/);
   assert.doesNotMatch(coreApp, /channelOrderIds|saveChannelOrder|card-drag-handle|channels_order_save|addEventListener\("drag(start|over|end)"|addEventListener\("drop"/);
   assert.doesNotMatch(styles, /card-drag-handle|reorder-enabled|\.streamer-card\.dragging/);
+});
+
+
+test("streamer player toggle is icon-only, top-centered, and reflects expanded state", () => {
+  assert.match(app, /playerToggle\.innerHTML = playerExpanded[\s\S]*?m6 9 6 6 6-6[\s\S]*?m6 15 6-6 6 6/);
+  assert.match(app, /playerToggle\.setAttribute\("aria-expanded", String\(playerExpanded\)\)/);
+  assert.match(styles, /\.streamer-card>\.streamer-player-toggle\{position:absolute;[^}]*top:7px;left:50%/);
+  assert.match(styles, /\.streamer-card:has\(\.streamer-inline-player\)>\.streamer-player-toggle\{top:7px\}/);
 });
