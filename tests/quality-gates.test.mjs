@@ -212,9 +212,9 @@ test("shared fonts load as document stylesheets", () => {
 
 test("language switch shows the current-language code and has a localized accessible label", () => {
   assert.match(index, /id="languageSwitch"/);
-  assert.match(translations, /const code = language === "en" \\? "EN" : "RU"/);
-  assert.match(translations, /button\\.textContent !== code/);
-  assert.match(translations, /button\\.setAttribute\\("aria-label", language === "en" \\? "EN — Switch to English" : "RU — Переключить на русский"\\)/);
+  assert.match(translations, /const code = language === "en" \? "EN" : "RU"/);
+  assert.match(translations, /button\.textContent !== code/);
+  assert.match(translations, /button\.setAttribute\("aria-label", language === "en" \? "EN — Switch to English" : "RU — Переключить на русский"\)/);
 });
 
 test("guest landing text uses approved high-contrast color tokens", () => {
