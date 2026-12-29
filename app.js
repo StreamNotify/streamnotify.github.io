@@ -5,7 +5,7 @@ try {
   localStorage.removeItem("streamhub.stream-data.v1");
   localStorage.removeItem("streamhub.channel-avatars.v1");
 } catch {}
-const activeLocale = () => window.StreamNotifyI18n?.language === "ru" ? "ru-RU" : "en-US";
+const activeLocale = () => "ru-RU";
 let channels = [];
 const notificationPreferences = new Map();
 let activePlatform = "all";
@@ -541,7 +541,7 @@ function render() {
       const startedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
       }).format(startedDateValue);
-      const startedLabel = startedDateLabel + (activeLocale() === "en-US" ? " at " : " в ") + startedTimeLabel;
+      const startedLabel = startedDateLabel + " в " + startedTimeLabel;
       const tooltip = "Эфир начался " + startedLabel;
       status.title = tooltip;
       duration.title = tooltip;
@@ -769,5 +769,3 @@ function render() {
   syncStreamDurationTimer();
 }
 
-// Re-render date labels when the language changes.
-document.addEventListener("streamhub:languagechange", render);
