@@ -35,6 +35,12 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - **Exception — streamer search field:** suppress only the rectangular `:focus-visible` outline on the search input. Preserve the search container's existing green focus border and soft green focus glow from `.searchbox:focus-within`.
 - Keep this exception scoped to `.searchbox`; do not weaken keyboard-focus visibility for other inputs or controls.
 
+## Statistics text selection
+
+- The three interactive statistics counters in `.view-tabs` (total streamers, Twitch live, and Kick live) must allow mouse text selection and copying, including both numeric values and labels.
+- Keep the counters clickable as platform filters; enabling `user-select: text` must not change their button behavior or layout.
+- Scope this rule to `.view-tabs .stat-filter`. Do not change text-selection behavior for other buttons or controls.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
