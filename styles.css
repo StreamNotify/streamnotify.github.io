@@ -397,23 +397,28 @@ html.workspace-hydrating body { overflow: hidden; }
   width: 100%;
   justify-content: center;
   margin: 0;
-  gap: 30px;
+  gap: 0;
 }
 .view-tabs .stat-filter {
-  color: var(--sh-text);
+  color: var(--sh-text-label);
 }
-.view-tabs .stat-filter .stat-value {
-  color: var(--sh-text);
-}
+.view-tabs .stat-filter .stat-value,
 .view-tabs .stat-filter .stat-label {
   color: var(--sh-text-label);
+}
+.view-tabs .stat-filter:not(:last-child)::after {
+  content: "·";
+  color: var(--sh-text-label);
+  margin: 0 15px;
 }
 @media (max-width: 760px) {
   .view-tabs .stats {
     width: 100%;
     justify-content: center;
     margin: 0;
-    gap: 20px;
+  }
+  .view-tabs .stat-filter:not(:last-child)::after {
+    margin: 0 10px;
   }
 }
 @media (max-width: 470px) {
@@ -421,7 +426,9 @@ html.workspace-hydrating body { overflow: hidden; }
     width: 100%;
     justify-content: center;
     margin: 0;
-    gap: 14px;
+  }
+  .view-tabs .stat-filter:not(:last-child)::after {
+    margin: 0 7px;
   }
 }
 
