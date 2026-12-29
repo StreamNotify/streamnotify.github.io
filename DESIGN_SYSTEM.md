@@ -133,7 +133,7 @@ The Axe guest-page audit found insufficient contrast in the logo badge, landing 
 - Does the page preserve the approved desktop layout at every viewport width, without breakpoint-driven rearrangement?
 - Are shared colors taken from the six base colors, four green roles, semantic states, or platform identity tokens?
 - Are legacy/technical values retained wherever still referenced?
-- Are typography, spacing, component dimensions, and responsive behavior unchanged?
+- Are typography, spacing, and component dimensions unchanged at every viewport width?
 
 
 ## Startup loading readiness
@@ -238,7 +238,3 @@ No exact duplicate literal color values were found among the centralized color t
 - Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of this layout change.
 - Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. At widths below 1180px, assert that the fixed layout width remains 1180px and horizontal scrolling is available.
 
-- StreamNotify keeps the approved desktop composition at every screen width. The page has a minimum layout width of `1180px`; narrower screens scroll horizontally instead of shrinking, wrapping, hiding, stacking, or rearranging interface elements.
-- Remove all `max-width` and `min-width` viewport media-query overrides from the site stylesheet. The only permitted media query is `prefers-reduced-motion` because it responds to an accessibility preference, not screen dimensions.
-- Keep the existing desktop dimensions, spacing, typography, card grid, header, hero, search field, action buttons, and navigation unchanged. Do not introduce mobile-specific sizing or positioning.
-- The document viewport remains device-width; horizontal overflow is intentional on screens narrower than the fixed layout width.
