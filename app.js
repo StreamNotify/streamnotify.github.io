@@ -558,7 +558,7 @@ function render() {
         const endedTimeLabel = new Intl.DateTimeFormat(activeLocale(), {
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(endedDateValue);
-        const endedLabel = endedDateLabel + (activeLocale() === "en-US" ? " at " : " в ") + endedTimeLabel;
+        const endedLabel = endedDateLabel + " в " + endedTimeLabel;
         status.textContent = "Последний эфир закончился";
         const endedDate = document.createElement("span");
         endedDate.className = "streamer-ended-date";
