@@ -407,10 +407,12 @@ html.workspace-hydrating body { overflow: hidden; }
   color: var(--sh-text-label);
 }
 .view-tabs .stat-filter:not(:last-child)::after {
-  content: "·";
-  color: var(--sh-text-label);
-  font-size: calc(var(--sh-type-17) / 2);
-  line-height: 1;
+  content: "";
+  width: calc(var(--sh-type-17) / 2);
+  height: calc(var(--sh-type-17) / 2);
+  flex: 0 0 calc(var(--sh-type-17) / 2);
+  border-radius: 50%;
+  background: var(--sh-text-label);
   align-self: center;
   margin: 0 15px;
 }
@@ -431,7 +433,9 @@ html.workspace-hydrating body { overflow: hidden; }
     margin: 0;
   }
   .view-tabs .stat-filter:not(:last-child)::after {
-    font-size: calc(var(--sh-type-15) / 2);
+    width: calc(var(--sh-type-15) / 2);
+    height: calc(var(--sh-type-15) / 2);
+    flex-basis: calc(var(--sh-type-15) / 2);
     margin: 0 7px;
   }
 }
