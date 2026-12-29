@@ -738,3 +738,67 @@ html[lang="en"] .hero-joke-prefix { display: none; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Predictable responsive header: keep branding on its own row and group controls below it. */
+@media (max-width: 980px) {
+  .topbar {
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px 0;
+  }
+  .topbar > .brand {
+    flex: 0 0 auto;
+  }
+  .topbar-right {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .topbar-right > .button,
+  .topbar-right > .kick-profile {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .topbar-right > .kick-profile {
+    max-width: clamp(72px, 18vw, 180px);
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    gap: 8px 12px;
+    padding: 10px 0;
+  }
+  .topbar-right {
+    gap: 7px;
+  }
+  .topbar-right > .button {
+    white-space: nowrap;
+  }
+  .topbar-right > .kick-profile {
+    max-width: clamp(72px, 18vw, 120px);
+  }
+}
+
+@media (max-width: 470px) {
+  .topbar-right {
+    column-gap: 7px;
+    row-gap: 7px;
+  }
+  .topbar-right > .button,
+  .topbar-right > .button-quiet {
+    padding: 9px 10px;
+  }
+  .topbar-right > .kick-profile {
+    max-width: 90px;
+  }
+}
