@@ -89,7 +89,7 @@ html.logged-out .app-page-title{display:none!important}
 }
 
 /* Время текущего эфира под статусом «В эфире». */
-.streamer-status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.streamer-status-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex-shrink:0;margin-top:4px}
 .streamer-duration{font-size:var(--sh-type-10);line-height:1.2;color:var(--sh-accent-strong);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
 .streamer-status[title],.streamer-duration[title]{cursor:default}
 
