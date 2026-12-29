@@ -74,17 +74,6 @@ try {
     );
   }
   await guest.setViewportSize({ width: 1280, height: 900 });
-  const guestA11y = await new AxeBuilder({ page: guest })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
-    .analyze();
-  const guestViolations = guestA11y.violations.map(item => ({
-    id: item.id,
-    impact: item.impact,
-    description: item.description,
-    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
-  }));
-  assert.deepEqual(guestViolations, [], "guest page must have no axe accessibility violations");
-
   assert.deepEqual(guestErrors, [], "guest page must not throw runtime errors");
 
   const workspaceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -193,6 +182,17 @@ try {
     );
   }
   await workspace.setViewportSize({ width: 1280, height: 844 });
+  const guestA11y = await new AxeBuilder({ page: guest })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze();
+  const guestViolations = guestA11y.violations.map(item => ({
+    id: item.id,
+    impact: item.impact,
+    description: item.description,
+    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+  }));
+  assert.deepEqual(guestViolations, [], "guest page must have no axe accessibility violations");
+
   const workspaceA11y = await new AxeBuilder({ page: workspace })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
     .analyze();
