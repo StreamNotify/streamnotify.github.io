@@ -517,3 +517,9 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 
 
 
+
+
+/* Preserve the approved desktop hero composition at every viewport width. */
+.hero{column-gap:clamp(56px,7vw,100px)}
+.hero-copy{flex:1 1 0;min-width:0}
+.hero-orbit{margin-right:0}
