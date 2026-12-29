@@ -68,10 +68,14 @@ try {
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
       bodyMinWidth: getComputedStyle(document.body).minWidth,
-      shellWidth: document.querySelector(".app-shell").getBoundingClientRect().width
+      shellWidth: document.querySelector(".app-shell").getBoundingClientRect().width,
+      heroHeadingSize: getComputedStyle(document.querySelector(".hero h1")).fontSize,
+      heroColumnGap: getComputedStyle(document.querySelector(".hero")).columnGap
     }));
     assert.equal(dimensions.bodyMinWidth, "1180px");
     assert.equal(dimensions.shellWidth, 1180);
+    assert.equal(dimensions.heroHeadingSize, "58px");
+    assert.equal(dimensions.heroColumnGap, "90px");
     assert.ok(
       dimensions.content >= Math.max(dimensions.viewport, 1180),
       `guest layout must retain its fixed 1180px width at ${width}px: ${JSON.stringify(dimensions)}`
