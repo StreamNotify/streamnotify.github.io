@@ -250,11 +250,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Do not show these account-specific controls to signed-out visitors. Preserve the existing card and player-toggle behavior.
 
 
-## Notification category configure control
+## Button text decoration
 
-- The **“Настроить”** control (`.notification-category-config`) is a text-style button and must never be underlined, in its default or hover state.
-- Keep its existing accent text color, typography, cursor, and spacing. Do not add a text underline or underline offset.
-- Do not change the behavior or layout of the category picker.
+- **No buttons anywhere on the site may have underlined text.** This applies globally to every button, including text-style buttons, icon buttons with labels, and controls in all interface sections.
+- The prohibition applies in every interaction state: default, hover, active, focus, and disabled.
+- Do not add `text-decoration: underline`, underline offsets, or any other underline styling to buttons.
+- Keep existing button colors, typography, dimensions, spacing, and behavior unchanged; this rule only prohibits underlining button text.
 
 ## Per-streamer viewer-threshold notifications
 
