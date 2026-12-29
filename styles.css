@@ -509,7 +509,7 @@ html[lang="en"] .hero-joke-prefix { display: none; }
 
 
 /* Language switch flag image */
-.language-switch{min-width:42px;padding:9px 10px;font-size:var(--sh-type-20);line-height:1;}
+.language-switch{min-width:42px;padding:9px 10px}
 
 
 /* Keep the Telegram mark fully visible in the compact header. */
