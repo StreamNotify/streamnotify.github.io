@@ -242,7 +242,7 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Responsive header layout
 
-- At widths up to 980px, keep the StreamNotify brand on its own first row and place the existing account/action controls in a separate row beneath it, aligned to the right.
+- At widths up to 980px, keep the StreamNotify brand on its own first row and place the existing account/action controls in a separate row directly beneath it, aligned to the left edge of the logo.
 - Allow the control row to wrap naturally when all controls cannot fit; never shrink buttons into unreadable widths or let them overflow the viewport.
 - At compact widths, preserve the existing behavior that hides the notification and Telegram text labels while keeping their icon buttons available.
 - Keep the logo, control order, colors, typography, button appearance, and all authentication/notification actions unchanged. This is a layout-only reflow.
