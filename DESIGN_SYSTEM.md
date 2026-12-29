@@ -226,3 +226,15 @@ No exact duplicate literal color values were found among the centralized color t
 - Keep the arrow absolutely positioned at the card's top center (`top: 7px`) in both states. The player begins immediately below the arrow: use `31px` top padding so there is no empty strip above the player.
 - Let the expanded card height be determined by the player and the existing card padding. Do not retain the original card height or leave blank areas above or below the player.
 - Hide the platform watermark while the player is open. Restore all card content and the watermark when the player closes.
+
+
+## Responsive layout hardening
+
+- Responsive changes may reflow existing elements, but must preserve approved design tokens, colors, typography, component appearance, content, and application behavior.
+- Keep the two-column streamer grid on desktop and its existing single-column layout on narrower screens. Streamer cards and inline players must stay within the available content width.
+- At compact widths, allow header controls and directory actions to wrap instead of forcing horizontal page scrolling. Keep all controls available.
+- Keep hero copy readable beside its decorative notification preview; reduce the preview's reserved width at intermediate and very narrow sizes rather than allowing it to squeeze or overflow the headline.
+- At very narrow widths, the three statistics filters may stack their number and label within equal grid columns. Preserve their order, labels, click behavior, and shared typography.
+- Long ended-stream dates and list metadata must wrap safely inside their existing regions.
+- Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. Assert that the document has no horizontal overflow at each width.
+- Do not change JavaScript, API calls, authentication, notification logic, card interactions, or script loading order as part of responsive-only work.
