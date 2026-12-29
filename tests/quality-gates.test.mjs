@@ -262,9 +262,11 @@ test("live platform counters filter only online channels and streamer total rese
   assert.match(app, /getElementById\("kickLiveButton"\)\.addEventListener\("click"/);
 });
 
-test("notification icon remains accessible when its mobile text label is hidden", () => {
+test("notification controls keep their labels at every viewport width", () => {
   assert.match(index, /id="notificationsButton"[^>]*aria-label="Включить уведомления"/);
-  assert.match(styles, /@media\(max-width:470px\)\s*\{\s*#notificationsLabel\{display:none\}\s*\}/);
+  assert.doesNotMatch(styles, /@media\s*\([^)]*(?:max|min)-width/i);
+  assert.doesNotMatch(styles, /#notificationsLabel\s*\{\s*display\s*:\s*none/i);
+  assert.doesNotMatch(styles, /#telegramLabel\s*\{\s*display\s*:\s*none/i);
 });
 
 test("streamer cards show canonical Twitch and Kick display names with URL-login fallback", () => {
