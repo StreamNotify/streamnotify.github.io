@@ -86,6 +86,7 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
       notificationPreferences.set(String(item.channel_id), {
         notify_live: item.notify_live !== false,
         notify_category: item.notify_category === true,
+        notify_selected_categories: item.notify_selected_categories === true,
         notify_viewers: item.notify_viewers === true,
         viewer_threshold: Number.isInteger(Number(item.viewer_threshold)) ? Number(item.viewer_threshold) : 10000,
         notify_categories: Array.isArray(item.notify_categories)
@@ -105,7 +106,7 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
 
 async function saveNotificationPreference(channel, key, enabled) {
   const id = String(channel.id);
-  const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
+  const previous = notificationPreferences.get(id) || { notify_live: true, notify_category: false, notify_selected_categories: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
   const next = { ...previous, [key]: enabled };
   notificationPreferences.set(id, next);
 
