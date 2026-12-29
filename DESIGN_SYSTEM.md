@@ -53,6 +53,11 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` on desktop and `--sh-type-15` on narrow mobile screens; keep all three counters visually consistent.
 - Preserve the existing font families, weights, spacing, colors, alignment, selection, and clickable filter behavior when changing these sizes.
 
+## Language switch typography
+
+- The RU/EN language switch uses the same typography as neighboring header action buttons (`.button`): Inter, `--sh-type-13` (13px), and `--sh-weight-bold` (700).
+- Do not assign the language switch a separate display-size font or line-height. Keep its existing minimum width, padding, position, and button dimensions unchanged.
+
 ## Typography
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
