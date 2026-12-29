@@ -258,8 +258,8 @@ async function loadRemoteChannels() {
   await Promise.allSettled(backgroundTasks);
   await profilePromise;
   if (!isCurrentSession()) return;
-  // Keep the startup screen visible until every image currently used by a
-  // streamer card (avatar and platform mark) has loaded and decoded.
+  // Keep the startup screen visible until every streamer avatar currently used by a
+  // streamer card has loaded and decoded.
   const cardImages = Array.from(grid.querySelectorAll("img"));
   await Promise.allSettled(cardImages.map(image => {
     const decode = () => typeof image.decode === "function" ? image.decode() : Promise.resolve();
@@ -466,6 +466,18 @@ function render() {
           };
       avatar.append(avatarImage);
     }
+    const avatarLink = existing?.querySelector(".avatar-link") || document.createElement("a");
+    avatarLink.className = "avatar-link";
+    avatarLink.href = channel.url;
+    avatarLink.target = "_blank";
+    avatarLink.rel = "noopener noreferrer";
+    avatarLink.title = "Открыть стрим на " + channel.platform;
+    avatarLink.setAttribute("aria-label", "Открыть трансляцию " + channel.name + " на " + channel.platform + " в новой вкладке");
+    avatarLink.addEventListener("click", event => {
+      if (deleteSelectionMode) event.preventDefault();
+    });
+    if (avatar.parentElement !== avatarLink) avatarLink.replaceChildren(avatar);
+
     const info = document.createElement("div");
     info.className = "streamer-info";
     const name = document.createElement("div");
@@ -476,23 +488,6 @@ function render() {
     // Profile display names can be stale or unrelated to the streamer's login.
     nameLabel.textContent = details?.displayName || channel.name;
     name.append(nameLabel);
-    const platformLink = document.createElement("a");
-    platformLink.className = "streamer-name-platform " + (channel.platform === "Kick" ? "kick" : "twitch");
-    const platformLogo = document.createElement("img");
-    platformLogo.src = channel.platform === "Kick"
-      ? "https://static.kick.com/kick-logo.svg"
-      : "https://upload.wikimedia.org/wikipedia/commons/e/ef/Twitch_Unextruded_Wordmark_Logo_Purple.svg";
-    platformLogo.alt = "";
-    platformLogo.width = channel.platform === "Kick" ? 16 : 38;
-    platformLogo.height = channel.platform === "Kick" ? 16 : 12;
-    platformLogo.decoding = "async";
-    platformLink.append(platformLogo);
-    platformLink.href = channel.url;
-    platformLink.target = "_blank";
-    platformLink.rel = "noopener noreferrer";
-    platformLink.title = "Открыть стрим на " + channel.platform;
-    platformLink.setAttribute("aria-label", "Открыть стримера " + channel.name + " на " + channel.platform + " в новой вкладке");
-    name.append(platformLink);
     info.append(name);
     const liveDetails = document.createElement("div");
     liveDetails.className = "streamer-live-details" + (details?.isLive ? "" : " hidden");
@@ -652,14 +647,14 @@ function render() {
         for (const child of Array.from(card.children)) {
           if (child !== existingPlayer) child.remove();
         }
-        card.append(avatar, info, statusWrap, actions);
+        card.append(avatarLink, info, statusWrap, actions);
       } else {
-        card.replaceChildren(avatar, info, statusWrap, actions);
+        card.replaceChildren(avatarLink, info, statusWrap, actions);
         card.prepend(createStreamerInlinePlayer(channel));
       }
     } else {
       existingPlayer?._resizeObserver?.disconnect();
-      card.replaceChildren(avatar, info, statusWrap, actions);
+      card.replaceChildren(avatarLink, info, statusWrap, actions);
     }
     orderedCards.push(card);
   });
