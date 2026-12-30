@@ -59,6 +59,7 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Remove focus shadows/glows everywhere. Do not change field dimensions, typography, spacing, or input behavior.
 
 ## Typography
+
 - **Inter** (`--sh-font-body`) — body copy, controls, descriptions, and standard interface text.
 - **Manrope** (`--sh-font-display`) — StreamNotify logo, headings, card names/titles, and large numeric indicators.
 
@@ -240,7 +241,6 @@ No exact duplicate literal color values were found among the centralized color t
 - Verify guest and authenticated layouts at 320, 360, 375, 390, 430, 470, 600, 760, 768, 820, 1024, and 1280 CSS pixels. At widths below 1180px, assert that the fixed layout width remains 1180px and horizontal scrolling is available.
 
 
-
 ## Inline notification settings in streamer cards
 
 - Remove the bell icon and its dropdown from streamer cards.
@@ -272,7 +272,7 @@ No exact duplicate literal color values were found among the centralized color t
 - The existing per-streamer category notification checkbox enables alerts only for categories explicitly selected by the user; do not send an alert for every arbitrary category change.
 - Category selection is a text-only autocomplete overlay inside the streamer card. Search the Kick category API after at least three characters; show category names only, with no thumbnails or images.
 - Users may select up to 20 categories per streamer. Display selected names as removable text chips and persist the category IDs and names independently per channel in Supabase.
-- Keep the picker as an overlay so it does not change the approved streamer-card dimensions, grid, spacing, or layout. Reuse existing design tokens; do not add viewport-specific rules.
+- Keep the picker as an overlay so it does not change the approved streamer-card dimensions, grid, spacing, or layout. Reuse existing design tokens; do not add new colors, tokens, responsive rules, or screen-width-specific layout changes.
 - Notify through the existing browser Push and connected Telegram channels when a stream starts in a selected category or switches into one. Do not repeat notifications while the stream remains in the same category.
 
 
@@ -295,5 +295,13 @@ No exact duplicate literal color values were found among the centralized color t
 ## Footer logo abbreviation
 
 - The footer logo is intentionally abbreviated to **“S N”**: keep only the first uppercase **S** from “Stream” and the first uppercase **N** from “Notify”.
-- Preserve the existing Manrope typography, weight, font size, text color, green mark color, rounded mark treatment, and baseline alignment. The **n** remains a transparent cut-out revealing the footer background; do not render it as a fixed foreground color.
+- Preserve the existing Manrope typography, weight, font size, text color, green mark color, rounded mark treatment, and baseline alignment. The **N** remains a transparent cut-out revealing the footer background; do not render it as a fixed foreground color.
 - This abbreviation applies only to the footer. Keep the full “streamnotify” logo in the header and loading screen unchanged.
+
+## Favicon
+
+- The approved favicon repeats the footer's abbreviated **“S N”** logo, not the full StreamNotify wordmark and not a bell icon.
+- Render an uppercase **S** in the existing dark brand text color (`#171c19`) and an uppercase **N** as a transparent cut-out revealing the background inside the existing StreamNotify green rounded mark (`#35c96b`).
+- Preserve the footer logo's Manrope font family, extra-bold weight, and compact letter styling. Keep the favicon's green mark rounded and the N cut-out transparent; do not render the N as a fixed white or dark foreground letter.
+- Keep the favicon artwork centered and legible at small browser-tab sizes. Do not add other letters, symbols, gradients, or decorative elements.
+- The favicon is implemented in `favicon.svg` and referenced from `index.html`. Any future favicon update must preserve this exact approved S N identity and must not alter the header or loading-screen logos.
