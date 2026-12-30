@@ -19,6 +19,9 @@ const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
 const pushFunction = await readFile(new URL("../supabase/functions/streamnotify-push/index.ts", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const robots = await readFile(new URL("../robots.txt", import.meta.url), "utf8");
+const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
 test("all CSS custom properties used by the app are defined", () => {
@@ -71,6 +74,22 @@ test("the page declares Russian as its only interface language", () => {
   assert.match(index, /<html lang="ru">/);
   assert.doesNotMatch(index, /language-switch|languageSwitch/);
   assert.doesNotMatch(index, /NOTIFICATIONS|\bLIVE\b/);
+});
+
+test("public homepage exposes crawlable SEO metadata and discovery files", () => {
+  assert.match(index, /<link rel="canonical" href="https:\/\/streamnotify\.github\.io\/">/);
+  assert.match(index, /<meta name="description" content="[^"]{50,160}">/);
+  assert.match(index, /<meta property="og:type" content="website">/);
+  assert.match(index, /<meta property="og:locale" content="ru_RU">/);
+  assert.match(index, /<meta property="og:url" content="https:\/\/streamnotify\.github\.io\/">/);
+  assert.match(index, /<meta name="twitter:card" content="summary">/);
+  assert.match(index, /<script type="application\/ld\+json">[\s\S]*?"@type": "SoftwareApplication"/);
+  assert.match(index, /<link rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg">/);
+  assert.match(robots, /User-agent: \\*/);
+  assert.match(robots, /Allow: \\//);
+  assert.match(robots, /Sitemap: https:\/\/streamnotify\.github\.io\/sitemap\.xml/);
+  assert.match(sitemap, /<loc>https:\/\/streamnotify\.github\.io\/<\/loc>/);
+  assert.match(favicon, /<svg[\\s\\S]*viewBox="0 0 64 64"/);
 });
 
 test("static form controls have accessible names", () => {
