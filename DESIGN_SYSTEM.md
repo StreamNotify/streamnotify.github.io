@@ -305,3 +305,7 @@ No exact duplicate literal color values were found among the centralized color t
 - Preserve the footer logo's Manrope font family, extra-bold weight, and compact letter styling. Keep the favicon's green mark rounded and the N cut-out transparent; do not render the N as a fixed white or dark foreground letter.
 - Keep the favicon artwork centered and legible at small browser-tab sizes. Do not add other letters, symbols, gradients, or decorative elements.
 - The favicon is implemented in `favicon.svg` and referenced from `index.html`. Any future favicon update must preserve this exact approved S N identity and must not alter the header or loading-screen logos.
+
+## Footer title text
+
+- The footer text must always exactly match the document `<title>` in `index.html`, including wording, punctuation, and capitalization. When the page title changes, update the footer text to the same value; do not maintain a separate footer slogan.
