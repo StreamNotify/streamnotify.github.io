@@ -85,11 +85,11 @@ test("public homepage exposes crawlable SEO metadata and discovery files", () =>
   assert.match(index, /<meta name="twitter:card" content="summary">/);
   assert.match(index, /<script type="application\/ld\+json">[\s\S]*?"@type": "SoftwareApplication"/);
   assert.match(index, /<link rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg">/);
-  assert.match(robots, /User-agent: \\*/);
-  assert.match(robots, /Allow: \\//);
+  assert.match(robots, /User-agent: \*/);
+  assert.match(robots, /Allow: \//);
   assert.match(robots, /Sitemap: https:\/\/streamnotify\.github\.io\/sitemap\.xml/);
   assert.match(sitemap, /<loc>https:\/\/streamnotify\.github\.io\/<\/loc>/);
-  assert.match(favicon, /<svg[\\s\\S]*viewBox="0 0 64 64"/);
+  assert.match(favicon, /<svg[\s\S]*viewBox="0 0 64 64"/);
 });
 
 test("static form controls have accessible names", () => {
