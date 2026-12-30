@@ -17,6 +17,7 @@ const [tokens, styles, ...appAndTranslations] = await Promise.all([
 const coreApp = appAndTranslations[0];
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const edgeFunction = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
+const pushFunction = await readFile(new URL("../supabase/functions/streamnotify-push/index.ts", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const app = appAndTranslations.join("\n");
 
@@ -243,6 +244,17 @@ test("live platform counters filter only online channels and streamer total rese
   assert.match(app, /getElementById\("totalCountButton"\)\.addEventListener\("click"/);
   assert.match(app, /getElementById\("twitchLiveButton"\)\.addEventListener\("click"/);
   assert.match(app, /getElementById\("kickLiveButton"\)\.addEventListener\("click"/);
+});
+
+test("category-change notifications use one toggle and an empty category list means all changes", () => {
+  assert.match(coreApp, /\{ key: "notify_category", label: "Смена категории" \}/);
+  assert.doesNotMatch(coreApp, /label: "Выбранные категории"/);
+  assert.match(coreApp, /if \(item\.key === "notify_category"\)/);
+  assert.match(coreApp, /Если список пуст, уведомления будут приходить при любой смене категории/);
+  assert.match(app, /notify_category: item\.notify_category === true \|\| item\.notify_selected_categories === true/);
+  assert.match(pushFunction, /selectedCategories\.length === 0 \|\| selectedCategoryMatch/);
+  assert.match(pushFunction, /\{ notify_category: enabled, notify_selected_categories: enabled \}/);
+  assert.doesNotMatch(pushFunction, /selectedCategoryAlertTriggered/);
 });
 
 test("notification controls keep their labels at every viewport width", () => {
