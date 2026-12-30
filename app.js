@@ -610,7 +610,7 @@ function render() {
         settings.className = "notification-settings";
         settings.setAttribute("role", "group");
         settings.setAttribute("aria-label", "Настройки уведомлений для " + channel.name);
-        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_selected_categories: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
+        const prefs = notificationPreferences.get(String(channel.id)) || { notify_live: true, notify_category: false, notify_viewers: false, viewer_threshold: 10000, notify_categories: [] };
         const allEnabled = prefs.notify_live && prefs.notify_category && prefs.notify_viewers;
         const noneEnabled = !prefs.notify_live && !prefs.notify_category && !prefs.notify_viewers;
         settings.classList.toggle("notifications-all-enabled", allEnabled);
