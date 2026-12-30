@@ -498,3 +498,7 @@ html.workspace-hydrating body { overflow: hidden; }
 .notification-category-message{padding:7px 8px;color:var(--sh-text-muted);font-size:var(--sh-type-10);line-height:1.4}
 /* Поля ввода: только обводка, без свечения при фокусе. */
 input:focus, textarea:focus, select:focus, .searchbox:focus-within{border-color:var(--sh-accent-border-hover)!important;box-shadow:none!important;outline:none}
+
+
+/* Clarify the empty-list behavior inside the category-change picker. */
+.notification-category-hint{padding:0;color:var(--sh-text-muted);font-size:var(--sh-type-10);line-height:1.45}
