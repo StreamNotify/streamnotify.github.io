@@ -403,16 +403,17 @@ html.workspace-hydrating body { overflow: hidden; }
 }
 
 
-/* Anchor the platform watermark in the lower-left corner of each collapsed streamer card. */
+/* Center the platform watermark in the card's info row, even when its player is expanded above it. */
 .streamer-card{isolation:isolate}
 .streamer-card::before{
   content:"";
   position:absolute;
   z-index:0;
-  left:18px;
+  left:50%;
   bottom:18px;
   width:104px;
   height:64px;
+  transform:translateX(-50%);
   opacity:.075;
   pointer-events:none;
   background-repeat:no-repeat;
