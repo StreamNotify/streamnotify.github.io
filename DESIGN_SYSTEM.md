@@ -294,6 +294,6 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Footer logo abbreviation
 
-- The footer logo is intentionally abbreviated to **“s n”**: keep only the first lowercase **s** from “stream” and the first lowercase **n** from “notify”.
+- The footer logo is intentionally abbreviated to **“S N”**: keep only the first uppercase **S** from “Stream” and the first uppercase **N** from “Notify”.
 - Preserve the existing Manrope typography, weight, font size, text color, green mark color, rounded mark treatment, and baseline alignment. The **n** remains a transparent cut-out revealing the footer background; do not render it as a fixed foreground color.
 - This abbreviation applies only to the footer. Keep the full “streamnotify” logo in the header and loading screen unchanged.
