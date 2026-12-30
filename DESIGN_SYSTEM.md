@@ -283,3 +283,10 @@ No exact duplicate literal color values were found among the centralized color t
 - Keep category selections per streamer and persist them through the existing notification-preferences API. Removing the last selected category restores the all-categories behavior automatically.
 - The single “Смена категории” checkbox enables or disables category-change notifications regardless of whether the list is empty or filtered. Preserve legacy saved preferences by treating either old category-notification flag as this unified setting and synchronize both legacy database fields when it is changed.
 - A category notification is triggered by an actual category change during a live stream. Starting a stream in a selected category alone is not a category-change event.
+
+
+## Streamer card height
+
+- Every collapsed streamer card in the directory has a fixed outer height of exactly **100px** at every viewport width.
+- Apply the fixed height consistently regardless of platform, online/offline status, or notification settings. Keep the existing card content, alignment, spacing, and typography; do not resize individual cards to fit their content.
+- When an inline player is expanded, the card is exempt from the 100px collapsed-card height and keeps the existing player-driven natural height. Closing the player restores the exact 100px card height.
