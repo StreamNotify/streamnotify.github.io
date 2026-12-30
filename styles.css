@@ -502,3 +502,17 @@ input:focus, textarea:focus, select:focus, .searchbox:focus-within{border-color:
 
 /* Clarify the empty-list behavior inside the category-change picker. */
 .notification-category-hint{padding:0;color:var(--sh-text-muted);font-size:var(--sh-type-10);line-height:1.45}
+
+
+/* Fixed height for collapsed streamer cards; expanded inline players keep their natural height. */
+.streamer-grid > .streamer-card:not(:has(.streamer-inline-player)) {
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+}
+
+.streamer-grid > .streamer-card:has(.streamer-inline-player) {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
