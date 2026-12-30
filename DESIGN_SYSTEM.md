@@ -274,3 +274,12 @@ No exact duplicate literal color values were found among the centralized color t
 - Users may select up to 20 categories per streamer. Display selected names as removable text chips and persist the category IDs and names independently per channel in Supabase.
 - Keep the picker as an overlay so it does not change the approved streamer-card dimensions, grid, spacing, or layout. Reuse existing design tokens; do not add viewport-specific rules.
 - Notify through the existing browser Push and connected Telegram channels when a stream starts in a selected category or switches into one. Do not repeat notifications while the stream remains in the same category.
+
+
+## Category-change notification settings
+
+- Each streamer card has one **“Смена категории”** notification checkbox and one adjacent **“Настроить”** control. Do not render a separate “Выбранные категории” checkbox.
+- The category picker contains a short explanation above search: an empty selected-category list means notifications for every category change; a non-empty list means notifications only when the streamer changes to one of the selected categories.
+- Keep category selections per streamer and persist them through the existing notification-preferences API. Removing the last selected category restores the all-categories behavior automatically.
+- The single “Смена категории” checkbox enables or disables category-change notifications regardless of whether the list is empty or filtered. Preserve legacy saved preferences by treating either old category-notification flag as this unified setting and synchronize both legacy database fields when it is changed.
+- A category notification is triggered by an actual category change during a live stream. Starting a stream in a selected category alone is not a category-change event.
