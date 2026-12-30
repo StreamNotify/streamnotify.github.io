@@ -290,3 +290,10 @@ No exact duplicate literal color values were found among the centralized color t
 - Every collapsed streamer card in the directory has a fixed outer height of exactly **100px** at every viewport width.
 - Apply the fixed height consistently regardless of platform, online/offline status, or notification settings. Keep the existing card content, alignment, spacing, and typography; do not resize individual cards to fit their content.
 - When an inline player is expanded, the card is exempt from the 100px collapsed-card height and keeps the existing player-driven natural height. Closing the player restores the exact 100px card height.
+
+
+## Footer logo abbreviation
+
+- The footer logo is intentionally abbreviated to **“s n”**: keep only the first lowercase **s** from “stream” and the first lowercase **n** from “notify”.
+- Preserve the existing Manrope typography, weight, font size, text color, green mark color, rounded mark treatment, and baseline alignment. The **n** remains a transparent cut-out revealing the footer background; do not render it as a fixed foreground color.
+- This abbreviation applies only to the footer. Keep the full “streamnotify” logo in the header and loading screen unchanged.
