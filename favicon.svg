@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#35c96b"/>
-  <path d="M32 9a3 3 0 0 1 3 3v1.2c7.1 1.4 12 7.6 12 15.3v7.2c0 4.1 1.5 7.8 4.5 10.8.8.8 1.5 1.8 1.5 3V52H11v-1.5c0-1.2.7-2.2 1.5-3 3-3 4.5-6.7 4.5-10.8v-7.2c0-7.7 4.9-13.9 12-15.3V12a3 3 0 0 1 3-3Z" fill="#fff"/>
-  <path d="M25 55a7 7 0 0 0 14 0" fill="#fff"/>
+  <g font-family="Manrope, sans-serif" font-size="35" font-weight="800" letter-spacing="-1.5">
+    <text x="5" y="43" fill="#171c19">S</text>
+  </g>
+  <rect x="34" y="12" width="25" height="40" rx="7" fill="#35c96b" mask="url(#n-cutout)"/>
+  <defs>
+    <mask id="n-cutout" maskUnits="userSpaceOnUse" x="34" y="12" width="25" height="40">
+      <rect x="34" y="12" width="25" height="40" fill="#fff"/>
+      <text x="46.5" y="43" text-anchor="middle" fill="#000" font-family="Manrope, sans-serif" font-size="35" font-weight="800" letter-spacing="-1.5">N</text>
+    </mask>
+  </defs>
 </svg>
