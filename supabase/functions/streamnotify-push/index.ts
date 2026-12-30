@@ -81,6 +81,16 @@ async function sendCategoryPush(row: any, channel: any, previousCategory: string
   const endpoint = validatePushEndpoint(row.subscription?.endpoint);
   await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
 }
+async function sendStreamTitlePush(row: any, channel: any, previousTitle: string, nextTitle: string) {
+  const payload = JSON.stringify({
+    title: channel.name + " изменил описание стрима",
+    body: previousTitle + " → " + nextTitle,
+    url: channel.url,
+    tag: "streamnotify-stream-title-" + channel.id,
+  });
+  const endpoint = validatePushEndpoint(row.subscription?.endpoint);
+  await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
+}
 async function sendLivePush(row: any, channel: any) {
   const payload = JSON.stringify({
     title: channel.name + " начал трансляцию",
@@ -142,6 +152,12 @@ async function sendCategoryTelegram(row: any, channel: any, previousCategory: st
     : "Категория: " + escapeTelegramHtml(nextCategory);
   const message = "<b>" + escapeTelegramHtml(channel.name) + heading + "</b>\n" +
     categoryLine + "\n" +
+    '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>';
+  await sendTelegramMessage(Number(row.chat_id), message);
+}
+async function sendStreamTitleTelegram(row: any, channel: any, previousTitle: string, nextTitle: string) {
+  const message = "<b>" + escapeTelegramHtml(channel.name) + ": изменение описания стрима</b>\n" +
+    escapeTelegramHtml(previousTitle) + " → " + escapeTelegramHtml(nextTitle) + "\n" +
     '<a href="' + escapeTelegramHtml(channel.url) + '">Открыть стрим</a>';
   await sendTelegramMessage(Number(row.chat_id), message);
 }
@@ -277,10 +293,42 @@ async function categoryOf(channel: any, kickToken: string): Promise<string | nul
   }
 }
 
+async function streamTitleOf(channel: any, kickToken: string): Promise<string | null> {
+  try {
+    const url = new URL(channel.url);
+    const slug = url.pathname.split("/").filter(Boolean).filter((x: string) => !["channel", "channels"].includes(x.toLowerCase()))[0];
+    if (!slug) return null;
+    if (channel.platform === "Kick") {
+      const response = await fetch("https://api.kick.com/public/v1/channels?slug=" + encodeURIComponent(slug), {
+        headers: { Authorization: "Bearer " + kickToken },
+      });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.data)) return null;
+      const found = data.data.find((item: any) => String(item.slug).toLowerCase() === slug.toLowerCase());
+      if (!found?.stream?.is_live) return null;
+      const title = found.stream_title || found.stream?.title;
+      return typeof title === "string" && title.trim() ? title.trim() : null;
+    }
+    if (channel.platform === "Twitch") {
+      const response = await fetch("https://decapi.me/twitch/title/" + encodeURIComponent(slug), {
+        headers: { "Cache-Control": "no-cache" },
+      });
+      if (!response.ok) return null;
+      const title = (await response.text()).trim();
+      if (!title || /^(error|not found|unknown|none|null|offline)$/i.test(title)) return null;
+      return title;
+    }
+    return null;
+  } catch (error) {
+    console.error("Stream title check failed:", channel.url, error);
+    return null;
+  }
+}
+
 async function poll() {
   if (!supa || !service || !kickId || !kickSecret || !privateKey) throw new Error("Required server secrets are missing");
   configurePush();
-  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_selected_categories,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
+  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_selected_categories,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
   const subscriptions = await db("streamhub_push_subscriptions?select=owner_kick_id,endpoint,subscription");
   const telegramAccounts = telegramToken ? await db("streamnotify_telegram_accounts?select=owner_kick_id,chat_id,language") : [];
   const kickToken = await getKickToken();
@@ -288,9 +336,10 @@ async function poll() {
   for (const channel of channels) {
     const current = await statusOf(channel, kickToken);
     if (current === "error") { errors++; continue; }
-    const previousRows = await db("streamhub_channel_states?select=status,category,last_stream_started_at,last_stream_ended_at,viewer_count,viewer_threshold_notified&channel_id=eq." + encodeURIComponent(channel.id));
+    const previousRows = await db("streamhub_channel_states?select=status,category,stream_title,last_stream_started_at,last_stream_ended_at,viewer_count,viewer_threshold_notified&channel_id=eq." + encodeURIComponent(channel.id));
     const previous = previousRows?.[0]?.status;
     const previousCategory = typeof previousRows?.[0]?.category === "string" ? previousRows[0].category : null;
+    const previousStreamTitle = typeof previousRows?.[0]?.stream_title === "string" ? previousRows[0].stream_title : null;
     const history = getStreamHistoryUpdate(
       previous,
       current,
@@ -303,6 +352,7 @@ async function poll() {
     const notifyCategory = channel.notify_category === true || channel.notify_selected_categories === true;
     const selectedCategories = Array.isArray(channel.notify_categories) ? channel.notify_categories : [];
     const notifyViewers = channel.notify_viewers === true;
+    const notifyStreamTitle = channel.notify_stream_title === true;
     const viewerThreshold = Number.isSafeInteger(Number(channel.viewer_threshold)) ? Number(channel.viewer_threshold) : 10000;
     const currentViewers = current === "online" && notifyViewers ? await viewerCountOf(channel, kickToken) : null;
     const viewerThresholdReached = notifyViewers && current === "online" && currentViewers !== null &&
@@ -314,9 +364,14 @@ async function poll() {
       : previousViewerThresholdNotified || viewerThresholdReached;
     const liveStarted = previous === "offline" && current === "online";
     const currentCategory = current === "online" ? await categoryOf(channel, kickToken) : null;
+    const currentStreamTitle = current === "online" ? await streamTitleOf(channel, kickToken) : null;
     const categoryChanged = previous === "online" && current === "online" &&
       !!previousCategory && !!currentCategory &&
       previousCategory.trim().normalize("NFKC").toLocaleLowerCase() !== currentCategory.trim().normalize("NFKC").toLocaleLowerCase();
+    const streamTitleChanged = previous === "online" && current === "online" &&
+      !!previousStreamTitle && !!currentStreamTitle &&
+      previousStreamTitle.trim().normalize("NFKC") !== currentStreamTitle.trim().normalize("NFKC");
+    const streamTitleNotificationTriggered = notifyStreamTitle && streamTitleChanged;
     const selectedCategoryMatch = !!currentCategory && selectedCategories.some((category: any) =>
       typeof category?.name === "string" &&
       category.name.trim().normalize("NFKC").toLocaleLowerCase() === currentCategory.trim().normalize("NFKC").toLocaleLowerCase()
@@ -332,6 +387,7 @@ async function poll() {
         owner_kick_id: channel.owner_kick_id,
         status: current,
         category: current === "online" ? (currentCategory || previousCategory) : null,
+        stream_title: current === "online" ? (currentStreamTitle || previousStreamTitle) : null,
         ...history,
         viewer_count: currentViewers,
         viewer_threshold_notified: nextViewerThresholdNotified,
@@ -339,12 +395,13 @@ async function poll() {
       }),
     });
     checked++;
-    if ((liveStarted && notifyLive) || categoryNotificationTriggered || viewerThresholdReached) {
+    if ((liveStarted && notifyLive) || categoryNotificationTriggered || streamTitleNotificationTriggered || viewerThresholdReached) {
       const owners = subscriptions.filter((s: any) => String(s.owner_kick_id) === String(channel.owner_kick_id));
       for (const row of owners) {
         try {
           if (liveStarted && notifyLive) await sendLivePush(row, channel);
           if (categoryAlertTriggered) await sendCategoryPush(row, channel, previousCategory, currentCategory!);
+          if (streamTitleNotificationTriggered) await sendStreamTitlePush(row, channel, previousStreamTitle!, currentStreamTitle!);
           if (viewerThresholdReached) await sendViewerThresholdPush(row, channel, currentViewers!, viewerThreshold);
           notified++;
         } catch (e) {
@@ -359,6 +416,7 @@ async function poll() {
         try {
           if (liveStarted && notifyLive) await sendLiveTelegram(account, channel);
           if (categoryAlertTriggered) await sendCategoryTelegram(account, channel, previousCategory, currentCategory!);
+          if (streamTitleNotificationTriggered) await sendStreamTitleTelegram(account, channel, previousStreamTitle!, currentStreamTitle!);
           if (viewerThresholdReached) await sendViewerThresholdTelegram(account, channel, currentViewers!, viewerThreshold);
           notified++;
         } catch (e) {
@@ -433,11 +491,12 @@ Deno.serve(async (req: Request) => {
       return json({ categories });
     }
     if (body.action === "preferences_get") {
-      const rows = await db("channels?select=id,notify_live,notify_category,notify_selected_categories,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
+      const rows = await db("channels?select=id,notify_live,notify_category,notify_selected_categories,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
       return json({ preferences: (rows || []).map((row: any) => ({
         channel_id: row.id,
         notify_live: row.notify_live !== false,
         notify_category: row.notify_category === true || row.notify_selected_categories === true,
+        notify_stream_title: row.notify_stream_title === true,
         notify_viewers: row.notify_viewers === true,
         viewer_threshold: Number.isInteger(Number(row.viewer_threshold)) ? Number(row.viewer_threshold) : 10000,
         notify_categories: Array.isArray(row.notify_categories) ? row.notify_categories : []
@@ -449,7 +508,7 @@ Deno.serve(async (req: Request) => {
       const enabled = body.enabled;
       const isThreshold = preference === "viewer_threshold";
       const isCategories = preference === "notify_categories";
-      const validBooleanPreference = ["notify_live", "notify_category", "notify_selected_categories", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
+      const validBooleanPreference = ["notify_live", "notify_category", "notify_selected_categories", "notify_stream_title", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
       const validThreshold = isThreshold && Number.isSafeInteger(body.value) && body.value >= 1 && body.value <= 100000000;
       const validCategories = isCategories && Array.isArray(body.value) && body.value.length <= 20 &&
         body.value.every((category: any) => category && Number.isSafeInteger(Number(category.id)) &&
