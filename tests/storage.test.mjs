@@ -18,8 +18,8 @@ test("Kick login persists across browser tabs and restarts", () => {
   assert.ok(app.includes("localStorage.setItem(KICK_SESSION_KEY"));
   assert.ok(app.includes("localStorage.removeItem(KICK_SESSION_KEY"));
   assert.ok(!app.includes("sessionStorage.getItem(KICK_SESSION_KEY)"));
-  assert.ok(app.includes('sessionStorage.setItem("streamhub.kick.verifier"'));
-  assert.ok(app.includes('sessionStorage.setItem("streamhub.kick.state"'));
+  assert.ok(app.includes('sessionStorage.setItem("streamnotify.kick.verifier"'));
+  assert.ok(app.includes('sessionStorage.setItem("streamnotify.kick.state"'));
   assert.ok(!app.includes("LEGACY_MULTI_STREAM_KEY"));
 });
 
@@ -36,5 +36,5 @@ test("inline streamer player URLs are generated for supported platforms", () => 
 
 test("server scopes channel deletion to the authenticated owner", () => {
   assert.ok(edge.includes('channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId)'));
-  assert.ok(!edge.includes("streamhub_multistream_preferences"));
+  assert.ok(!edge.includes("streamnotify_multistream_preferences"));
 });
