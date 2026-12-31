@@ -558,3 +558,25 @@ button.filter {
   width: 17px;
   height: 17px;
 }
+
+/* Exact 35px control height for the directory toolbar. */
+#addButton,
+.searchbox,
+.bulk-delete-group,
+.bulk-delete-group .bulk-delete-confirm {
+  box-sizing: border-box;
+  height: 35px;
+  min-height: 35px;
+}
+#addButton {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.bulk-delete-group {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--sh-danger-border);
+}
+.bulk-delete-group .bulk-delete-confirm {
+  padding-top: 0;
+  padding-bottom: 0;
+}
