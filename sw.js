@@ -14,9 +14,9 @@ self.addEventListener("push", event => {
   const title = data.title || "StreamNotify";
   const options = {
     body: data.body || "Your stream is live",
-    icon: "./favicon.ico",
-    badge: "./favicon.ico",
-    tag: data.tag || "streamhub-live",
+    icon: "./favicon.svg",
+    badge: "./favicon.svg",
+    tag: data.tag || "streamnotify-live",
     data: { url: data.url || "./" },
     renotify: false
   };
