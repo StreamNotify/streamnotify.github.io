@@ -536,3 +536,39 @@ input:focus, textarea:focus, select:focus, .searchbox:focus-within{border-color:
   width: 16px;
   height: 16px;
 }
+
+
+/* Unified control typography and sizing, aligned with the five primary buttons. */
+.empty-state .button {
+  font-size: var(--sh-type-13);
+}
+button.filter {
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-size: var(--sh-type-13);
+  font-weight: var(--sh-weight-bold);
+}
+.bulk-delete-group .bulk-delete-confirm {
+  border-left: 0;
+}
+.modal-head .icon-button {
+  font-size: var(--sh-type-16);
+}
+.streamer-card > .streamer-player-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.notification-category-config {
+  padding: 10px 15px;
+  border-radius: 9px;
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+}
+.notification-category-chip {
+  padding: 6px 10px;
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+}
+.notification-category-result {
+  padding: 10px 15px;
+  border-radius: 9px;
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+}
