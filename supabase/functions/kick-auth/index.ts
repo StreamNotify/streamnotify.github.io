@@ -438,32 +438,6 @@ Deno.serve(async (req) => {
       });
       return json({ success: true, channel_ids: channelIds });
     }
-    if (action === "multi_stream_get") {
-      const rows = await db("streamhub_multistream_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
-      return json({
-        has_preferences: Array.isArray(rows) && rows.length > 0,
-        channel_ids: Array.isArray(rows?.[0]?.channel_ids) ? rows[0].channel_ids : []
-      });
-    }
-    if (action === "multi_stream_save") {
-      if (!Array.isArray(body.channel_ids) || body.channel_ids.length > 32 ||
-          body.channel_ids.some((id: unknown) => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
-        return json({ error: "Некорректный список каналов мультистрима" }, 400);
-      }
-      const channelIds = [...new Set(body.channel_ids)];
-      if (channelIds.length) {
-        const owned = await db("channels?select=id&id=in.(" + channelIds.map(encodeURIComponent).join(",") +
-          ")&owner_kick_id=eq." + encodeURIComponent(ownerId));
-        const ownedIds = new Set((owned || []).map((row: any) => String(row.id)));
-        if (channelIds.some((id: string) => !ownedIds.has(id))) return json({ error: "В списке есть чужой или удалённый канал" }, 403);
-      }
-      await db("streamhub_multistream_preferences?on_conflict=owner_kick_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-        body: JSON.stringify({ owner_kick_id: ownerId, channel_ids: channelIds, updated_at: new Date().toISOString() }),
-      });
-      return json({ success: true, channel_ids: channelIds });
-    }
     if (action === "channels_add") {
       const { name, url, platform } = body;
       if (typeof name !== "string" || !/^[a-zA-Z0-9_.-]{1,60}$/.test(name) ||
@@ -483,15 +457,6 @@ Deno.serve(async (req) => {
       await db("channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId), {
         method: "DELETE",
         headers: { Prefer: "return=minimal" },
-      });
-      const preferences = await db("streamhub_multistream_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
-      const channelIds = Array.isArray(preferences?.[0]?.channel_ids)
-        ? preferences[0].channel_ids.filter((id: string) => id !== body.id)
-        : [];
-      await db("streamhub_multistream_preferences?on_conflict=owner_kick_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ owner_kick_id: ownerId, channel_ids: channelIds, updated_at: new Date().toISOString() }),
       });
       const orderRows = await db("streamhub_channel_order_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
       const orderIds = Array.isArray(orderRows?.[0]?.channel_ids)
