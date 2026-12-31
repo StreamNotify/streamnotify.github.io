@@ -558,17 +558,3 @@ button.filter {
   width: 17px;
   height: 17px;
 }
-.notification-category-config {
-  padding: 10px 15px;
-  border-radius: 9px;
-  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
-}
-.notification-category-chip {
-  padding: 6px 10px;
-  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
-}
-.notification-category-result {
-  padding: 10px 15px;
-  border-radius: 9px;
-  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
-}
