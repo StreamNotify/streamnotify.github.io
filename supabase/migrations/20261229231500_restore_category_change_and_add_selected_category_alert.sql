@@ -1,1 +1,0 @@
-alter table public.channels add column if not exists notify_selected_categories boolean not null default false;
