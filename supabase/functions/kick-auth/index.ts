@@ -220,7 +220,7 @@ Deno.serve(async (req) => {
               }
             })()
           ]);
-          const offline = Boolean(uptime && /\bis offline\b|STREAMHUB_OFFLINE|offline/i.test(uptime));
+          const offline = Boolean(uptime && /\bis offline\b|STREAMNOTIFY_OFFLINE|offline/i.test(uptime));
           const parsedViewers = viewersText ? Number(viewersText.replace(/[^0-9]/g, "")) : NaN;
           const viewers = offline || !Number.isFinite(parsedViewers) ? null : parsedViewers;
           const clean = (value: string | null) => !value || /^(error|not found|unknown|none|null)$/i.test(value) ? null : value;
@@ -319,7 +319,7 @@ Deno.serve(async (req) => {
 
     if (action === "public_stats") {
       const rows = await db("channels?select=platform,url,owner_kick_id");
-      const pushRows = await db("streamhub_push_subscriptions?select=owner_kick_id");
+      const pushRows = await db("streamnotify_push_subscriptions?select=owner_kick_id");
       const userIds = new Set<string>();
       for (const row of [...(Array.isArray(rows) ? rows : []), ...(Array.isArray(pushRows) ? pushRows : [])]) {
         if (typeof row?.owner_kick_id === "string" && row.owner_kick_id) userIds.add(row.owner_kick_id);
@@ -363,13 +363,13 @@ Deno.serve(async (req) => {
       const twitchResults = await Promise.all(twitch.map(async (channel) => {
         try {
           const [uptimeResponse, viewersResponse] = await Promise.all([
-            fetch("https://decapi.me/twitch/uptime/" + encodeURIComponent(channel.slug) + "?offline_msg=STREAMHUB_OFFLINE"),
+            fetch("https://decapi.me/twitch/uptime/" + encodeURIComponent(channel.slug) + "?offline_msg=STREAMNOTIFY_OFFLINE"),
             fetch("https://decapi.me/twitch/viewercount/" + encodeURIComponent(channel.slug))
           ]);
           if (!uptimeResponse.ok || !viewersResponse.ok) return { online: false, viewers: 0 };
           const uptime = (await uptimeResponse.text()).trim();
           const rawViewers = (await viewersResponse.text()).trim();
-          const isLive = !!uptime && !/STREAMHUB_OFFLINE| is offline|offline|error|bad request|not found/i.test(uptime);
+          const isLive = !!uptime && !/STREAMNOTIFY_OFFLINE| is offline|offline|error|bad request|not found/i.test(uptime);
           const count = Number(rawViewers.replace(/[^0-9]/g, ""));
           return { online: isLive, viewers: isLive && Number.isFinite(count) ? Math.max(0, count) : 0 };
         } catch {
