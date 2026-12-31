@@ -497,3 +497,42 @@ input:focus, textarea:focus, select:focus, .searchbox:focus-within{border-color:
   min-height: 0;
   max-height: none;
 }
+
+
+/* Shared sizing for the remaining action and filter controls. */
+.bulk-delete-confirm {
+  height: 40px;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+}
+.view-tabs .stat-filter {
+  min-height: 40px;
+  padding: 10px 15px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+}
+.view-tabs .stat-filter .stat-value {
+  font: var(--sh-weight-bold) var(--sh-type-13) var(--sh-font-body);
+  letter-spacing: 0;
+}
+.view-tabs .stat-filter .stat-label {
+  font-size: var(--sh-type-13);
+  font-weight: var(--sh-weight-bold);
+  letter-spacing: 0;
+}
+.modal-head .icon-button {
+  width: 40px;
+  height: 40px;
+}
+.bulk-delete-toggle {
+  padding: 10px;
+}
+.bulk-delete-toggle svg {
+  width: 16px;
+  height: 16px;
+}
