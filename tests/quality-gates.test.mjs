@@ -270,9 +270,10 @@ test("category-change notifications use one toggle and an empty category list me
   assert.doesNotMatch(coreApp, /label: "Выбранные категории"/);
   assert.match(coreApp, /if \(item\.key === "notify_category"\)/);
   assert.match(coreApp, /Если список пуст, уведомления будут приходить при любой смене категории/);
-  assert.match(app, /notify_category: item\.notify_category === true \|\| item\.notify_selected_categories === true/);
+  assert.match(app, /notify_category: item\.notify_category === true/);
+  assert.doesNotMatch(app, /notify_selected_categories/);
   assert.match(pushFunction, /selectedCategories\.length === 0 \|\| selectedCategoryMatch/);
-  assert.match(pushFunction, /\{ notify_category: enabled, notify_selected_categories: enabled \}/);
+  assert.doesNotMatch(pushFunction, /notify_selected_categories/);
   assert.doesNotMatch(pushFunction, /selectedCategoryAlertTriggered/);
 });
 
