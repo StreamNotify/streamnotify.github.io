@@ -351,3 +351,12 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 - Keep the live duration updating once per second using the existing stream start timestamp. Keep viewer count and category sourced from the existing Twitch/Kick stream-details data.
 - Place viewer count and category on separate lines rather than side by side. Do not change the fixed 100px collapsed-card height, avatar, card actions, notification settings, or player behavior.
 - Do not display the stream title in the live-information block; the three labeled lines are the complete live summary.
+
+## Streamer card live-information typography — December 31, 2026
+
+- In the live-information block of every streamer card, all field labels use **Inter, 400 Regular**: “В эфире:”, “Зрителей:”, and “Категория:”.
+- The live-duration value (HH:MM:SS), viewer-count value, and category-name value use **700 Bold**.
+- The stream title uses **400 Regular**.
+- Keep the label and its value as distinct text elements so their font weights can be controlled independently. Do not apply a bold weight to an entire information row when only its value should be bold.
+- Use the existing typography tokens from `design-system.css`: `--sh-weight-regular` (400) and `--sh-weight-bold` (700). Do not introduce hardcoded font weights, new font sizes, or new typography tokens.
+- This is a typography-only rule. Preserve the existing card layout, line order, spacing, colors, dimensions, and behavior.
