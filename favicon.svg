@@ -2,10 +2,10 @@
   <g font-family="Manrope, sans-serif" font-size="35" font-weight="800" letter-spacing="-1.5">
     <text x="5" y="43" fill="#171c19">S</text>
   </g>
-  <rect x="34" y="12" width="25" height="40" rx="7" fill="#35c96b" mask="url(#n-cutout)"/>
+  <rect x="31" y="13.5" width="31" height="33.5" rx="7" fill="#35c96b" mask="url(#n-cutout)"/>
   <defs>
-    <mask id="n-cutout" maskUnits="userSpaceOnUse" x="34" y="12" width="25" height="40">
-      <rect x="34" y="12" width="25" height="40" fill="#fff"/>
+    <mask id="n-cutout" maskUnits="userSpaceOnUse" x="31" y="13.5" width="31" height="33.5">
+      <rect x="31" y="13.5" width="31" height="33.5" fill="#fff"/>
       <text x="46.5" y="43" text-anchor="middle" fill="#000" font-family="Manrope, sans-serif" font-size="35" font-weight="800" letter-spacing="-1.5">N</text>
     </mask>
   </defs>
