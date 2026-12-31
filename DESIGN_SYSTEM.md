@@ -336,7 +336,7 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 
 - “Добавить канал” uses the shared 13px button text; it must not have a smaller empty-state override.
 - Twitch/Kick directory filters use 13px bold text, 10px 15px padding, and 9px radius.
-- “Удалить выбранные” retains its 40px height, 13px bold text, 10px 15px padding, 9px radius, and red destructive colors. Do not add a separate divider/left border before its label.
+- “Удалить выбранные” retains its 35px height, 13px bold text, 10px 15px padding, square corners, and red destructive colors. Do not add a separate divider/left border before its label.
 - Statistics filters keep the number and label on one horizontal line, with 13px bold text and a 40px minimum click target.
 - Modal close controls retain a 40×40px click target; use a 16px close glyph.
 - The bulk-delete selection control uses a simple 20×20px close (×) glyph, visually proportionate to the 20px plus sign in “Добавить стримера”. Preserve the existing clickable area, destructive red styling, and selection behavior.
