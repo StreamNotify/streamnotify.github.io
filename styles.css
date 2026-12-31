@@ -561,12 +561,15 @@ button.filter {
   height: 17px;
 }
 
-/* Give the bulk-delete confirmation a subtle darker hover surface. */
-.bulk-delete-group .bulk-delete-confirm {
-  transition: background .15s;
+/* Subtly darken the existing delete group on confirmation hover; do not add a separate fill. */
+.bulk-delete-group {
+  transition: filter .15s;
+}
+.bulk-delete-group:has(.bulk-delete-confirm:hover) {
+  filter: brightness(.97);
 }
 .bulk-delete-group .bulk-delete-confirm:hover {
-  background: var(--sh-danger-border);
+  background: transparent;
   color: inherit;
 }
 
