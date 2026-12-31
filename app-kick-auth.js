@@ -2,8 +2,8 @@ let KICK_CLIENT_ID = "";
 const KICK_REDIRECT_URI = "https://streamnotify.github.io/";
 const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_FUNCTION_URL = SUPABASE_URL + "/functions/v1/kick-auth";
-const KICK_SESSION_KEY = "streamhub.kick.session.v1";
-const KICK_PROFILE_CACHE_KEY = "streamhub.kick.profile.v1";
+const KICK_SESSION_KEY = "streamnotify.kick.session.v1";
+const KICK_PROFILE_CACHE_KEY = "streamnotify.kick.profile.v1";
 let kickProfileData = (() => {
   try { return JSON.parse(localStorage.getItem(KICK_PROFILE_CACHE_KEY) || "null"); }
   catch { return null; }
@@ -74,8 +74,8 @@ async function startKickLogin() {
   const verifier = randomString(64);
   const state = randomString(32);
   const challenge = await sha256Base64Url(verifier);
-  sessionStorage.setItem("streamhub.kick.verifier", verifier);
-  sessionStorage.setItem("streamhub.kick.state", state);
+  sessionStorage.setItem("streamnotify.kick.verifier", verifier);
+  sessionStorage.setItem("streamnotify.kick.state", state);
   const params = new URLSearchParams({
     response_type: "code",
     client_id: KICK_CLIENT_ID,
@@ -92,11 +92,11 @@ async function finishKickLogin() {
   const code = params.get("code");
   if (!code) return;
   const state = params.get("state");
-  const expectedState = sessionStorage.getItem("streamhub.kick.state");
-  const verifier = sessionStorage.getItem("streamhub.kick.verifier");
+  const expectedState = sessionStorage.getItem("streamnotify.kick.state");
+  const verifier = sessionStorage.getItem("streamnotify.kick.verifier");
   history.replaceState({}, document.title, location.pathname);
-  sessionStorage.removeItem("streamhub.kick.state");
-  sessionStorage.removeItem("streamhub.kick.verifier");
+  sessionStorage.removeItem("streamnotify.kick.state");
+  sessionStorage.removeItem("streamnotify.kick.verifier");
   if (!state || state !== expectedState || !verifier) {
     alert("Не удалось подтвердить авторизацию Kick. Попробуй войти ещё раз.");
     return;
