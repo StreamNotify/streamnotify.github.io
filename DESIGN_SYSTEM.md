@@ -360,3 +360,10 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 - Keep the label and its value as distinct text elements so their font weights can be controlled independently. Do not apply a bold weight to an entire information row when only its value should be bold.
 - Use the existing typography tokens from `design-system.css`: `--sh-weight-regular` (400) and `--sh-weight-bold` (700). Do not introduce hardcoded font weights, new font sizes, or new typography tokens.
 - This is a typography-only rule. Preserve the existing card layout, line order, spacing, colors, dimensions, and behavior.
+
+## Bulk-delete confirmation hover — December 31, 2026
+
+- When the pointer hovers over **“Удалить выбранные (N)”**, apply a subtle darkening to the existing bulk-delete group as a whole, matching the restrained hover feedback used by **“+ Добавить стримера”**.
+- Use the existing group background and shape; do not add a separate rounded background, colored fill, border, or overlay to the confirmation button.
+- The hover effect must not change the group's dimensions, corner radius, spacing, or layout. Keep the existing destructive styling and all button behavior unchanged.
+- Apply the subtle effect through the parent `.bulk-delete-group` using `filter: brightness(.97)` while `.bulk-delete-confirm` is hovered, with a `.15s` transition. Keep the confirmation button's own hover background transparent.
