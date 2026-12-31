@@ -177,27 +177,40 @@ try {
     );
   }
   await workspace.setViewportSize({ width: 1280, height: 844 });
-  const guestA11y = await new AxeBuilder({ page: guest })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
-    .analyze();
-  const guestViolations = guestA11y.violations.map(item => ({
-    id: item.id,
-    impact: item.impact,
-    description: item.description,
-    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
-  }));
-  assert.deepEqual(guestViolations, [], "guest page must have no axe accessibility violations");
+  const auditAxeState = async (page, label) => {
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+      .analyze();
+    const violations = result.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      description: item.description,
+      nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+    }));
+    assert.deepEqual(violations, [], `${label} must have no axe accessibility violations`);
+    console.log(`Axe accessibility passed: ${label}`);
+  };
 
-  const workspaceA11y = await new AxeBuilder({ page: workspace })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
-    .analyze();
-  const workspaceViolations = workspaceA11y.violations.map(item => ({
-    id: item.id,
-    impact: item.impact,
-    description: item.description,
-    nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
-  }));
-  assert.deepEqual(workspaceViolations, [], "authenticated workspace must have no axe accessibility violations");
+  // Audit the public landing page at desktop and mobile widths.
+  await guest.setViewportSize({ width: 1280, height: 900 });
+  await auditAxeState(guest, "guest landing page (desktop)");
+  await guest.setViewportSize({ width: 390, height: 844 });
+  await auditAxeState(guest, "guest landing page (mobile)");
+  await guest.setViewportSize({ width: 1280, height: 900 });
+
+  // Audit the authenticated workspace in its default and interactive states.
+  await workspace.setViewportSize({ width: 1280, height: 844 });
+  await auditAxeState(workspace, "authenticated workspace (desktop)");
+  await workspace.locator(".streamer-player-toggle").first().click();
+  await workspace.locator(".streamer-inline-player iframe").first().waitFor({ state: "attached" });
+  await auditAxeState(workspace, "authenticated workspace (expanded player)");
+  await workspace.locator(".streamer-player-toggle").first().click();
+  await workspace.locator("#addButton").click();
+  await auditAxeState(workspace, "authenticated workspace (add streamer dialog)");
+  await workspace.keyboard.press("Escape");
+  await workspace.setViewportSize({ width: 390, height: 844 });
+  await auditAxeState(workspace, "authenticated workspace (mobile)");
+  await workspace.setViewportSize({ width: 1280, height: 844 });
 
   assert.deepEqual(workspaceErrors, [], "authenticated workspace must not throw runtime errors");
 
@@ -218,16 +231,44 @@ try {
       logLevel: "error",
       onlyCategories: ["performance", "accessibility", "best-practices", "seo"]
     });
-    if (!audit?.lhr?.categories) throw new Error("Lighthouse did not return category scores");
-    const scores = Object.fromEntries(
+    if (!audit?.lhr?.categories) throw new Error("Lighthouse did not return guest category scores");
+    const guestScores = Object.fromEntries(
       Object.entries(audit.lhr.categories).map(([name, category]) => [name, Math.round((category.score ?? 0) * 100)])
     );
-    console.log("Lighthouse guest page scores:", JSON.stringify(scores));
+    console.log("Lighthouse guest landing page scores (desktop):", JSON.stringify(guestScores));
+
+    // Lighthouse uses the same Chrome profile. Seed the test session and preserve
+    // storage for the authenticated workspace audit instead of auditing guest mode twice.
+    const auditBrowser = await chromium.connectOverCDP(`http://127.0.0.1:${auditChrome.port}`);
+    const auditContext = auditBrowser.contexts()[0];
+    const auditPage = await auditContext.newPage();
+    await auditPage.goto(origin, { waitUntil: "domcontentloaded" });
+    await auditPage.evaluate(() => {
+      localStorage.setItem("streamnotify.kick.session.v1", JSON.stringify({
+        access_token: "browser-test-token",
+        refresh_token: "browser-test-refresh",
+        expires_at: Date.now() + 3600000
+      }));
+    });
+    await auditPage.close();
+    const workspaceAudit = await lighthouse(origin, {
+      port: auditChrome.port,
+      output: "json",
+      logLevel: "error",
+      disableStorageReset: true,
+      onlyCategories: ["performance", "accessibility", "best-practices", "seo"]
+    });
+    if (!workspaceAudit?.lhr?.categories) throw new Error("Lighthouse did not return authenticated category scores");
+    const workspaceScores = Object.fromEntries(
+      Object.entries(workspaceAudit.lhr.categories).map(([name, category]) => [name, Math.round((category.score ?? 0) * 100)])
+    );
+    console.log("Lighthouse authenticated workspace scores (desktop):", JSON.stringify(workspaceScores));
+    await auditBrowser.close();
   } finally {
     await auditChrome.kill();
   }
 
-  console.log("Browser smoke tests passed: guest, Russian-only language, authenticated navigation, dialog keyboard behavior, and fixed desktop layout at narrow viewport widths.");
+  console.log("Browser smoke tests passed: guest and authenticated accessibility (desktop/mobile/interactive states), Lighthouse guest and authenticated audits, navigation, dialog keyboard behavior, and responsive layout.");
 } finally {
   await browser?.close();
   await new Promise(resolveClose => server.close(resolveClose));
