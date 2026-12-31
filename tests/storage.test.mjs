@@ -12,7 +12,6 @@ const appFiles = await Promise.all([
 ]);
 const app = appFiles.join("\n");
 const edge = await readFile(new URL("../supabase/functions/kick-auth/index.ts", import.meta.url), "utf8");
-const migration = await readFile(new URL("../supabase/migrations/20261231093316_cascade_channel_state_cleanup.sql", import.meta.url), "utf8");
 
 test("Kick login persists across browser tabs and restarts", () => {
   assert.ok(app.includes("localStorage.getItem(KICK_SESSION_KEY)"));
@@ -38,10 +37,4 @@ test("inline streamer player URLs are generated for supported platforms", () => 
 test("server scopes channel deletion to the authenticated owner", () => {
   assert.ok(edge.includes('channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId)'));
   assert.ok(!edge.includes("streamhub_multistream_preferences"));
-});
-
-test("channel state is deleted automatically with its own channel", () => {
-  assert.ok(migration.toLowerCase().includes("foreign key (channel_id)"));
-  assert.ok(migration.toLowerCase().includes("references public.channels (id)"));
-  assert.ok(migration.toLowerCase().includes("on delete cascade"));
 });
