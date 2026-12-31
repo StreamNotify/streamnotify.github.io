@@ -114,7 +114,6 @@ html.logged-out .app-page-title{display:none!important}
 html.logged-out body main > .stats,
 html.logged-out body main > .view-tabs,
 html.logged-out body main > .directory,
-html.logged-out body main > .clips-section,
 html.logged-out body footer {
   display: none !important;
 }
@@ -199,23 +198,6 @@ html.logged-out body main > .view-tabs .stats {
 
 
 
-/* The counters live inside the navigation now, so keep them visible in every view. */
-body.clips-view .view-tabs .stats{
-  max-height:none!important;
-  min-height:0;
-  overflow:visible!important;
-  margin:0 0 0 auto!important;
-  padding:0!important;
-  border:0!important;
-  opacity:1!important;
-  pointer-events:auto!important;
-}
-
-
-
-
-
-
 /* Prevent the logged-in page from briefly showing the login action before auth UI initializes. */
 html.logged-in #kickLoginButton{display:none!important}
 
@@ -223,7 +205,6 @@ html.logged-in #kickLoginButton{display:none!important}
 /* Keep the authenticated workspace hidden until cached or remote data is ready. */
 html.workspace-hydrating body main > .view-tabs,
 html.workspace-hydrating body main > .directory,
-html.workspace-hydrating body main > .clips-section,
 html.workspace-hydrating body footer {
   visibility: hidden;
 }
