@@ -87,12 +87,14 @@
   --sh-border: #e4e9e4;
   --sh-text: #171c19;
   --sh-text-muted: #737d76;
+  --sh-text-hero-muted: #6d776f;
 
   /* StreamNotify brand green: four approved roles */
   --sh-accent: #35c96b;
   --sh-accent-hover: #28b85d;
   --sh-accent-strong: #168642;
   --sh-accent-soft: #eaf7ee;
+  --sh-accent-live-text: #147a3c;
 
   /* Semantic states: reserved for status, warning, and destructive feedback */
   --sh-danger: #bd4653;
