@@ -120,11 +120,10 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 
 ### Other action and filter controls
 
-- The **“Удалить выбранные”** confirmation button uses the shared action-control typography (Inter, 13px, bold), 35px height, 10px 15px padding, and square corners. The surrounding bulk-delete group also has square corners. Preserve its destructive red colors and disabled behavior.
+- The **“Удалить выбранные”** confirmation button uses the shared action-control typography (Inter, 13px, bold), 40px height, 10px 15px padding, and 9px corner radius. Preserve its destructive red colors and disabled behavior.
 - The three interactive statistics filters use 13px Inter bold typography for both number and label, 40px minimum clickable height, and 10px 15px padding. They remain text-only with no background or border; preserve their neutral color and text-selection behavior.
 - Modal close buttons use a 40×40px clickable area. Preserve the existing close glyph size and appearance.
 - The bulk-delete selection toggle keeps its 40×40px clickable area and destructive red styling. Its SVG icon uses the shared 16×16px control-icon size with 10px internal padding.
-- Hovering **“Удалить выбранные”** uses the subtle darker red token `--sh-danger-hover` (10% black mixed into `--sh-danger`), with no abrupt shift to a much darker red. Keep white hover text and square corners on both the button and its surrounding group.
 - These sizing rules do not change the controls' actions, placement, or semantic colors.
 
 ### Semantic states
@@ -336,7 +335,7 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 
 - “Добавить канал” uses the shared 13px button text; it must not have a smaller empty-state override.
 - Twitch/Kick directory filters use 13px bold text, 10px 15px padding, and 9px radius.
-- “Удалить выбранные” retains its 35px height, 13px bold text, 10px 15px padding, square corners, and red destructive colors. Do not add a separate divider/left border before its label.
+- “Удалить выбранные” retains its 40px height, 13px bold text, 10px 15px padding, 9px radius, and red destructive colors. Do not add a separate divider/left border before its label.
 - Statistics filters keep the number and label on one horizontal line, with 13px bold text and a 40px minimum click target.
 - Modal close controls retain a 40×40px click target; use a 16px close glyph.
 - The bulk-delete selection control uses a simple 20×20px close (×) glyph, visually proportionate to the 20px plus sign in “Добавить стримера”. Preserve the existing clickable area, destructive red styling, and selection behavior.
