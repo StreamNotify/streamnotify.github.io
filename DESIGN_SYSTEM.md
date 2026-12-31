@@ -329,7 +329,7 @@ No exact duplicate literal color values were found among the centralized color t
 
 ## Unified control sizing — December 31, 2026
 
-- The streamer search field, “Добавить стримера” button, and bulk-delete toggle are aligned to an exact 40px height. Preserve the existing search styling, shared button typography/padding, and destructive icon-button styling; do not alter streamer cards.
+- The streamer search field, “Добавить стримера” button, and bulk-delete toggle are aligned to an exact 35px height. Preserve the existing search styling, shared button typography/padding, and destructive icon-button styling; do not alter streamer cards.
 
 The five primary buttons — “Войти через Kick”, “Выйти”, “Добавить стримера”, “Открыть Telegram”, and “Сохранить канал” — are equal reference controls. Their shared standard is 13px Inter, weight 700, 10px 15px padding, and 9px radius. Apply that typography and standard sizing to other text-action controls without forcing icon-only controls or compact picker surfaces to become full-size buttons.
 
