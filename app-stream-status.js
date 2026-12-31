@@ -19,13 +19,13 @@ async function checkTwitchChannel(channel, generation) {
 
   try {
     const endpoint = "https://decapi.me/twitch/uptime/" + encodeURIComponent(login)
-      + "?offline_msg=STREAMHUB_OFFLINE";
+      + "?offline_msg=STREAMNOTIFY_OFFLINE";
     const response = await fetch(endpoint, { cache: "no-store", signal: channelPollingController?.signal });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const result = (await response.text()).trim();
     if (generation !== channelPollingGeneration) return;
     if (!result || /error|bad request|not found/i.test(result)) throw new Error(result || "Пустой ответ");
-    if (/STREAMHUB_OFFLINE|\bis offline\b|offline/i.test(result)) {
+    if (/STREAMNOTIFY_OFFLINE|\bis offline\b|offline/i.test(result)) {
       channelStatuses.set(id, "offline");
     } else if (/\d+\s*(days?|hours?|minutes?|seconds?)\b/i.test(result)) {
       channelStatuses.set(id, "online");
