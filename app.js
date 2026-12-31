@@ -492,10 +492,24 @@ function render() {
     detailMeta.className = "streamer-live-meta";
     const viewers = document.createElement("span");
     viewers.className = "streamer-viewers";
-    viewers.textContent = details?.isLive && Number.isFinite(details.viewers) ? "Зрителей: " + Number(details.viewers).toLocaleString(activeLocale()) : "";
+    if (details?.isLive && Number.isFinite(details.viewers)) {
+      const viewersLabel = document.createElement("span");
+      viewersLabel.textContent = "Зрителей: ";
+      const viewersValue = document.createElement("span");
+      viewersValue.className = "streamer-viewers-value";
+      viewersValue.textContent = Number(details.viewers).toLocaleString(activeLocale());
+      viewers.append(viewersLabel, viewersValue);
+    }
     const category = document.createElement("span");
     category.className = "streamer-category";
-    category.textContent = details?.category ? "Категория: " + details.category : "";
+    if (details?.category) {
+      const categoryLabel = document.createElement("span");
+      categoryLabel.textContent = "Категория: ";
+      const categoryValue = document.createElement("span");
+      categoryValue.className = "streamer-category-value";
+      categoryValue.textContent = details.category;
+      category.append(categoryLabel, categoryValue);
+    }
     detailMeta.append(viewers, category);
     const streamTitle = document.createElement("div");
     streamTitle.className = "streamer-live-title";
