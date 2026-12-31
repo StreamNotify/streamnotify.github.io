@@ -492,16 +492,16 @@ function render() {
     detailMeta.className = "streamer-live-meta";
     const viewers = document.createElement("span");
     viewers.className = "streamer-viewers";
-    viewers.textContent = details?.isLive && Number.isFinite(details.viewers) ? "● " + Number(details.viewers).toLocaleString(activeLocale()) + " зрителей" : "";
+    viewers.textContent = details?.isLive && Number.isFinite(details.viewers) ? "Зрителей: " + Number(details.viewers).toLocaleString(activeLocale()) : "";
     const category = document.createElement("span");
     category.className = "streamer-category";
-    category.textContent = details?.category || "";
+    category.textContent = details?.category ? "Категория: " + details.category : "";
     detailMeta.append(viewers, category);
     const streamTitle = document.createElement("div");
     streamTitle.className = "streamer-live-title";
     streamTitle.textContent = details?.title || "";
     streamTitle.title = details?.title || "";
-    liveDetails.append(detailMeta, streamTitle);
+    liveDetails.append(detailMeta);
     const statusWrap = document.createElement("div");
     statusWrap.className = "streamer-status-wrap";
     const status = document.createElement("span");
@@ -511,7 +511,7 @@ function render() {
       ? lastConfirmedStatuses.get(String(channel.id))
       : channelStatus;
     if (["Twitch", "Kick"].includes(channel.platform)) {
-      status.textContent = displayedStatus === "online" ? "В эфире"
+      status.textContent = displayedStatus === "online" ? "В эфире:"
         : displayedStatus === "offline" ? "Не в эфире"
         : displayedStatus === "error" ? "Ошибка проверки"
         : "Загружается...";
@@ -526,6 +526,7 @@ function render() {
       const duration = document.createElement("span");
       duration.className = "streamer-duration";
       duration.dataset.startedAt = String(startedAtMs);
+      duration.textContent = formatStreamDuration((Date.now() - startedAtMs) / 1000);
       const startedDateValue = new Date(startedAtMs);
       const startedDateParts = new Intl.DateTimeFormat(activeLocale(), {
         day: "2-digit", month: "2-digit", year: "numeric"
