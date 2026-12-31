@@ -3,7 +3,6 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    await caches.delete("streamhub-stream-images-v1");
     await self.clients.claim();
   })());
 });
