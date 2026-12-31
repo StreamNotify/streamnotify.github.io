@@ -44,7 +44,7 @@ async function ownerFromKick(req: Request) {
 }
 function configurePush() {
   if (!privateKey) throw new Error("VAPID_PRIVATE_KEY is missing");
-  webpush.setVapidDetails("mailto:admin@streamhub.app", VAPID_PUBLIC, privateKey);
+  webpush.setVapidDetails("mailto:admin@streamnotify.app", VAPID_PUBLIC, privateKey);
 }
 function validatePushEndpoint(value: unknown): string {
   if (typeof value !== "string" || value.length > 2048) {
@@ -96,7 +96,7 @@ async function sendLivePush(row: any, channel: any) {
     title: channel.name + " начал трансляцию",
     body: "Сейчас в эфире на " + channel.platform,
     url: channel.url,
-    tag: "streamhub-live-" + channel.id,
+    tag: "streamnotify-live-" + channel.id,
   });
   const endpoint = validatePushEndpoint(row.subscription?.endpoint);
   await webpush.sendNotification({ ...row.subscription, endpoint }, payload, { TTL: 3600 });
