@@ -33,8 +33,7 @@
     (() => {
       let loggedIn = false;
       try {
-        loggedIn = !!localStorage.getItem("streamhub.kick.session.v1");
-        localStorage.removeItem("streamhub.language.v1");
+        loggedIn = !!localStorage.getItem("streamnotify.kick.session.v1");
       } catch {}
       document.documentElement.classList.toggle("logged-in", loggedIn);
       document.documentElement.classList.toggle("logged-out", !loggedIn);
