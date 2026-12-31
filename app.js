@@ -501,7 +501,7 @@ function render() {
     streamTitle.className = "streamer-live-title";
     streamTitle.textContent = details?.title || "";
     streamTitle.title = details?.title || "";
-    liveDetails.append(detailMeta);
+    liveDetails.append(detailMeta, streamTitle);
     const statusWrap = document.createElement("div");
     statusWrap.className = "streamer-status-wrap";
     const status = document.createElement("span");
