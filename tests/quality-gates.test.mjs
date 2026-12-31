@@ -347,7 +347,7 @@ test("streamer cards update in place and preserve unchanged avatar image nodes",
 });
 
 test("cached Twitch profile pictures are preloaded from the document head", () => {
-  assert.doesNotMatch(index, /streamhub\.channel-avatars\.v1/);
+  assert.doesNotMatch(index, /streamnotify\.channel-avatars\.v1/);
   assert.doesNotMatch(index, /preload\.rel = "preload"/);
   assert.doesNotMatch(index, /pictureHost\.endsWith\("\.jtvnw\.net"\)/);
 });
@@ -356,7 +356,7 @@ test("service worker caches Twitch and Kick remote images on ordinary page visit
   assert.ok(index.includes('navigator.serviceWorker.register("./sw.js?v='));
   assert.doesNotMatch(serviceWorker, /request\.destination !== "image"|cache\.put\(request/);
   assert.doesNotMatch(serviceWorker, /host\.endsWith\("\.jtvnw\.net"\)|host\.endsWith\("\.twitch\.tv"\)|host\.endsWith\("\.kick\.com"\)/);
-  assert.ok(serviceWorker.includes('caches.delete("streamhub-stream-images-v1")'));
+  assert.doesNotMatch(serviceWorker, /caches\\.delete/);
   assert.ok(serviceWorker.includes("self.clients.claim()"));
 });
 
