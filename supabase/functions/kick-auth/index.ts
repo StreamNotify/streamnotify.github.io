@@ -411,32 +411,7 @@ Deno.serve(async (req) => {
 
     if (action === "channels_list") {
       const channels = await db("channels?select=id,name,url,platform,created_at&owner_kick_id=eq." + encodeURIComponent(ownerId) + "&order=created_at.desc");
-      const preferences = await db("streamhub_channel_order_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
-      return json({
-        channels,
-        order_ids: Array.isArray(preferences?.[0]?.channel_ids) ? preferences[0].channel_ids : null
-      });
-    }
-    if (action === "channels_order_save") {
-      if (!Array.isArray(body.channel_ids) || body.channel_ids.length > 500 ||
-          body.channel_ids.some((id: unknown) => typeof id !== "string" ||
-            !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
-        return json({ error: "Некорректный порядок каналов" }, 400);
-      }
-      const channelIds = [...new Set(body.channel_ids)];
-      if (channelIds.length !== body.channel_ids.length) return json({ error: "В порядке есть повторяющиеся каналы" }, 400);
-      if (channelIds.length) {
-        const owned = await db("channels?select=id&id=in.(" + channelIds.map(encodeURIComponent).join(",") +
-          ")&owner_kick_id=eq." + encodeURIComponent(ownerId));
-        const ownedIds = new Set((owned || []).map((row: any) => String(row.id)));
-        if (channelIds.some((id: string) => !ownedIds.has(id))) return json({ error: "В порядке есть чужой или удалённый канал" }, 403);
-      }
-      await db("streamhub_channel_order_preferences?on_conflict=owner_kick_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-        body: JSON.stringify({ owner_kick_id: ownerId, channel_ids: channelIds, updated_at: new Date().toISOString() }),
-      });
-      return json({ success: true, channel_ids: channelIds });
+      return json({ channels });
     }
     if (action === "channels_add") {
       const { name, url, platform } = body;
@@ -457,15 +432,6 @@ Deno.serve(async (req) => {
       await db("channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId), {
         method: "DELETE",
         headers: { Prefer: "return=minimal" },
-      });
-      const orderRows = await db("streamhub_channel_order_preferences?select=channel_ids&owner_kick_id=eq." + encodeURIComponent(ownerId));
-      const orderIds = Array.isArray(orderRows?.[0]?.channel_ids)
-        ? orderRows[0].channel_ids.filter((id: string) => id !== body.id)
-        : [];
-      await db("streamhub_channel_order_preferences?on_conflict=owner_kick_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ owner_kick_id: ownerId, channel_ids: orderIds, updated_at: new Date().toISOString() }),
       });
       return json({ success: true });
     }
