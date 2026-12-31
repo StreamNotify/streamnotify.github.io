@@ -561,6 +561,12 @@ button.filter {
   height: 17px;
 }
 
+/* Keep the bulk-delete confirmation visually unchanged on hover, like the selection hint. */
+.bulk-delete-group .bulk-delete-confirm:hover {
+  background: transparent;
+  color: inherit;
+}
+
 /* Exact 35px control height for the directory toolbar. */
 #addButton,
 .searchbox,
