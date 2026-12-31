@@ -17,8 +17,6 @@ async function deleteSelectedChannels() {
 
   const deletedIds = new Set();
   const failed = [];
-  // Each server deletion also updates the saved channel order. Run sequentially
-  // so concurrent requests cannot overwrite one another's order changes.
   for (const channel of targets) {
     const id = String(channel.id);
     try {
