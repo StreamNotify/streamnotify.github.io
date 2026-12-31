@@ -124,6 +124,7 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 - The three interactive statistics filters use 13px Inter bold typography for both number and label, 40px minimum clickable height, and 10px 15px padding. They remain text-only with no background or border; preserve their neutral color and text-selection behavior.
 - Modal close buttons use a 40×40px clickable area. Preserve the existing close glyph size and appearance.
 - The bulk-delete selection toggle keeps its 40×40px clickable area and destructive red styling. Its SVG icon uses the shared 16×16px control-icon size with 10px internal padding.
+- Hovering **“Удалить выбранные”** only darkens its existing red background using `--sh-color-a93644`, matching the primary-button hover behavior. Keep the existing white text, corner radius, dimensions, and surrounding group shape unchanged; do not switch to a brighter solid-red fill or add rounding.
 - These sizing rules do not change the controls' actions, placement, or semantic colors.
 
 ### Semantic states
