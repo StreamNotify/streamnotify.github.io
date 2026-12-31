@@ -338,7 +338,7 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 - “Удалить выбранные” retains its 40px height, 13px bold text, 10px 15px padding, 9px radius, and red destructive colors. Do not add a separate divider/left border before its label.
 - Statistics filters keep the number and label on one horizontal line, with 13px bold text and a 40px minimum click target.
 - Modal close controls retain a 40×40px click target; use a 16px close glyph.
-- The bulk-delete selection control retains a 40×40px click target and 16×16px icon.
+- The bulk-delete selection control uses a simple 20×20px close (×) glyph, visually proportionate to the 20px plus sign in “Добавить стримера”. Preserve the existing clickable area, destructive red styling, and selection behavior.
 - The player toggle remains a compact 36×19px tab; its chevron is 16×16px.
 - The category “Настроить” action uses 13px bold text and the shared 10px 15px padding / 9px radius.
 - Selected category chips and category search results use 13px bold text. Keep chips visually compact with 6px 10px padding; result rows use 10px 15px padding and 9px radius so they remain easy to select inside the picker.
