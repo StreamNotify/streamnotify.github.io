@@ -82,7 +82,7 @@ try {
   const workspaceErrors = [];
   workspace.on("pageerror", error => workspaceErrors.push(error.message));
   await workspace.addInitScript(() => {
-    localStorage.setItem("streamhub.kick.session.v1", JSON.stringify({
+    localStorage.setItem("streamnotify.kick.session.v1", JSON.stringify({
       access_token: "browser-test-token",
       refresh_token: "browser-test-refresh",
       expires_at: Date.now() + 3600000
@@ -110,7 +110,7 @@ try {
     await route.fulfill({
       status: 200,
       contentType: "text/plain",
-      body: login === "secondchannel" ? "2 hours" : "STREAMHUB_OFFLINE"
+      body: login === "secondchannel" ? "2 hours" : "STREAMNOTIFY_OFFLINE"
     });
   });
   await workspace.goto(origin, { waitUntil: "domcontentloaded" });
@@ -204,7 +204,7 @@ try {
   await workspace.locator("#kickLogoutButton").click();
   assert.equal(await workspace.locator("#kickLoginButton").isVisible(), true);
   assert.equal(await workspace.locator("#addButton").isVisible(), false);
-  assert.equal(await workspace.evaluate(() => localStorage.getItem("streamhub.kick.session.v1")), null);
+  assert.equal(await workspace.evaluate(() => localStorage.getItem("streamnotify.kick.session.v1")), null);
 
 
   const auditChrome = await chromeLauncher.launch({
