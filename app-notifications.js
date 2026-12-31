@@ -241,7 +241,6 @@ let telegramConnected = false;
 let telegramBusy = false;
 let telegramStatusCheckedAt = 0;
 let telegramStatusPromise = null;
-let telegramStartUrl = null;
 
 async function telegramAccountAction(action) {
   const session = (() => { try { return JSON.parse(localStorage.getItem(KICK_SESSION_KEY) || "null"); } catch { return null; } })();
@@ -335,33 +334,33 @@ async function handleTelegramButton() {
   telegramBusy = true;
   button.disabled = true;
   label.textContent = "Подключение…";
+  // Open a tab synchronously in the click gesture so popup blockers do not
+  // prevent navigation after the asynchronous link_start request.
+  const telegramTab = window.open("about:blank", "_blank");
   try {
     const result = await telegramAccountAction("link_start");
     const startUrl = new URL(result.telegram_url);
     const startPayload = startUrl.searchParams.get("start");
-    const botUsername = result.bot_username || startUrl.pathname.split("/").filter(Boolean).pop();
-    if (!startPayload || !botUsername) throw new Error("Не удалось получить команду подключения Telegram.");
-    const startCommand = "/start " + startPayload;
+    if (!startPayload) throw new Error("Не удалось получить персональную ссылку подключения Telegram.");
 
-    const commandInput = document.getElementById("telegramStartCommand");
-    const botHint = document.getElementById("telegramBotHint");
-    const dialog = document.getElementById("telegramDialog");
-    commandInput.value = startCommand;
-    telegramStartUrl = startUrl.toString();
-    botHint.textContent = "Бот: @" + botUsername + " · Нажми «Открыть Telegram» — ссылка предложит открыть приложение. Если оно не установлено, откроется веб-версия.";
-    dialog.showModal();
+    if (telegramTab && !telegramTab.closed) {
+      telegramTab.opener = null;
+      telegramTab.location.href = startUrl.toString();
+    } else {
+      window.location.assign(startUrl.toString());
+    }
+
     label.textContent = "Ожидаем подтверждение…";
     const linked = await waitForTelegramLink();
     if (linked) {
       await syncNotificationLanguage();
-      const dialog = document.getElementById("telegramDialog");
-      if (dialog.open) dialog.close();
       alert("Telegram успешно подключён! Теперь уведомления о новых эфирах будут приходить в бот.");
     } else {
       label.textContent = "Подключить Telegram";
       alert("Не получили подтверждение от Telegram. Открой бота и нажми Start. Ссылка действует 10 минут — при необходимости создай новую.");
     }
   } catch (error) {
+    if (telegramTab && !telegramTab.closed) telegramTab.close();
     label.textContent = "Подключить Telegram";
     alert("Не удалось подключить Telegram: " + error.message);
   } finally {
@@ -371,24 +370,3 @@ async function handleTelegramButton() {
 }
 
 document.getElementById("telegramButton").addEventListener("click", handleTelegramButton);
-
-
-document.getElementById("closeTelegramDialog").addEventListener("click", () => {
-  document.getElementById("telegramDialog").close();
-});
-document.getElementById("copyTelegramCommand").addEventListener("click", async () => {
-  const input = document.getElementById("telegramStartCommand");
-  input.focus();
-  input.select();
-  try {
-    await navigator.clipboard.writeText(input.value);
-    document.getElementById("copyTelegramCommand").textContent = "Скопировано";
-  } catch {
-    document.execCommand("copy");
-    document.getElementById("copyTelegramCommand").textContent = "Скопируй Ctrl+C";
-  }
-});
-document.getElementById("openTelegramApp").addEventListener("click", () => {
-  if (!telegramStartUrl) return;
-  window.open(telegramStartUrl, "_blank", "noopener");
-});
