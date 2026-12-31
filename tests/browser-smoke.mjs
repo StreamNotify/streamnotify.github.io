@@ -177,6 +177,7 @@ try {
     );
   }
   await workspace.setViewportSize({ width: 1280, height: 844 });
+  const axeFindings = [];
   const auditAxeState = async (page, label) => {
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
@@ -187,8 +188,12 @@ try {
       description: item.description,
       nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
     }));
-    assert.deepEqual(violations, [], `${label} must have no axe accessibility violations`);
-    console.log(`Axe accessibility passed: ${label}`);
+    if (violations.length) {
+      axeFindings.push({ state: label, violations });
+      console.error(`Axe accessibility violations: ${label}`, JSON.stringify(violations));
+    } else {
+      console.log(`Axe accessibility passed: ${label}`);
+    }
   };
 
   // Audit the public landing page at desktop and mobile widths.
@@ -241,6 +246,22 @@ try {
     // storage for the authenticated workspace audit instead of auditing guest mode twice.
     const auditBrowser = await chromium.connectOverCDP(`http://127.0.0.1:${auditChrome.port}`);
     const auditContext = auditBrowser.contexts()[0];
+    await auditContext.route("https://srzyvxhmdrobxaeesgna.supabase.co/functions/v1/**", async route => {
+      let payload = {};
+      try { payload = JSON.parse(route.request().postData() || "{}"); } catch {}
+      const result = payload.action === "profile_get"
+        ? { user: { name: "Browser QA" } }
+        : payload.action === "channels_list"
+          ? { channels: [{ id: "browser-test-channel", name: "testchannel", url: "https://www.twitch.tv/testchannel", platform: "Twitch" }, { id: "browser-test-channel-2", name: "secondchannel", url: "https://www.twitch.tv/secondchannel", platform: "Twitch" }] }
+          : payload.action === "stream_details"
+            ? { details: { "Twitch:testchannel": { isLive: false }, "Twitch:secondchannel": { isLive: true, startedAt: "2026-12-28T12:34:56.000Z" } } }
+            : {};
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(result) });
+    });
+    await auditContext.route("https://decapi.me/twitch/uptime/**", async route => {
+      const login = new URL(route.request().url()).pathname.split("/").filter(Boolean).pop();
+      await route.fulfill({ status: 200, contentType: "text/plain", body: login === "secondchannel" ? "2 hours" : "STREAMNOTIFY_OFFLINE" });
+    });
     const auditPage = await auditContext.newPage();
     await auditPage.goto(origin, { waitUntil: "domcontentloaded" });
     await auditPage.evaluate(() => {
@@ -264,6 +285,7 @@ try {
     );
     console.log("Lighthouse authenticated workspace scores (desktop):", JSON.stringify(workspaceScores));
     await auditBrowser.close();
+    assert.deepEqual(axeFindings, [], "all audited guest/authenticated pages and UI states must pass axe accessibility");
   } finally {
     await auditChrome.kill();
   }
