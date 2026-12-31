@@ -120,11 +120,11 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 
 ### Other action and filter controls
 
-- The **“Удалить выбранные”** confirmation button uses the shared action-control typography (Inter, 13px, bold), 40px height, 10px 15px padding, and 9px corner radius. Preserve its destructive red colors and disabled behavior.
+- The **“Удалить выбранные”** confirmation button uses the shared action-control typography (Inter, 13px, bold), 35px height, 10px 15px padding, and square corners. The surrounding bulk-delete group also has square corners. Preserve its destructive red colors and disabled behavior.
 - The three interactive statistics filters use 13px Inter bold typography for both number and label, 40px minimum clickable height, and 10px 15px padding. They remain text-only with no background or border; preserve their neutral color and text-selection behavior.
 - Modal close buttons use a 40×40px clickable area. Preserve the existing close glyph size and appearance.
 - The bulk-delete selection toggle keeps its 40×40px clickable area and destructive red styling. Its SVG icon uses the shared 16×16px control-icon size with 10px internal padding.
-- Hovering **“Удалить выбранные”** only darkens its existing red background using `--sh-color-a93644`, matching the primary-button hover behavior. Keep the existing white text, corner radius, dimensions, and surrounding group shape unchanged; do not switch to a brighter solid-red fill or add rounding.
+- Hovering **“Удалить выбранные”** uses the subtle darker red token `--sh-danger-hover` (10% black mixed into `--sh-danger`), with no abrupt shift to a much darker red. Keep white hover text and square corners on both the button and its surrounding group.
 - These sizing rules do not change the controls' actions, placement, or semantic colors.
 
 ### Semantic states
