@@ -591,7 +591,10 @@ button.filter {
 .streamer-viewers,.streamer-category{font-size:var(--sh-type-10);line-height:1.2}
 
 /* Bulk-delete confirmation hover: darken the existing red, without changing shape or size. */
+.bulk-delete-group .bulk-delete-confirm {
+  border-radius: 0;
+}
 .bulk-delete-group .bulk-delete-confirm:hover {
-  background: var(--sh-color-a93644);
+  background: var(--sh-danger-hover);
   color: var(--sh-white);
 }
