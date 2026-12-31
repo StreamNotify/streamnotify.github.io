@@ -25,8 +25,8 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 
 - The **“Войти через Kick”** authentication button must use the original, official full Kick wordmark asset from Kick's official static asset host: `https://static.kick.com/kick-logo.svg`.
 - Do not redraw, approximate, trace, or replace the official wordmark with a hand-written SVG path or a text substitute. Do not use the standalone Kick “K” mark where the full wordmark is required.
-- Render the official wordmark using the page background color (`var(--sh-bg)`, inherited through `currentColor`) to match the button label. The logo must remain fully visible, preserve its aspect ratio, and not be clipped or distorted.
-- Keep the existing StreamNotify green button background and established button dimensions, spacing, and typography. Do not introduce a separate Kick-colored background for this authentication button.
+- Render the official wordmark using `currentColor`, matching the button's standard white foreground (`var(--sh-white)`). The logo must remain fully visible, preserve its aspect ratio, and not be clipped or distorted.
+- Keep the existing StreamNotify green button background and use the shared `.button` typography, border radius, padding, and spacing without `.button-kick` overrides. Do not introduce a separate Kick-colored background for this authentication button.
 - If the official asset URL or format changes, verify the replacement against Kick's official brand resources before updating the implementation and this rule.
 
 ## Statistics text selection
@@ -113,7 +113,8 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 
 - Green primary action buttons, including **“Выйти”**, **“Войти через Kick”**, **“+ Добавить стримера”**, **“Открыть Telegram”**, and **“Сохранить канал”**, use the standard white foreground: `color: var(--sh-white)`.
 - Their green background remains unchanged: `var(--sh-accent)`; hover remains `var(--sh-accent-hover)`.
-- Apply the same white foreground token to all `.button-primary` and `.button-kick` controls. Do not change button dimensions, typography, or behavior.
+- Apply the same white foreground token to all `.button-primary` and `.button-kick` controls.
+- All shared `.button` controls use the same typography, border radius, and padding. Platform-specific button classes may change their colors or include a logo, but must not override the shared font weight, border radius, or padding.
 
 ### Semantic states
 - `--sh-danger`, `--sh-danger-soft`, and `--sh-danger-border` — destructive and error states.
