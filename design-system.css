@@ -98,7 +98,6 @@
 
   /* Semantic states: reserved for status, warning, and destructive feedback */
   --sh-danger: #bd4653;
-  --sh-danger-hover: #aa3f4b;
   --sh-warning: #e5b65c;
   --sh-success: var(--sh-accent-strong);
   --sh-danger-soft: #fff5f5;
