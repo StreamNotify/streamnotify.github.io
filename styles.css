@@ -322,8 +322,8 @@ html.workspace-hydrating body { overflow: hidden; }
 .hero-notification-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:7px}
 .hero-notification-channel{color:var(--sh-text);font-family:var(--sh-font-display);font-size:var(--sh-type-13);font-weight:var(--sh-weight-bold);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-notification-channel:hover{color:var(--sh-accent-strong)}
-.hero-notification-message{color:var(--sh-text-muted);font-size:var(--sh-type-12)}
-.hero-notification-live{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;background:var(--sh-accent-soft);color:var(--sh-accent-strong);font-size:var(--sh-type-10);font-weight:var(--sh-weight-extrabold);letter-spacing:.5px}
+.hero-notification-message{color:var(--sh-text-hero-muted);font-size:var(--sh-type-12)}
+.hero-notification-live{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;background:var(--sh-accent-soft);color:var(--sh-accent-live-text);font-size:var(--sh-type-10);font-weight:var(--sh-weight-extrabold);letter-spacing:.5px}
 .hero-notification-live i{width:6px;height:6px;border-radius:50%;background:var(--sh-accent);box-shadow:0 0 0 3px var(--sh-color-35c96b18)}
 .hero-notification-spark{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--sh-accent);box-shadow:0 0 16px var(--sh-color-35c96b55)}
 .spark-one{right:25px;top:32px}.spark-two{left:15px;bottom:22px;width:6px;height:6px}
