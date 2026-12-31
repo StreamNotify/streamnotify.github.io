@@ -1,5 +1,3 @@
-try { localStorage.removeItem("streamhub.notification-preferences.v1"); } catch {}
-
 async function updateNotificationsLabel() {
   const label = document.getElementById("notificationsLabel");
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
