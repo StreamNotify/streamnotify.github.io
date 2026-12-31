@@ -82,8 +82,7 @@ async function loadNotificationPreferences({ signal, generation = channelPolling
     for (const item of result.preferences || []) {
       notificationPreferences.set(String(item.channel_id), {
         notify_live: item.notify_live !== false,
-        // Merge the legacy selected-category toggle into the single category-change setting.
-        notify_category: item.notify_category === true || item.notify_selected_categories === true,
+        notify_category: item.notify_category === true,
         notify_stream_title: item.notify_stream_title === true,
         notify_viewers: item.notify_viewers === true,
         viewer_threshold: Number.isInteger(Number(item.viewer_threshold)) ? Number(item.viewer_threshold) : 10000,
