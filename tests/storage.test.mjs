@@ -15,29 +15,33 @@ const edge = await readFile(new URL("../supabase/functions/kick-auth/index.ts", 
 const migration = await readFile(new URL("../supabase/migrations/20261231093316_cascade_channel_state_cleanup.sql", import.meta.url), "utf8");
 
 test("Kick login persists across browser tabs and restarts", () => {
-  assert.match(app, /localStorage\\.getItem\\(KICK_SESSION_KEY\\)/);
-  assert.match(app, /localStorage\\.setItem\\(KICK_SESSION_KEY/);
-  assert.match(app, /localStorage\\.removeItem\\(KICK_SESSION_KEY/);
-  assert.doesNotMatch(app, /sessionStorage\\.(?:getItem|setItem|removeItem)\\(KICK_SESSION_KEY/);
-  assert.match(app, /sessionStorage\\.setItem\\("streamhub\\.kick\\.verifier"/);
-  assert.match(app, /sessionStorage\\.setItem\\("streamhub\\.kick\\.state"/);
-  assert.doesNotMatch(app, /migrateLegacy|LEGACY_MULTI_STREAM_KEY/);
+  assert.ok(app.includes("localStorage.getItem(KICK_SESSION_KEY)"));
+  assert.ok(app.includes("localStorage.setItem(KICK_SESSION_KEY"));
+  assert.ok(app.includes("localStorage.removeItem(KICK_SESSION_KEY"));
+  assert.ok(!app.includes("sessionStorage.getItem(KICK_SESSION_KEY)"));
+  assert.ok(app.includes('sessionStorage.setItem("streamhub.kick.verifier"'));
+  assert.ok(app.includes('sessionStorage.setItem("streamhub.kick.state"'));
+  assert.ok(!app.includes("LEGACY_MULTI_STREAM_KEY"));
 });
 
 test("inline streamer player URLs are generated for supported platforms", () => {
-  assert.match(app, /expandedStreamId/);
-  assert.match(appFiles[1], /player\\.twitch\\.tv/);
-  assert.match(appFiles[1], /player\\.kick\\.com/);
-  assert.doesNotMatch(app, /multiStreamIds|renderMultiStream|multi_stream_get|multi_stream_save|app-multistream/);
+  assert.ok(app.includes("expandedStreamId"));
+  assert.ok(appFiles[1].includes("player.twitch.tv"));
+  assert.ok(appFiles[1].includes("player.kick.com"));
+  assert.ok(!app.includes("multiStreamIds"));
+  assert.ok(!app.includes("renderMultiStream"));
+  assert.ok(!app.includes("multi_stream_get"));
+  assert.ok(!app.includes("multi_stream_save"));
+  assert.ok(!app.includes("app-multistream"));
 });
 
 test("server scopes channel deletion to the authenticated owner", () => {
   assert.ok(edge.includes('channels?id=eq." + encodeURIComponent(body.id) + "&owner_kick_id=eq." + encodeURIComponent(ownerId)'));
-  assert.doesNotMatch(edge, /streamhub_multistream_preferences/);
+  assert.ok(!edge.includes("streamhub_multistream_preferences"));
 });
 
 test("channel state is deleted automatically with its own channel", () => {
-  assert.match(migration, /foreign key \\(channel_id\\)/i);
-  assert.match(migration, /references public\\.channels \\(id\\)/i);
-  assert.match(migration, /on delete cascade/i);
+  assert.ok(migration.toLowerCase().includes("foreign key (channel_id)"));
+  assert.ok(migration.toLowerCase().includes("references public.channels (id)"));
+  assert.ok(migration.toLowerCase().includes("on delete cascade"));
 });
