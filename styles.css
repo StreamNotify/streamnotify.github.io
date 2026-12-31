@@ -561,9 +561,12 @@ button.filter {
   height: 17px;
 }
 
-/* Keep the bulk-delete confirmation visually unchanged on hover, like the selection hint. */
+/* Give the bulk-delete confirmation a subtle darker hover surface. */
+.bulk-delete-group .bulk-delete-confirm {
+  transition: background .15s;
+}
 .bulk-delete-group .bulk-delete-confirm:hover {
-  background: transparent;
+  background: var(--sh-danger-border);
   color: inherit;
 }
 
