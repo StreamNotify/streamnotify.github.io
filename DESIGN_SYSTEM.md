@@ -97,7 +97,8 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 | `--sh-surface-muted` | `#f0f3f0` | Secondary surfaces |
 | `--sh-border` | `#e4e9e4` | Borders and dividers |
 | `--sh-text` | `#171c19` | Main text |
-| `--sh-text-muted` | `#737d76` | Secondary text |
+| `--sh-text-muted` | `#737d76` | General secondary text |
+| `--sh-text-hero-muted` | `#6d776f` | Hero notification message; contrast-checked on white surfaces |
 
 ### StreamNotify green — 4 roles
 | Token | Value | Use |
@@ -106,6 +107,7 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 | `--sh-accent-hover` | `#28b85d` | Hover state |
 | `--sh-accent-strong` | `#168642` | Strong green text and icons |
 | `--sh-accent-soft` | `#eaf7ee` | Soft green surfaces |
+| `--sh-accent-live-text` | `#147a3c` | LIVE status text on soft green surfaces; contrast-checked |
 
 ### Primary action buttons
 
