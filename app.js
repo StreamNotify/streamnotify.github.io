@@ -442,7 +442,6 @@ function render() {
     card.dataset.renderSignature = renderSignature;
     card.className = "streamer-card";
     card.draggable = false;
-    card.classList.toggle("reorder-enabled", loggedIn && !deleteSelectionMode);
     card.classList.add(channel.platform === "Kick" ? "platform-kick" : "platform-twitch");
     let avatar = document.createElement("div");
     avatar.className = "avatar";
