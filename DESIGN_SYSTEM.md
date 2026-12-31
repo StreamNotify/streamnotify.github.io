@@ -343,3 +343,11 @@ The five primary buttons — “Войти через Kick”, “Выйти”,
 - The category “Настроить” action uses 13px bold text and the shared 10px 15px padding / 9px radius.
 - Selected category chips and category search results use 13px bold text. Keep chips visually compact with 6px 10px padding; result rows use 10px 15px padding and 9px radius so they remain easy to select inside the picker.
 - Preserve the existing category picker width, overlay behavior, and surrounding streamer-card layout. Do not change notification logic or other application behavior.
+
+
+## Live information in streamer cards
+
+- For live channels, display exactly three labeled information lines in the card: **“В эфире:”** followed by the live duration in HH:MM:SS format, **“Зрителей:”** followed by the localized viewer count, and **“Категория:”** followed by the current platform category.
+- Keep the live duration updating once per second using the existing stream start timestamp. Keep viewer count and category sourced from the existing Twitch/Kick stream-details data.
+- Place viewer count and category on separate lines rather than side by side. Do not change the fixed 100px collapsed-card height, avatar, card actions, notification settings, or player behavior.
+- Do not display the stream title in the live-information block; the three labeled lines are the complete live summary.
