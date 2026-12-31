@@ -207,11 +207,11 @@ async function statusOf(channel: any, kickToken: string): Promise<string> {
     const slug = u.pathname.split("/").filter(Boolean).filter((x: string) => !["channel","channels"].includes(x.toLowerCase()))[0];
     if (!slug) return "error";
     if (channel.platform === "Twitch") {
-      const r = await fetch("https://decapi.me/twitch/uptime/" + encodeURIComponent(slug) + "?offline_msg=STREAMHUB_OFFLINE");
+      const r = await fetch("https://decapi.me/twitch/uptime/" + encodeURIComponent(slug) + "?offline_msg=STREAMNOTIFY_OFFLINE");
       if (!r.ok) return "error";
       const t = (await r.text()).trim();
       if (!t || /error|bad request|not found/i.test(t)) return "error";
-      return /STREAMHUB_OFFLINE| is offline|offline/i.test(t) ? "offline" : "online";
+      return /STREAMNOTIFY_OFFLINE| is offline|offline/i.test(t) ? "offline" : "online";
     }
     if (channel.platform === "Kick") {
       const r = await fetch("https://api.kick.com/public/v1/channels?slug=" + encodeURIComponent(slug), { headers: { Authorization: "Bearer " + kickToken } });
@@ -329,14 +329,14 @@ async function poll() {
   if (!supa || !service || !kickId || !kickSecret || !privateKey) throw new Error("Required server secrets are missing");
   configurePush();
   const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
-  const subscriptions = await db("streamhub_push_subscriptions?select=owner_kick_id,endpoint,subscription");
+  const subscriptions = await db("streamnotify_push_subscriptions?select=owner_kick_id,endpoint,subscription");
   const telegramAccounts = telegramToken ? await db("streamnotify_telegram_accounts?select=owner_kick_id,chat_id,language") : [];
   const kickToken = await getKickToken();
   let checked = 0, notified = 0, errors = 0;
   for (const channel of channels) {
     const current = await statusOf(channel, kickToken);
     if (current === "error") { errors++; continue; }
-    const previousRows = await db("streamhub_channel_states?select=status,category,stream_title,last_stream_started_at,last_stream_ended_at,viewer_count,viewer_threshold_notified&channel_id=eq." + encodeURIComponent(channel.id));
+    const previousRows = await db("streamnotify_channel_states?select=status,category,stream_title,last_stream_started_at,last_stream_ended_at,viewer_count,viewer_threshold_notified&channel_id=eq." + encodeURIComponent(channel.id));
     const previous = previousRows?.[0]?.status;
     const previousCategory = typeof previousRows?.[0]?.category === "string" ? previousRows[0].category : null;
     const previousStreamTitle = typeof previousRows?.[0]?.stream_title === "string" ? previousRows[0].stream_title : null;
@@ -380,7 +380,7 @@ async function poll() {
     const categoryAlertTriggered = notifyCategory && categoryChanged &&
       (selectedCategories.length === 0 || selectedCategoryMatch);
     const categoryNotificationTriggered = categoryAlertTriggered;
-    await db("streamhub_channel_states", {
+    await db("streamnotify_channel_states", {
       method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({
         channel_id: channel.id,
@@ -407,7 +407,7 @@ async function poll() {
         } catch (e) {
           const status = (e as any)?.statusCode;
           if (status === 404 || status === 410) {
-            await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint), { method: "DELETE" });
+            await db("streamnotify_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint), { method: "DELETE" });
           } else console.error("Push delivery failed", status, e);
         }
       }
@@ -448,7 +448,7 @@ Deno.serve(async (req: Request) => {
     const owner = await ownerFromKick(req);
     if (!owner) return json({ error: "Kick authorization required" }, 401);
     if (body.action === "channel_states") {
-      const states = await db("streamhub_channel_states?select=channel_id,last_stream_ended_at&owner_kick_id=eq." + encodeURIComponent(owner));
+      const states = await db("streamnotify_channel_states?select=channel_id,last_stream_ended_at&owner_kick_id=eq." + encodeURIComponent(owner));
       return json({ states: states || [] });
     }
     if (body.action === "categories_search") {
@@ -532,7 +532,7 @@ Deno.serve(async (req: Request) => {
         })
       });
       if (preference === "notify_viewers" || preference === "viewer_threshold") {
-        await db("streamhub_channel_states?channel_id=eq." + encodeURIComponent(channelId), {
+        await db("streamnotify_channel_states?channel_id=eq." + encodeURIComponent(channelId), {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
           body: JSON.stringify({ viewer_threshold_notified: false })
@@ -542,7 +542,7 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "test") {
       configurePush();
-      const rows = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
+      const rows = await db("streamnotify_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
       if (!rows.length) return json({ error: "Push-подписка не найдена" }, 404);
       const payloads = rows.map((row: any) => ({
         row,
@@ -550,7 +550,7 @@ Deno.serve(async (req: Request) => {
           title: "StreamNotify — тестовое уведомление",
           body: "Push работает! Уведомления о начале стримов готовы.",
           url: "https://streamnotify.github.io/",
-          tag: "streamhub-test-" + Date.now()
+          tag: "streamnotify-test-" + Date.now()
         })
       }));
       const results = await Promise.all(payloads.map(async ({ row, payload }: any) => {
@@ -561,7 +561,7 @@ Deno.serve(async (req: Request) => {
         } catch (e) {
           const status = (e as any)?.statusCode;
           if (status === 404 || status === 410) {
-            await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint), { method: "DELETE" });
+            await db("streamnotify_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint), { method: "DELETE" });
           }
           return { success: false, status: status || null };
         }
@@ -571,10 +571,10 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "language_update") {
       const language = notificationLanguage(body.language);
-      const subscriptions = await db("streamhub_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
+      const subscriptions = await db("streamnotify_push_subscriptions?select=endpoint,subscription&owner_kick_id=eq." + encodeURIComponent(owner));
       for (const row of subscriptions || []) {
         const subscription = { ...(row.subscription || {}), language };
-        await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint) + "&owner_kick_id=eq." + encodeURIComponent(owner), {
+        await db("streamnotify_push_subscriptions?endpoint=eq." + encodeURIComponent(row.endpoint) + "&owner_kick_id=eq." + encodeURIComponent(owner), {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
           body: JSON.stringify({ subscription })
@@ -597,7 +597,7 @@ Deno.serve(async (req: Request) => {
       let endpoint: string;
       try { endpoint = validatePushEndpoint(sub.endpoint); }
       catch { return json({ error: "Unsupported push endpoint" }, 400); }
-      await db("streamhub_push_subscriptions?on_conflict=endpoint", {
+      await db("streamnotify_push_subscriptions?on_conflict=endpoint", {
         method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({ owner_kick_id: owner, endpoint, subscription: { ...sub, endpoint, language: notificationLanguage(body.language) } }),
       });
@@ -605,7 +605,7 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "unsubscribe") {
       const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
-      if (endpoint) await db("streamhub_push_subscriptions?endpoint=eq." + encodeURIComponent(endpoint) + "&owner_kick_id=eq." + encodeURIComponent(owner), { method: "DELETE" });
+      if (endpoint) await db("streamnotify_push_subscriptions?endpoint=eq." + encodeURIComponent(endpoint) + "&owner_kick_id=eq." + encodeURIComponent(owner), { method: "DELETE" });
       return json({ success: true });
     }
     return json({ error: "Unknown action" }, 400);
