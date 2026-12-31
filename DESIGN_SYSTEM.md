@@ -41,10 +41,12 @@ This file is the source of truth for visual decisions in StreamNotify. Preserve 
 - Within each counter, the numeric value and label must use the same `--sh-text-label` color.
 - Do not place dots or other separator marks between the statistics counters. Create separation with spacing only: use a fixed `30px` gap at every viewport width. Keep the counters centered and preserve their existing colors and typography.
 
-## Statistics typography
+## Statistics typography and filter controls
 
-- In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) must use the same font size. Use `--sh-type-17` at every viewport width; keep all three counters visually consistent.
-- Preserve the existing font families, weights, spacing, colors, alignment, selection, and clickable filter behavior when changing these sizes.
+- In the `.view-tabs` statistics row, each counter's number and label (total streamers, Twitch live, and Kick live) use the shared control size `--sh-type-13`, Inter, and bold weight.
+- Each statistics filter has a minimum clickable height of 40px and the shared control padding of 10px 15px, with 9px corner rounding.
+- Keep the counters visually centered. Their appearance remains text-only: no background or border in default, hover, or active states.
+- Preserve the existing neutral text color, text selection, and clickable filter behavior.
 
 ## Interface language
 
@@ -115,6 +117,14 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 - Their green background remains unchanged: `var(--sh-accent)`; hover remains `var(--sh-accent-hover)`.
 - Apply the same white foreground token to all `.button-primary` and `.button-kick` controls.
 - All shared `.button` controls use the same typography, border radius, and padding. Platform-specific button classes may change their colors or include a logo, but must not override the shared font weight, border radius, or padding.
+
+### Other action and filter controls
+
+- The **“Удалить выбранные”** confirmation button uses the shared action-control typography (Inter, 13px, bold), 40px height, 10px 15px padding, and 9px corner radius. Preserve its destructive red colors and disabled behavior.
+- The three interactive statistics filters use 13px Inter bold typography for both number and label, 40px minimum clickable height, and 10px 15px padding. They remain text-only with no background or border; preserve their neutral color and text-selection behavior.
+- Modal close buttons use a 40×40px clickable area. Preserve the existing close glyph size and appearance.
+- The bulk-delete selection toggle keeps its 40×40px clickable area and destructive red styling. Its SVG icon uses the shared 16×16px control-icon size with 10px internal padding.
+- These sizing rules do not change the controls' actions, placement, or semantic colors.
 
 ### Semantic states
 - `--sh-danger`, `--sh-danger-soft`, and `--sh-danger-border` — destructive and error states.
