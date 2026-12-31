@@ -580,3 +580,10 @@ button.filter {
   padding-top: 0;
   padding-bottom: 0;
 }
+
+
+/* Live card details: show uptime, viewer count, and category as three labeled lines. */
+.streamer-status-wrap{gap:4px}
+.streamer-live-details{margin-top:3px;gap:2px}
+.streamer-live-meta{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex-wrap:nowrap}
+.streamer-viewers,.streamer-category{font-size:var(--sh-type-10);line-height:1.2}
