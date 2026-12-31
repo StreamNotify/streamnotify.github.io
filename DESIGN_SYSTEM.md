@@ -146,10 +146,13 @@ The Axe guest-page audit found insufficient contrast in the logo badge, landing 
 
 ## JavaScript architecture
 
+- The Clips section has been removed. Do not reintroduce Clips UI, scripts, or styles unless the feature is explicitly restored.
+- Streamer cards use automatic sorting only: live channels first by viewer count, followed by all remaining channels alphabetically. There is no manual card ordering or saved card-order preference.
+
 The browser application is split into ordered classic scripts that share the existing top-level state and function bindings. Keep the script order in `index.html` intact. All Supabase Edge Function calls use the shared `supabaseFunctionFetch` and `readSupabaseFunctionJson` helpers in `app.js`. Kick token refresh is single-flight. The authenticated channel-load cycle owns an `AbortController`; logout, a new account load, or an expired session aborts outstanding account requests and clears private channel and notification state from memory and the visible UI. Polling also uses a session-generation guard so stale responses cannot repaint the signed-out or next session. Stream details and live/offline status for Twitch and Kick are refreshed together in one request; the latest channel list, stream details, and live/offline statuses are cached locally for up to 2 minutes and rendered immediately on reload while a fresh update runs in the background. Cached channel names are validated against their channel URLs; stream details expire independently after 2 minutes so a status refresh cannot keep stale metadata alive. Twitch profile-only or partial responses preserve the last confirmed live details instead of hiding viewer count, category, or title. Saved Twitch avatar URLs are preloaded from the document head before app rendering; when a profile picture URL changes, the current image remains visible until the replacement has loaded and decoded. Streamer-card updates reuse keyed card and avatar image nodes instead of replacing unchanged media. The service worker caches Twitch/Kick profile pictures for subsequent reloads. Notification preferences are restored from local storage before their section renders. The one-second stream-duration updater runs only while the streamer directory is visible.
 
 
-1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering, and per-account saved card order (default live/viewer/alphabetical sort until a user saves a custom order).
+1. `app.js` — shared state, API helpers, channel loading, streamer directory rendering, and automatic card sorting (live channels by viewer count first, then all remaining channels alphabetically).
 2. `app-stream-players.js` — Twitch/Kick embed URLs and expandable players inside streamer cards.
 3. `app-stream-status.js` — Twitch/Kick status and stream detail polling.
 4. `app-channel-management.js` — channel selection, deletion, and add-channel dialog.
