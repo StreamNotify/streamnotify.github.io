@@ -568,7 +568,7 @@ function render() {
           hour: "2-digit", minute: "2-digit", hourCycle: "h23"
         }).format(endedDateValue);
         const endedLabel = endedDateLabel + " в " + endedTimeLabel;
-        status.textContent = "Последний эфир закончился";
+        status.textContent = "Последний эфир закончился:";
         const endedDate = document.createElement("span");
         endedDate.className = "streamer-ended-date";
         endedDate.textContent = endedLabel;
