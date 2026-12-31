@@ -328,7 +328,7 @@ async function streamTitleOf(channel: any, kickToken: string): Promise<string | 
 async function poll() {
   if (!supa || !service || !kickId || !kickSecret || !privateKey) throw new Error("Required server secrets are missing");
   configurePush();
-  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_selected_categories,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
+  const channels = await db("channels?select=id,name,url,platform,owner_kick_id,notify_live,notify_category,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=not.is.null");
   const subscriptions = await db("streamhub_push_subscriptions?select=owner_kick_id,endpoint,subscription");
   const telegramAccounts = telegramToken ? await db("streamnotify_telegram_accounts?select=owner_kick_id,chat_id,language") : [];
   const kickToken = await getKickToken();
@@ -349,7 +349,7 @@ async function poll() {
     );
     const notifyLive = channel.notify_live !== false;
     // Keep legacy selected-category settings active while the UI uses one unified toggle.
-    const notifyCategory = channel.notify_category === true || channel.notify_selected_categories === true;
+    const notifyCategory = channel.notify_category === true;
     const selectedCategories = Array.isArray(channel.notify_categories) ? channel.notify_categories : [];
     const notifyViewers = channel.notify_viewers === true;
     const notifyStreamTitle = channel.notify_stream_title === true;
@@ -491,11 +491,11 @@ Deno.serve(async (req: Request) => {
       return json({ categories });
     }
     if (body.action === "preferences_get") {
-      const rows = await db("channels?select=id,notify_live,notify_category,notify_selected_categories,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
+      const rows = await db("channels?select=id,notify_live,notify_category,notify_stream_title,notify_viewers,viewer_threshold,notify_categories&owner_kick_id=eq." + encodeURIComponent(owner));
       return json({ preferences: (rows || []).map((row: any) => ({
         channel_id: row.id,
         notify_live: row.notify_live !== false,
-        notify_category: row.notify_category === true || row.notify_selected_categories === true,
+        notify_category: row.notify_category === true,
         notify_stream_title: row.notify_stream_title === true,
         notify_viewers: row.notify_viewers === true,
         viewer_threshold: Number.isInteger(Number(row.viewer_threshold)) ? Number(row.viewer_threshold) : 10000,
@@ -508,7 +508,7 @@ Deno.serve(async (req: Request) => {
       const enabled = body.enabled;
       const isThreshold = preference === "viewer_threshold";
       const isCategories = preference === "notify_categories";
-      const validBooleanPreference = ["notify_live", "notify_category", "notify_selected_categories", "notify_stream_title", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
+      const validBooleanPreference = ["notify_live", "notify_category", "notify_stream_title", "notify_viewers"].includes(preference) && typeof enabled === "boolean";
       const validThreshold = isThreshold && Number.isSafeInteger(body.value) && body.value >= 1 && body.value <= 100000000;
       const validCategories = isCategories && Array.isArray(body.value) && body.value.length <= 20 &&
         body.value.every((category: any) => category && Number.isSafeInteger(Number(category.id)) &&
@@ -523,15 +523,13 @@ Deno.serve(async (req: Request) => {
       await db("channels?id=eq." + encodeURIComponent(channelId) + "&owner_kick_id=eq." + encodeURIComponent(owner), {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify(preference === "notify_category"
-          ? { notify_category: enabled, notify_selected_categories: enabled }
-          : {
-              [preference]: isThreshold
-                ? body.value
-                : isCategories
-                  ? body.value.map((category: any) => ({ id: Number(category.id), name: category.name.trim() }))
-                  : enabled
-            })
+        body: JSON.stringify({
+          [preference]: isThreshold
+            ? body.value
+            : isCategories
+              ? body.value.map((category: any) => ({ id: Number(category.id), name: category.name.trim() }))
+              : enabled
+        })
       });
       if (preference === "notify_viewers" || preference === "viewer_threshold") {
         await db("streamhub_channel_states?channel_id=eq." + encodeURIComponent(channelId), {
