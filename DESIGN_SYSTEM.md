@@ -111,9 +111,9 @@ The scale preserves the current rendered sizes. Font weights are also centralize
 
 ### Primary action buttons
 
-- Primary action buttons, including **“+ Добавить стримера”** and **“Выйти”**, use white text: `color: var(--sh-white)`.
-- Their background remains the StreamNotify accent: `var(--sh-accent)`; hover remains `var(--sh-accent-hover)`.
-- Keep the white foreground consistent across these primary buttons. Do not revert them to `--sh-accent-contrast` unless the button palette is explicitly redesigned.
+- Green primary action buttons, including **“Выйти”**, **“Войти через Kick”**, **“+ Добавить стримера”**, **“Открыть Telegram”**, and **“Сохранить канал”**, use the page background color for their foreground: `color: var(--sh-bg)`. This matches the cut-out visual treatment used by the logo while retaining a normal text glyph.
+- Their green background remains unchanged: `var(--sh-accent)`; hover remains `var(--sh-accent-hover)`.
+- Apply the same foreground token to all `.button-primary` and `.button-kick` controls. Do not change button dimensions, typography, or behavior.
 
 ### Semantic states
 - `--sh-danger`, `--sh-danger-soft`, and `--sh-danger-border` — destructive and error states.
