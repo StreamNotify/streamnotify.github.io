@@ -14,17 +14,25 @@ async function deleteSelectedChannels() {
   if (!targets.length) return;
   const names = targets.map(channel => channel.name).join("», «");
   if (!confirm("Удалить выбранные каналы («" + names + "»)?")) return;
-  const results = await Promise.allSettled(targets.map(channel => kickApi("channels_delete", { id: String(channel.id) })));
+
   const deletedIds = new Set();
   const failed = [];
-  results.forEach((result, index) => {
-    const channel = targets[index];
-    if (result.status === "fulfilled") deletedIds.add(String(channel.id));
-    else failed.push(channel.name);
-  });
+  // Each server deletion also updates the saved channel order. Run sequentially
+  // so concurrent requests cannot overwrite one another's order changes.
+  for (const channel of targets) {
+    const id = String(channel.id);
+    try {
+      await kickApi("channels_delete", { id });
+      deletedIds.add(id);
+    } catch (error) {
+      console.error("Не удалось удалить канал:", channel.name, error);
+      failed.push(channel.name);
+    }
+  }
+
   if (deletedIds.size) {
     channels = channels.filter(channel => !deletedIds.has(String(channel.id)));
-    if (channelOrderIds) channelOrderIds = channelOrderIds.filter(id => !deletedIds.has(id));
+    if (channelOrderIds) channelOrderIds = channelOrderIds.filter(id => !deletedIds.has(String(id)));
     deletedIds.forEach(id => expandedStreamIds.delete(id));
     deletedIds.forEach(id => {
       channelStatuses.delete(id);
@@ -32,10 +40,12 @@ async function deleteSelectedChannels() {
       selectedDeleteIds.delete(id);
     });
   }
-  deleteSelectionMode = false;
-  selectedDeleteIds.clear();
+
+  // Keep failed channels selected so the user can retry without selecting them again.
+  deleteSelectionMode = failed.length > 0;
   render();
-  if (failed.length) alert("Не удалось удалить: " + failed.join(", "));
+  if (failed.length) alert("Не удалось удалить: " + failed.join(", ") + ". Они оставлены выделенными — можно повторить удаление.");
+  else selectedDeleteIds.clear();
 }
 function openDialog() {
   if (typeof dialog.showModal === "function") dialog.showModal();
